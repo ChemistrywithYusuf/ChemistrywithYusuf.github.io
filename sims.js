@@ -1205,4 +1205,191 @@ SIMS.acidgas = function (el) {
     q('[data-o]').innerHTML = `<b>${c[0]}</b>: ${co} COOH, ${oh} alcohol OH<br>mol ${GRE[r][0]} used: <b>${used}</b> · gas: <b>${gas ? gas + ' mol ' + GRE[r][1] + ' = ' + v.toFixed(1) + ' dm³' : 'none'}</b><br><span class="small">${why}</span>` }
   el.querySelectorAll('select').forEach(x => x.onchange = go); go();
 };
+/* ---------------- Chapter 19: nitrogen routes from halogenoalkanes ---------------- */
+const NRS = ['', 'meth', 'eth', 'prop', 'but', 'pent', 'hex'];
+const NRT = {
+  am: ['excess NH₃ in ethanol, heated in a sealed tube', n => [`${NRS[n]}ylamine`, `C${n}H${2 * n + 1}NH₂`, 'nucleophilic substitution; chain length unchanged']],
+  cn: ['KCN in ethanol, heat under reflux', n => [`${NRS[n + 1]}anenitrile`, `C${n}H${2 * n + 1}CN`, 'nucleophilic substitution; chain grows by one carbon']],
+  cnred: ['KCN in ethanol, then reduce: LiAlH₄ or H₂/Ni', n => [`${NRS[n + 1]}ylamine`, `C${n}H${2 * n + 1}CH₂NH₂`, 'substitution then reduction (C≡N + 4[H] → CH₂NH₂); chain grows by one carbon']],
+  cnacid: ['KCN in ethanol, then heat with dilute HCl', n => [`${NRS[n + 1]}anoic acid`, `C${n}H${2 * n + 1}COOH`, 'substitution then acid hydrolysis of the nitrile; chain grows by one carbon']],
+  cnbase: ['KCN in ethanol, then heat with NaOH(aq)', n => [`sodium ${NRS[n + 1]}anoate (+ NH₃ gas)`, `C${n}H${2 * n + 1}COO⁻Na⁺`, 'substitution then alkaline hydrolysis; chain grows by one carbon']],
+};
+SIMS.nroutes = function (el) {
+  el.innerHTML = `<div class="row" style="flex-wrap:wrap;gap:6px"><select class="sel" data-n style="flex:1;min-width:150px">${[1, 2, 3, 4, 5].map(n => `<option value="${n}">${n < 3 ? '' : '1-'}bromo${NRS[n]}ane</option>`).join('')}</select>
+   <select class="sel" data-r style="flex:2;min-width:220px">${Object.keys(NRT).map(k => `<option value="${k}">${NRT[k][0]}</option>`).join('')}</select></div>
+   <div class="simfb ok" data-o style="margin-top:8px;font-size:16px"></div>`;
+  const q = s => el.querySelector(s);
+  function go() { const n = +q('[data-n]').value, r = q('[data-r]').value, [nm, f, why] = NRT[r][1](n);
+    q('[data-o]').innerHTML = `${n < 3 ? '' : '1-'}bromo${NRS[n]}ane (${n} C) → <b>${nm}</b><br>${f.replace('C1H3', 'CH₃').replace(/C(\d)H(\d+)/, (m, a, b) => 'C' + '₀₁₂₃₄₅₆₇₈₉'[a] + 'H' + [...b].map(d => '₀₁₂₃₄₅₆₇₈₉'[d]).join(''))}<br><span class="small">${why}</span>` }
+  el.querySelectorAll('select').forEach(x => x.onchange = go); go();
+};
+
+/* ---------------- Chapter 19: reagent match game ---------------- */
+SIMS.ngame = function (el) {
+  const R = ['excess NH₃ in ethanol, sealed tube', 'KCN in ethanol, reflux', 'LiAlH₄ (or H₂ with Ni)', 'dilute HCl, reflux', 'HCN with a little KCN'];
+  const P = [['1-bromopropane', 'propylamine', 0], ['1-bromopropane', 'butanenitrile', 1], ['butanenitrile', 'butylamine', 2], ['butanenitrile', 'butanoic acid', 3], ['propanal', '2-hydroxybutanenitrile', 4], ['bromoethane', 'ethylamine', 0], ['chloroethane', 'propanenitrile', 1], ['ethanenitrile', 'ethylamine', 2], ['propanenitrile', 'propanoic acid', 3], ['propanone', '2-hydroxy-2-methylpropanenitrile', 4], ['2-hydroxypropanenitrile', '2-hydroxypropanoic acid', 3]];
+  let cur, sc = 0, n = 0;
+  el.innerHTML = `<p style="margin:0 0 6px">Which reagent turns <b data-a></b> into <b data-b></b>? <span class="small muted">Score <b data-s>0/0</b></span></p><div class="row" style="flex-wrap:wrap;gap:6px" data-c></div><div class="simfb" data-f></div><div class="row" style="margin-top:8px"><button class="btn y" data-x>Next</button></div>`;
+  const q = s => el.querySelector(s);
+  function nw() { cur = P[Math.floor(Math.random() * P.length)]; q('[data-a]').textContent = cur[0]; q('[data-b]').textContent = cur[1]; q('[data-f]').className = 'simfb'; q('[data-f]').innerHTML = '';
+    q('[data-c]').innerHTML = R.map((r, i) => `<button class="btn alt" data-i="${i}">${r}</button>`).join('');
+    el.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const ok = +b.dataset.i === cur[2]; n++; if (ok) sc++; q('[data-s]').textContent = `${sc}/${n}`;
+      el.querySelectorAll('[data-i]').forEach(x => { x.disabled = true; if (+x.dataset.i === cur[2]) x.className = 'btn y' });
+      q('[data-f]').className = 'simfb ' + (ok ? 'ok' : 'bad'); q('[data-f]').innerHTML = (ok ? '✔ Correct. ' : '✘ Not quite. ') + `Use <b>${R[cur[2]]}</b>.` }) }
+  q('[data-x]').onclick = nw; nw();
+};
+/* ---------------- Chapter 20: addition polymer builder ---------------- */
+// monomer: [formula, C1 top, C1 bottom, C2 top, C2 bottom, polymer name]
+const PMON = {
+  'ethene': ['CH₂=CH₂', 'H', 'H', 'H', 'H', 'poly(ethene)'],
+  'propene': ['CH₂=CHCH₃', 'H', 'H', 'H', 'CH₃', 'poly(propene)'],
+  'chloroethene': ['CH₂=CHCl', 'H', 'H', 'H', 'Cl', 'poly(chloroethene), PVC'],
+  'tetrafluoroethene': ['CF₂=CF₂', 'F', 'F', 'F', 'F', 'poly(tetrafluoroethene), PTFE'],
+  'phenylethene': ['CH₂=CHC₆H₅', 'H', 'H', 'H', 'C₆H₅', 'poly(phenylethene), polystyrene'],
+  'propenenitrile': ['CH₂=CHCN', 'H', 'H', 'H', 'CN', 'poly(propenenitrile)'],
+  'methyl 2-methylpropenoate': ['CH₂=C(CH₃)COOCH₃', 'H', 'H', 'CH₃', 'COOCH₃', 'poly(methyl 2-methylpropenoate), PMMA'],
+  'but-2-ene': ['CH₃CH=CHCH₃', 'H', 'CH₃', 'H', 'CH₃', 'poly(but-2-ene)'],
+  'methylpropene': ['CH₂=C(CH₃)₂', 'H', 'H', 'CH₃', 'CH₃', 'poly(methylpropene)'],
+};
+function polySVG(m, n, bracket) {
+  const W = 70, x0 = 40, y = 70; let s = '';
+  const tx = (x, yy, t, o = '') => `<text x="${x}" y="${yy}" font-size="13" text-anchor="middle" fill="currentColor" ${o}>${t}</text>`;
+  s += `<line x1="${x0 - 30}" y1="${y}" x2="${x0 - 10}" y2="${y}" stroke="currentColor"/>`;
+  for (let i = 0; i < n; i++) for (let j = 0; j < 2; j++) {
+    const x = x0 + (2 * i + j) * W; s += tx(x, y + 5, 'C');
+    s += `<line x1="${x}" y1="${y - 9}" x2="${x}" y2="${y - 26}" stroke="currentColor"/><line x1="${x}" y1="${y + 9}" x2="${x}" y2="${y + 26}" stroke="currentColor"/>`;
+    s += tx(x, y - 32, m[1 + 2 * j]) + tx(x, y + 42, m[2 + 2 * j]);
+    s += `<line x1="${x + 10}" y1="${y}" x2="${x + W - 10}" y2="${y}" stroke="currentColor"/>`;
+  }
+  if (bracket) { const xa = x0 - 20, xb = x0 + W + 42; s += `<path d="M${xa + 6} ${y - 50} H${xa} V${y + 50} H${xa + 6} M${xb - 6} ${y - 50} H${xb} V${y + 50} H${xb - 6}" fill="none" stroke="#e0457b" stroke-width="2"/>` + tx(xb + 8, y + 52, 'n', 'font-style="italic"') }
+  return `<svg viewBox="0 0 ${x0 + 2 * n * W + 10} 140" style="width:100%;max-width:${Math.min(620, 130 + 2 * n * W)}px;display:block;margin:6px auto">${s}</svg>`;
+}
+SIMS.polybuild = function (el) {
+  el.innerHTML = `<div class="row" style="flex-wrap:wrap;gap:6px"><select class="sel" data-m style="flex:2;min-width:200px">${Object.keys(PMON).map(k => `<option>${k}</option>`).join('')}</select>
+   <select class="sel" data-v style="flex:1;min-width:150px"><option value="1">repeat unit</option><option value="3">chain section (3 units)</option></select></div><div style="overflow-x:auto" data-d></div><div class="simfb ok" data-o></div>`;
+  const q = s => el.querySelector(s);
+  function go() { const k = q('[data-m]').value, m = PMON[k], n = +q('[data-v]').value; q('[data-d]').innerHTML = polySVG(m, n, n === 1);
+    q('[data-o]').innerHTML = `Monomer <b>${k}</b>, ${m[0]} → <b>${m[5]}</b><br><span class="small">The C=C opens and its two carbons join the chain; every other group becomes a side group. The polymer is saturated and has the same empirical formula as the monomer.${/Cl|F/.test(m[0]) ? ' Burning it releases toxic acidic gases (HCl or HF).' : ''} Poly(alkene)s are not biodegradable.</span>` }
+  el.querySelectorAll('select').forEach(x => x.onchange = go); go();
+};
+SIMS.polyrev = function (el) {
+  const ks = Object.keys(PMON); let ans, sc = 0, n = 0;
+  el.innerHTML = `<p style="margin:0">Which monomer makes this polymer? <span class="small muted">Score <b data-s>0/0</b></span></p><div style="overflow-x:auto" data-d></div><div class="row" style="flex-wrap:wrap;gap:6px" data-c></div><div class="simfb" data-f></div><div class="row" style="margin-top:8px"><button class="btn y" data-x>Next polymer</button></div>`;
+  const q = s => el.querySelector(s);
+  function nw() { ans = ks[Math.floor(Math.random() * ks.length)]; const o = [ans]; while (o.length < 4) { const k = ks[Math.floor(Math.random() * ks.length)]; if (!o.includes(k)) o.push(k) } o.sort(() => Math.random() - .5);
+    q('[data-d]').innerHTML = polySVG(PMON[ans], 2, false); q('[data-f]').className = 'simfb'; q('[data-f]').innerHTML = '';
+    q('[data-c]').innerHTML = o.map(k => `<button class="btn alt" data-k="${k}">${PMON[k][0]}</button>`).join('');
+    el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const ok = b.dataset.k === ans; n++; if (ok) sc++; q('[data-s]').textContent = `${sc}/${n}`;
+      el.querySelectorAll('[data-k]').forEach(x => { x.disabled = true; if (x.dataset.k === ans) x.className = 'btn y' });
+      q('[data-f]').className = 'simfb ' + (ok ? 'ok' : 'bad'); q('[data-f]').innerHTML = `${ok ? '✔' : '✘'} The repeat unit is two backbone carbons; put the C=C back between them: <b>${ans}</b>, ${PMON[ans][0]}.` }) }
+  q('[data-x]').onclick = nw; nw();
+};
+/* ---------------- Chapter 21: synthesis route finder ---------------- */
+const SYN = {
+  'alkane': [['halogenoalkane', 'Cl₂ or Br₂, UV light (free-radical substitution)']],
+  'alkene': [['alkane', 'H₂, Ni catalyst, heat'], ['halogenoalkane', 'HBr(g) (electrophilic addition)'], ['alcohol (2° or 1°)', 'steam, H₃PO₄ catalyst, 300 °C, 6 MPa'], ['diol', 'cold dilute acidified KMnO₄'], ['ketone / carboxylic acid (C=C split)', 'hot concentrated acidified KMnO₄']],
+  'halogenoalkane': [['alcohol (2° or 1°)', 'NaOH(aq), heat under reflux'], ['alkene', 'NaOH in ethanol, heat under reflux'], ['nitrile (+1 C)', 'KCN in ethanol, heat under reflux'], ['primary amine', 'excess NH₃ in ethanol, sealed tube']],
+  'alcohol (2° or 1°)': [['halogenoalkane', 'PCl₅, SOCl₂, or NaBr + conc. H₂SO₄'], ['alkene', 'conc. H₃PO₄ / H₂SO₄, heat (or hot Al₂O₃)'], ['aldehyde', '1°: K₂Cr₂O₇/H⁺, distil off'], ['ketone', '2°: K₂Cr₂O₇/H⁺, heat'], ['carboxylic acid', '1°: excess K₂Cr₂O₇/H⁺, reflux'], ['ester', 'carboxylic acid + conc. H₂SO₄, heat']],
+  'aldehyde': [['carboxylic acid', 'K₂Cr₂O₇/H⁺, reflux'], ['alcohol (2° or 1°)', 'NaBH₄ (gives 1°)'], ['hydroxynitrile (+1 C)', 'HCN with a little KCN']],
+  'ketone': [['alcohol (2° or 1°)', 'NaBH₄ (gives 2°)'], ['hydroxynitrile (+1 C)', 'HCN with a little KCN']],
+  'carboxylic acid': [['alcohol (2° or 1°)', 'LiAlH₄ (gives 1°)'], ['ester', 'alcohol + conc. H₂SO₄, heat'], ['carboxylate salt', 'NaOH(aq), Na₂CO₃ or Mg']],
+  'ester': [['carboxylic acid', 'dilute acid, reflux (also gives the alcohol)'], ['carboxylate salt', 'NaOH(aq), reflux (also gives the alcohol)']],
+  'nitrile (+1 C)': [['carboxylic acid', 'dilute HCl, reflux'], ['primary amine', 'LiAlH₄, or H₂/Ni'], ['carboxylate salt', 'NaOH(aq), reflux']],
+  'hydroxynitrile (+1 C)': [['2-hydroxy carboxylic acid', 'dilute HCl, reflux']],
+  'primary amine': [], 'diol': [], 'ketone / carboxylic acid (C=C split)': [], 'carboxylate salt': [['carboxylic acid', 'add dilute HCl']], '2-hydroxy carboxylic acid': [],
+};
+SIMS.synthmap = function (el) {
+  const nodes = Object.keys(SYN);
+  el.innerHTML = `<div class="row" style="flex-wrap:wrap;gap:6px;align-items:center"><span class="small">from</span><select class="sel" data-a style="flex:1;min-width:150px">${nodes.map(k => `<option>${k}</option>`).join('')}</select><span class="small">to</span>
+   <select class="sel" data-b style="flex:1;min-width:150px">${nodes.map(k => `<option${k === 'ester' ? ' selected' : ''}>${k}</option>`).join('')}</select></div><div class="simfb ok" data-o style="margin-top:8px"></div>`;
+  const q = s => el.querySelector(s);
+  function go() { const a = q('[data-a]').value, b = q('[data-b]').value; const prev = { [a]: null }, Q2 = [a];
+    while (Q2.length) { const u = Q2.shift(); if (u === b) break; for (const [v, r] of SYN[u]) if (!(v in prev)) { prev[v] = [u, r]; Q2.push(v) } }
+    if (a === b) { q('[data-o]').innerHTML = 'Choose two different functional groups.'; return }
+    if (!(b in prev)) { q('[data-o]').className = 'simfb bad'; q('[data-o]').innerHTML = `No route from <b>${a}</b> to <b>${b}</b> using AS reactions.`; return }
+    const st = []; let v = b; while (prev[v]) { st.unshift([prev[v][0], v, prev[v][1]]); v = prev[v][0] }
+    q('[data-o]').className = 'simfb ok';
+    q('[data-o]').innerHTML = `<b>${st.length}-step route</b><ol style="margin:6px 0 0;padding-left:20px">${st.map(s => `<li><b>${s[0]}</b> → <b>${s[1]}</b><br><span class="small">${s[2]}</span></li>`).join('')}</ol>${st.some(s => /\+1 C/.test(s[1])) ? '<p class="small" style="margin:6px 0 0">This route adds one carbon atom to the chain.</p>' : ''}` }
+  el.querySelectorAll('select').forEach(x => x.onchange = go); go();
+};
+
+/* ---------------- Chapter 21: which reagents react? ---------------- */
+SIMS.fgspot = function (el) {
+  const RG = ['Br₂(aq)', 'Na', 'Na₂CO₃(aq)', 'K₂Cr₂O₇/H⁺', '2,4-DNPH', 'Tollens’', 'alkaline I₂', 'NaOH(aq), warm'];
+  const M = [
+    ['CH₂=CHCH₂OH (prop-2-en-1-ol)', [1, 1, 0, 1, 0, 0, 0, 0], 'C=C and a primary OH'],
+    ['CH₃CH(OH)COOH (lactic acid)', [0, 1, 1, 1, 0, 0, 1, 1], 'secondary OH (CH₃CH(OH)–) and COOH'],
+    ['CH₃COCH₂CHO', [0, 0, 0, 1, 1, 1, 1, 0], 'methyl ketone and aldehyde'],
+    ['CH₂=CHCOOCH₃ (methyl propenoate)', [1, 0, 0, 0, 0, 0, 0, 1], 'C=C and an ester'],
+    ['HOCH₂CH₂COOH', [0, 1, 1, 1, 0, 0, 0, 1], 'primary OH and COOH'],
+    ['CH₃CH=CHCHO (but-2-enal)', [1, 0, 0, 1, 1, 1, 0, 0], 'C=C and an aldehyde'],
+    ['(CH₃)₂C(OH)CH₂COCH₃', [0, 1, 0, 0, 1, 0, 1, 0], 'tertiary OH and a methyl ketone'],
+    ['CH₃CH₂Br', [0, 0, 0, 0, 0, 0, 0, 1], 'halogenoalkane (hydrolysed by NaOH(aq))'],
+  ];
+  let i = 0;
+  el.innerHTML = `<p style="margin:0 0 6px">Tick every reagent that reacts with <b data-m></b> (visible change or reaction).</p><div class="row" style="flex-wrap:wrap;gap:6px" data-c></div>
+   <div class="row" style="gap:6px;margin-top:8px"><button class="btn y" data-k>Check</button><button class="btn alt" data-n>Next molecule</button></div><div class="simfb" data-f></div>`;
+  const q = s => el.querySelector(s);
+  function show() { q('[data-m]').textContent = M[i][0]; q('[data-f]').className = 'simfb'; q('[data-f]').innerHTML = '';
+    q('[data-c]').innerHTML = RG.map((r, j) => `<label class="btn alt" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" data-j="${j}">${r}</label>`).join('') }
+  q('[data-k]').onclick = () => { const want = M[i][1]; let right = 0; const lines = [];
+    el.querySelectorAll('[data-j]').forEach(c => { const j = +c.dataset.j, ok = c.checked === !!want[j]; if (ok) right++; c.parentElement.style.outline = ok ? '2px solid #5fae5a' : '2px solid #e0457b' });
+    q('[data-f]').className = 'simfb ' + (right === 8 ? 'ok' : 'bad'); q('[data-f]').innerHTML = `${right}/8 correct. Groups present: <b>${M[i][2]}</b>. Reacts with: ${RG.filter((r, j) => want[j]).join(', ') || 'none'}.` };
+  q('[data-n]').onclick = () => { i = (i + 1) % M.length; show() }; show();
+};
+/* ---------------- Chapter 22: IR spectrum explorer ---------------- */
+// peaks: [centre cm-1, half-width, depth 0-1, label]
+const IRD = {
+  'hexane': [[2920, 40, .8, 'C–H 2850–2950']],
+  'ethanol': [[3350, 180, .75, 'O–H (hydroxy) 3200–3650, broad'], [2950, 35, .6, 'C–H'], [1050, 30, .8, 'C–O 1040–1300']],
+  'ethanoic acid': [[2900, 280, .7, 'O–H (carboxyl) 2500–3000, very broad'], [1710, 25, .9, 'C=O 1670–1740'], [1250, 30, .7, 'C–O']],
+  'propanone': [[2950, 35, .5, 'C–H'], [1715, 25, .95, 'C=O 1670–1740']],
+  'butanal': [[2930, 40, .6, 'C–H'], [1728, 25, .95, 'C=O 1670–1740']],
+  'ethyl ethanoate': [[2980, 35, .5, 'C–H'], [1745, 22, .95, 'C=O (ester) 1710–1750'], [1240, 35, .85, 'C–O 1040–1300']],
+  'propanenitrile': [[2950, 35, .5, 'C–H'], [2250, 18, .7, 'C≡N 2200–2250']],
+  'propene': [[2950, 40, .5, 'C–H'], [1650, 20, .5, 'C=C 1500–1680']],
+  'propylamine': [[3370, 30, .45, 'N–H 3300–3500'], [3290, 30, .4, 'N–H'], [2930, 40, .7, 'C–H']],
+};
+SIMS.irspec = function (el) {
+  el.innerHTML = `<div class="row" style="gap:6px;flex-wrap:wrap"><select class="sel" data-c style="flex:1;min-width:160px">${Object.keys(IRD).map(k => `<option>${k}</option>`).join('')}</select>
+   <label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-l checked> show labels</label></div>
+   <div style="overflow-x:auto"><svg viewBox="0 -22 640 282" style="width:100%;min-width:340px;display:block" data-s></svg></div><div class="simfb ok" data-o></div><p class="small muted" style="margin:4px 0 0">Simplified spectra: only the key absorptions are drawn.</p>`;
+  const q = s => el.querySelector(s); const X = w => 50 + (4000 - w) / 3500 * 570, Y = t => 20 + (1 - t) * 190;
+  function go() { const k = q('[data-c]').value, P = IRD[k], lab = q('[data-l]').checked; let d = '', s = '';
+    for (let w = 4000; w >= 500; w -= 5) { let t = .95; P.forEach(([c, h, dp]) => { t -= dp * Math.exp(-((w - c) ** 2) / (2 * h * h)) }); t = Math.max(.03, t); d += (w === 4000 ? 'M' : 'L') + X(w).toFixed(1) + ' ' + Y(t).toFixed(1) }
+    s += `<rect x="50" y="20" width="570" height="190" fill="none" stroke="currentColor" stroke-opacity=".3"/>`;
+    [4000, 3000, 2000, 1500, 1000, 500].forEach(w => s += `<line x1="${X(w)}" y1="210" x2="${X(w)}" y2="215" stroke="currentColor"/><text x="${X(w)}" y="228" font-size="11" text-anchor="middle" fill="currentColor">${w}</text>`);
+    s += `<text x="335" y="250" font-size="12" text-anchor="middle" fill="currentColor">wavenumber / cm⁻¹</text><text x="16" y="115" font-size="12" text-anchor="middle" fill="currentColor" transform="rotate(-90 16 115)">transmittance</text>`;
+    s += `<path d="${d}" fill="none" stroke="#2a7fd4" stroke-width="2"/>`;
+    if (lab) P.forEach(([c, h, dp, l], i) => { const t = Math.max(.03, .95 - dp); { const ly = (i > 0 && Math.abs(X(c) - X(P[i - 1][0])) < 45) ? -12 : 4; s += `<text x="${Math.min(600, Math.max(70, X(c)))}" y="${ly}" font-size="10.5" text-anchor="middle" fill="#e0457b">${l.split(' ')[0]}</text><line x1="${X(c)}" y1="${ly + 4}" x2="${X(c)}" y2="${Y(Math.max(.03, .95 - dp)) - 4}" stroke="#e0457b" stroke-opacity=".35" stroke-dasharray="3 3"/>` } });
+    q('[data-s]').innerHTML = s;
+    q('[data-o]').innerHTML = `<b>${k}</b>: ${P.map(p => p[3]).join('; ')}.<br><span class="small">${P.some(p => /O–H/.test(p[3])) ? 'A broad O–H band is the quickest way to spot an alcohol (3200–3650) or an acid (2500–3000).' : 'No broad O–H band: no alcohol or carboxylic acid group.'}</span>` }
+  el.querySelectorAll('select,input').forEach(x => x.onchange = go); go();
+};
+
+/* ---------------- Chapter 22: mass spectrum explorer ---------------- */
+const MSD = {
+  'pentane, C₅H₁₂': [[72, 12, 'M⁺ C₅H₁₂⁺'], [73, .66, '[M+1]⁺'], [57, 15, 'C₄H₉⁺'], [43, 100, 'C₃H₇⁺'], [29, 45, 'C₂H₅⁺'], [15, 6, 'CH₃⁺']],
+  'ethanol, C₂H₅OH': [[46, 25, 'M⁺'], [47, .55, '[M+1]⁺'], [45, 45, 'C₂H₅O⁺'], [31, 100, 'CH₂OH⁺'], [29, 20, 'C₂H₅⁺'], [17, 4, 'OH⁺']],
+  'butanone, CH₃COC₂H₅': [[72, 25, 'M⁺'], [73, 1.1, '[M+1]⁺'], [57, 10, 'C₂H₅CO⁺'], [43, 100, 'CH₃CO⁺'], [29, 25, 'C₂H₅⁺'], [15, 8, 'CH₃⁺']],
+  'propanoic acid, C₂H₅COOH': [[74, 60, 'M⁺'], [75, 2.0, '[M+1]⁺'], [57, 25, 'C₂H₅CO⁺'], [45, 40, 'COOH⁺'], [29, 100, 'C₂H₅⁺'], [17, 6, 'OH⁺']],
+  'chloroethane, C₂H₅Cl': [[64, 30, 'M⁺ C₂H₅³⁵Cl'], [65, .66, '[M+1]⁺'], [66, 10, '[M+2]⁺ C₂H₅³⁷Cl'], [49, 8, 'CH₂³⁵Cl⁺'], [51, 2.7, 'CH₂³⁷Cl⁺'], [29, 100, 'C₂H₅⁺'], [27, 40, 'C₂H₃⁺']],
+  'bromoethane, C₂H₅Br': [[108, 50, 'M⁺ C₂H₅⁷⁹Br'], [109, 1.1, '[M+1]⁺'], [110, 49, '[M+2]⁺ C₂H₅⁸¹Br'], [29, 100, 'C₂H₅⁺'], [27, 45, 'C₂H₃⁺']],
+};
+SIMS.msspec = function (el) {
+  el.innerHTML = `<div class="row" style="gap:6px;flex-wrap:wrap"><select class="sel" data-c style="flex:1;min-width:200px">${Object.keys(MSD).map(k => `<option>${k}</option>`).join('')}</select></div>
+   <div style="overflow-x:auto"><svg viewBox="0 0 640 260" style="width:100%;min-width:340px;display:block" data-s></svg></div><div class="simfb ok" data-o></div><p class="small muted" style="margin:4px 0 0">Illustrative spectra: tap a peak to identify the ion.</p>`;
+  const q = s => el.querySelector(s);
+  function go() { const k = q('[data-c]').value, P = MSD[k], mx = Math.max(...P.map(p => p[0])) + 10; const X = m => 50 + m / mx * 570, Y = a => 210 - a * 1.8; let s = '';
+    s += `<line x1="50" y1="210" x2="620" y2="210" stroke="currentColor"/><line x1="50" y1="20" x2="50" y2="210" stroke="currentColor"/>`;
+    for (let m = 0; m <= mx; m += mx > 80 ? 20 : 10) s += `<text x="${X(m)}" y="226" font-size="11" text-anchor="middle" fill="currentColor">${m}</text>`;
+    s += `<text x="335" y="250" font-size="12" text-anchor="middle" fill="currentColor">m/e</text><text x="16" y="115" font-size="12" text-anchor="middle" fill="currentColor" transform="rotate(-90 16 115)">relative abundance</text>`;
+    P.forEach((p, i) => s += `<g data-p="${i}" style="cursor:pointer"><rect x="${X(p[0]) - 5}" y="20" width="10" height="190" fill="transparent"/><line x1="${X(p[0])}" y1="210" x2="${X(p[0])}" y2="${Y(Math.max(p[1], 1.2))}" stroke="#2a7fd4" stroke-width="4"/>${/M\+1/.test(p[2]) ? '' : `<text x="${X(p[0]) + (/M\+2/.test(p[2]) ? 9 : 0)}" y="${Y(Math.max(p[1], 1.2)) - 4}" font-size="10" text-anchor="middle" fill="currentColor">${p[0]}</text>`}</g>`);
+    q('[data-s]').innerHTML = s;
+    const M = P[0], M1 = P.find(p => p[0] === M[0] + 1), n = M1 ? (100 * M1[1] / (1.1 * M[1])) : 0;
+    const base = `M⁺ at m/e ${M[0]}. Carbon atoms from the M+1 peak: n = (100 × ${M1[1]}) ÷ (1.1 × ${M[1]}) = <b>${n.toFixed(1)}</b>.` + (P.some(p => /M\+2/.test(p[2])) ? ` An [M+2]⁺ peak shows a halogen: ${/Cl/.test(k) ? '3 : 1 ratio → chlorine' : '1 : 1 ratio → bromine'}.` : '');
+    q('[data-o]').innerHTML = base;
+    el.querySelectorAll('[data-p]').forEach(g => g.onclick = () => { const p = P[+g.dataset.p]; q('[data-o]').innerHTML = `Peak at m/e <b>${p[0]}</b>: <b>${p[2]}</b> (relative abundance ${p[1]}).<br><span class="small">${base}</span>` }) }
+  q('[data-c]').onchange = go; go();
+};
 })();
