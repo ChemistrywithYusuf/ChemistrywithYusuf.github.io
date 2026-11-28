@@ -4,7 +4,7 @@
 const CSS = `
 .pl-count{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:10px 0}
 .pl-count div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center}
-.pl-count b{display:block;font:800 clamp(30px,5vw,46px) Poppins;color:var(--cyan2);line-height:1.1}
+.pl-count b{display:block;font:800 clamp(30px,5vw,46px) Lexend;color:var(--cyan2);line-height:1.1}
 .pl-week{border:1px solid var(--line);border-radius:16px;background:var(--card);margin:10px 0;overflow:hidden}
 .pl-week>summary{list-style:none;cursor:pointer;display:flex;gap:12px;align-items:center;padding:12px 16px;font-weight:700}
 .pl-week>summary::-webkit-details-marker{display:none}
@@ -26,7 +26,7 @@ const CSS = `
 .pt-el{aspect-ratio:1/1.1;border:0;border-radius:7px;padding:3px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;color:#0b1636;cursor:pointer;position:relative;transition:transform .1s,box-shadow .1s;font-family:Inter}
 .pt-el:hover,.pt-el:focus-visible{transform:scale(1.12);z-index:2;box-shadow:0 6px 16px rgba(0,0,0,.25)}
 .pt-el .z{font-size:clamp(8px,.7vw,10px);opacity:.75;position:absolute;top:2px;left:4px}
-.pt-el .s{font:700 clamp(14px,1.5vw,21px) Poppins}
+.pt-el .s{font:700 clamp(14px,1.5vw,21px) Lexend}
 .pt-el .v{font-size:clamp(8px,.75vw,10px);margin-top:2px;opacity:.85;white-space:nowrap}
 .pt-el.sel{outline:3px solid var(--ink);outline-offset:1px;z-index:3}
 .pt-el.as{box-shadow:inset 0 0 0 2px rgba(10,26,68,.55)}
@@ -41,7 +41,7 @@ const CSS = `
 @media (max-width:640px){.pt-grid{min-width:580px;grid-template-columns:repeat(18,minmax(29px,1fr));gap:2px}.pt-el .v{display:none}.pt-el .z{font-size:7px;top:1px;left:2px}.pt-swipe{display:block}}
 .pt-big{display:flex;gap:14px;align-items:center}
 .pt-big .tile{width:86px;height:92px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#0b1636;flex:none}
-.pt-big .tile b{font:800 34px Poppins}.pt-big .tile span{font-size:12px}
+.pt-big .tile b{font:800 34px Lexend}.pt-big .tile span{font-size:12px}
 .pt-props{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14.5px;margin-top:10px}
 .pt-props dt{color:var(--mute)}.pt-props dd{margin:0;font-weight:600}
 .pt-note{background:var(--tip);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
@@ -125,7 +125,7 @@ function planner() {
   app.querySelectorAll('.pl-task input').forEach(c => c.onchange = () => { if (c.checked) pl.done[c.dataset.k] = 1; else delete pl.done[c.dataset.k]; save(); c.closest('.pl-task').classList.toggle('done', c.checked);
     const wk = c.closest('.pl-week'); const ins = wk.querySelectorAll('input'); const d = [...ins].filter(i => i.checked).length; wk.querySelector('.pb .small').textContent = `${d}/${ins.length}`; wk.querySelector('.pb i').style.width = d / ins.length * 100 + '%' });
 }
-function countdownPill() { const pl = P.plan; const d = pl && daysTo(pl.date); if (d == null || d < 0) return `<a class="pill" href="#plan" style="text-decoration:none">📅 Set your exam date and get a study plan</a>`; return `<a class="pill" href="#plan" style="text-decoration:none;background:var(--yel);color:#0a1a44">📅 ${d} day${d === 1 ? '' : 's'} to your exam · open your plan</a>` }
+function countdownPill() { const pl = P.plan; const d = pl && daysTo(pl.date); if (d == null || d < 0) return `<a class="pill" href="#plan" style="text-decoration:none">📅 Set your exam date and get a study plan</a>`; return `<a class="pill" href="#plan" style="text-decoration:none;background:var(--yel);color:#14204a">📅 ${d} day${d === 1 ? '' : 's'} to your exam · open your plan</a>` }
 
 /* =================== PERIODIC TABLE =================== */
 let PT = null, cur = 6, mode = 'cat', cmp = [];

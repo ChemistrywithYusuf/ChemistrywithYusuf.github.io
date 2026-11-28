@@ -3,10 +3,10 @@
 (function () {
 'use strict';
 const CSS = `
-.gm-hero{background:linear-gradient(135deg,#0a1a44,#13306f 60%,#0b7ea3);color:#fff;border-radius:22px;padding:clamp(18px,3vw,32px);display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center}
+.gm-hero{background:linear-gradient(135deg,#14204a,#13306f 60%,#0b7ea3);color:#fff;border-radius:22px;padding:clamp(18px,3vw,32px);display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center}
 .gm-hero h1{color:#fff;margin:0 0 6px}.gm-hero p{margin:0;color:#cfe2ff}
 .gm-lvl{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:14px 18px;min-width:230px}
-.gm-lvl b{font:700 30px Poppins;color:var(--yel)}.gm-xpbar{height:12px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:8px}
+.gm-lvl b{font:700 30px Lexend;color:var(--yel)}.gm-xpbar{height:12px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:8px}
 .gm-xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--yel));transition:width .6s}
 .gm-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:18px}
 .gm-card{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink);position:relative;overflow:hidden;transition:transform .15s,box-shadow .15s}
@@ -31,14 +31,14 @@ const CSS = `
 .gm-thead{display:grid;grid-template-columns:42px repeat(var(--n),1fr);gap:6px;font-size:13px;color:var(--mute);font-weight:700;padding:0 14px 4px}
 .gm-trow{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:6px;width:100%}
 .gm-timer{position:relative;width:74px;height:74px;flex:none}.gm-timer svg{transform:rotate(-90deg)}
-.gm-timer b{position:absolute;inset:0;display:grid;place-items:center;font:700 22px Poppins}
+.gm-timer b{position:absolute;inset:0;display:grid;place-items:center;font:700 22px Lexend}
 .gm-fb{min-height:28px;font-weight:700;margin-top:10px}.gm-fb.ok{color:var(--ok)}.gm-fb.bad{color:var(--bad)}
-.gm-pop{position:fixed;pointer-events:none;font:800 26px Poppins;color:var(--yel);text-shadow:0 2px 6px rgba(0,0,0,.4);animation:gmpop .9s ease-out forwards;z-index:60}
+.gm-pop{position:fixed;pointer-events:none;font:800 26px Lexend;color:var(--yel);text-shadow:0 2px 6px rgba(0,0,0,.4);animation:gmpop .9s ease-out forwards;z-index:60}
 @keyframes gmpop{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(-60px) scale(1.4)}}
 .gm-shake{animation:gmshake .35s}@keyframes gmshake{0%,100%{transform:none}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .gm-ladder{display:flex;flex-direction:column-reverse;gap:4px;font-size:14px}
 .gm-ladder div{display:flex;justify-content:space-between;padding:5px 10px;border-radius:8px;color:var(--mute)}
-.gm-ladder .safe{font-weight:700;color:var(--ink)}.gm-ladder .cur{background:var(--yel);color:#0a1a44;font-weight:800}.gm-ladder .done{color:var(--ok)}
+.gm-ladder .safe{font-weight:700;color:var(--ink)}.gm-ladder .cur{background:var(--yel);color:#14204a;font-weight:800}.gm-ladder .done{color:var(--ok)}
 .gm-life{display:flex;gap:8px;flex-wrap:wrap}.gm-life button{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-weight:700;min-height:44px}
 .gm-life button:disabled{opacity:.35;text-decoration:line-through}
 .gm-cols{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:20px}@media (max-width:860px){.gm-cols{grid-template-columns:1fr}.gm-ladder{display:none}}
@@ -48,15 +48,15 @@ const CSS = `
 .gm-tile.done{border-color:var(--ok);background:var(--okbg);opacity:.55;pointer-events:none}.gm-tile.bad{border-color:var(--bad);background:var(--badbg)}
 .gm-tile.term{font-weight:700}
 .gm-duel{display:grid;grid-template-rows:auto auto auto;gap:12px}
-.gm-pl{border-radius:18px;padding:14px;color:#fff}.gm-pl.p1{background:linear-gradient(135deg,#0b7ea3,#22c8f2)}.gm-pl.p2{background:linear-gradient(135deg,#a16207,#f59e0b)}
-.gm-pl .hd{display:flex;justify-content:space-between;align-items:center;font:700 18px Poppins;margin-bottom:8px}
+.gm-pl{border-radius:18px;padding:14px;color:#fff}.gm-pl.p1{background:linear-gradient(135deg,#0b7ea3,#1d7fd1)}.gm-pl.p2{background:linear-gradient(135deg,#a16207,#f59e0b)}
+.gm-pl .hd{display:flex;justify-content:space-between;align-items:center;font:700 18px Lexend;margin-bottom:8px}
 .gm-pl .hd b{font-size:30px}
 .gm-pl .btns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.gm-pl button{border:0;border-radius:14px;min-height:64px;font:800 26px Poppins;background:rgba(255,255,255,.92);color:#0a1a44}
+.gm-pl button{border:0;border-radius:14px;min-height:64px;font:800 26px Lexend;background:rgba(255,255,255,.92);color:#14204a}
 .gm-pl button:disabled{opacity:.35}.gm-pl.locked{filter:grayscale(.7)}
 .gm-pl .keys{font-size:12px;opacity:.85;margin-top:6px}
 @media (max-width:640px){.gm-pl.p2.flip{transform:rotate(180deg)}}
-.gm-big{font:800 clamp(40px,8vw,72px) Poppins;color:var(--cyan2);line-height:1}
+.gm-big{font:800 clamp(40px,8vw,72px) Lexend;color:var(--cyan2);line-height:1}
 .gm-review details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0;background:var(--card)}
 .gm-review summary{cursor:pointer;font-weight:700}
 .gm-src{font-size:13px;color:var(--mute);margin-top:10px}
@@ -93,7 +93,7 @@ const BADGES = [
   ['cert', '🎓', 'Certified', 'Earn a chapter certificate'],
 ];
 let toastT;
-function toast(html) { let t = $('#gm-toast'); if (!t) { t = document.createElement('div'); t.id = 'gm-toast'; t.setAttribute('role', 'status'); t.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#0a1a44;color:#fff;padding:12px 18px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:80;font-weight:700;max-width:92vw'; document.body.appendChild(t) } t.innerHTML = html; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = 'none', 3200) }
+function toast(html) { let t = $('#gm-toast'); if (!t) { t = document.createElement('div'); t.id = 'gm-toast'; t.setAttribute('role', 'status'); t.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#14204a;color:#fff;padding:12px 18px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:80;font-weight:700;max-width:92vw'; document.body.appendChild(t) } t.innerHTML = html; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = 'none', 3200) }
 function badge(id) { const g = G(); if (g.badges.includes(id)) return; g.badges.push(id); save(); const b = BADGES.find(x => x[0] === id); if (b) { toast(`${b[1]} Badge unlocked: <b>${b[2]}</b>`); sfx('badge') } }
 function addXP(n, ch) { const g = G(); const before = level(g.xp).l; g.xp += n; if (ch) { g.chxp = g.chxp || {}; g.chxp[ch] = (g.chxp[ch] || 0) + n; if (g.chxp[ch] >= 20) badge('ch' + ch) } if (g.xp >= 1000) badge('xp1000'); save(); const after = level(g.xp); if (after.l > before) { setTimeout(() => toast(`⬆️ Level ${after.l}: <b>${after.title}</b>`), 900); confetti() } }
 function played(game) { const g = G(); g.played[game] = (g.played[game] || 0) + 1; badge('first'); if (['clock', 'ladder', 'match', 'duel'].every(k => g.played[k])) badge('allgames'); save() }
@@ -114,7 +114,7 @@ function confetti() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   let c = $('#gm-confetti'); if (!c) { c = document.createElement('canvas'); c.id = 'gm-confetti'; document.body.appendChild(c) }
   const x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
-  const cols = ['#22c8f2', '#ffd23f', '#0a1a44', '#4ade80', '#f87171'];
+  const cols = ['#1d7fd1', '#f2b705', '#14204a', '#4ade80', '#f87171'];
   const ps = Array.from({ length: 140 }, () => ({ x: innerWidth / 2, y: innerHeight / 3, vx: (Math.random() - .5) * 14, vy: Math.random() * -12 - 2, s: 4 + Math.random() * 6, c: cols[Math.floor(Math.random() * 5)], r: Math.random() * 6 }));
   let f = 0; (function step() { x.clearRect(0, 0, c.width, c.height); ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .35; p.r += .2; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * .6); x.restore() }); if (++f < 110) requestAnimationFrame(step); else x.clearRect(0, 0, c.width, c.height) })();
 }
@@ -394,9 +394,9 @@ const grid = arr => arr.map(x => x ? '🟩' : '🟥').join('');
 function shareText(k, arr) { return `Chemistry with Yusuf · Daily challenge #${dayNo(k)}\n${grid(arr)} ${arr.filter(Boolean).length}/5${liveStreak() > 1 ? ' · 🔥 ' + liveStreak() + '-day streak' : ''}\n${SITE}` }
 function dailyCard() {
   const k = dkey(), d = D(), done = d.res[k], st = liveStreak();
-  return `<a class="card gm-card" href="#game-daily" style="background:linear-gradient(135deg,#ffd23f,#ffb703);color:#0a1a44;border:0">
+  return `<a class="card gm-card" href="#game-daily" style="background:linear-gradient(135deg,#f2b705,#ffb703);color:#14204a;border:0">
     <div class="row" style="justify-content:space-between"><span style="font:800 13px Inter;letter-spacing:.06em">DAILY CHALLENGE #${dayNo(k)}</span><span style="font-weight:800">🔥 ${st} day${st === 1 ? '' : 's'}</span></div>
-    <h3 style="margin:2px 0 0;color:#0a1a44">${done ? `Today: ${grid(done)} ${done.filter(Boolean).length}/5` : 'Five new questions are waiting'}</h3>
+    <h3 style="margin:2px 0 0;color:#14204a">${done ? `Today: ${grid(done)} ${done.filter(Boolean).length}/5` : 'Five new questions are waiting'}</h3>
     <span class="small" style="font-weight:600">${done ? `Next challenge in ${untilMidnight()}` : 'Everyone gets the same five today. Keep your streak going!'}</span></a>`;
 }
 function daily() {
@@ -458,22 +458,22 @@ function certs() { const g = G(); g.certs = g.certs || {}; return g.certs }
 function certCanvas(name, ch, title, score, date) {
   const W = 1600, H = 1130, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
   x.fillStyle = '#fbfcff'; x.fillRect(0, 0, W, H);
-  x.strokeStyle = '#0a1a44'; x.lineWidth = 18; x.strokeRect(30, 30, W - 60, H - 60);
-  x.strokeStyle = '#ffd23f'; x.lineWidth = 6; x.strokeRect(62, 62, W - 124, H - 124);
-  const gr = x.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, '#0a1a44'); gr.addColorStop(1, '#0b7ea3'); x.fillStyle = gr; x.fillRect(62, 62, W - 124, 150);
-  x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '700 54px Poppins, sans-serif'; x.fillText('Chemistry with Yusuf', W / 2, 155);
-  x.fillStyle = '#0a1a44'; x.font = '700 72px Poppins, sans-serif'; x.fillText('Certificate of Achievement', W / 2, 330);
+  x.strokeStyle = '#14204a'; x.lineWidth = 18; x.strokeRect(30, 30, W - 60, H - 60);
+  x.strokeStyle = '#f2b705'; x.lineWidth = 6; x.strokeRect(62, 62, W - 124, H - 124);
+  const gr = x.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, '#14204a'); gr.addColorStop(1, '#0b7ea3'); x.fillStyle = gr; x.fillRect(62, 62, W - 124, 150);
+  x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '700 54px Lexend, sans-serif'; x.fillText('Chemistry with Yusuf', W / 2, 155);
+  x.fillStyle = '#14204a'; x.font = '700 72px Lexend, sans-serif'; x.fillText('Certificate of Achievement', W / 2, 330);
   x.fillStyle = '#53607a'; x.font = '400 34px Inter, sans-serif'; x.fillText('This certifies that', W / 2, 410);
-  x.fillStyle = '#0b7ea3'; x.font = '700 84px Poppins, sans-serif'; x.fillText(name, W / 2, 520, W - 260);
-  x.strokeStyle = '#ffd23f'; x.lineWidth = 4; x.beginPath(); x.moveTo(W / 2 - 380, 550); x.lineTo(W / 2 + 380, 550); x.stroke();
+  x.fillStyle = '#0b7ea3'; x.font = '700 84px Lexend, sans-serif'; x.fillText(name, W / 2, 520, W - 260);
+  x.strokeStyle = '#f2b705'; x.lineWidth = 4; x.beginPath(); x.moveTo(W / 2 - 380, 550); x.lineTo(W / 2 + 380, 550); x.stroke();
   x.fillStyle = '#53607a'; x.font = '400 34px Inter, sans-serif'; x.fillText('has passed the chapter test for', W / 2, 620);
-  x.fillStyle = '#0a1a44'; x.font = '700 50px Poppins, sans-serif'; x.fillText(`Chapter ${ch}: ${title}`, W / 2, 700, W - 260);
+  x.fillStyle = '#14204a'; x.font = '700 50px Lexend, sans-serif'; x.fillText(`Chapter ${ch}: ${title}`, W / 2, 700, W - 260);
   x.fillStyle = '#53607a'; x.font = '400 32px Inter, sans-serif'; x.fillText('AS Chemistry (9701) revision · Chemistry with Yusuf', W / 2, 760);
-  x.fillStyle = '#0a1a44'; x.font = '700 40px Poppins, sans-serif'; x.fillText(`Score: ${score}/10`, W / 2 - 300, 880); x.fillText(date, W / 2 + 300, 880);
+  x.fillStyle = '#14204a'; x.font = '700 40px Lexend, sans-serif'; x.fillText(`Score: ${score}/10`, W / 2 - 300, 880); x.fillText(date, W / 2 + 300, 880);
   x.fillStyle = '#53607a'; x.font = '400 24px Inter, sans-serif'; x.fillText('score', W / 2 - 300, 920); x.fillText('date', W / 2 + 300, 920);
   // seal
-  x.save(); x.translate(215, H - 250); x.fillStyle = '#ffd23f'; x.beginPath(); for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, r = i % 2 ? 78 : 92; x.lineTo(Math.cos(a) * r, Math.sin(a) * r) } x.closePath(); x.fill();
-  x.fillStyle = '#0a1a44'; x.font = '800 40px Poppins, sans-serif'; x.textAlign = 'center'; x.fillText('CY', 0, 14); x.restore();
+  x.save(); x.translate(215, H - 250); x.fillStyle = '#f2b705'; x.beginPath(); for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, r = i % 2 ? 78 : 92; x.lineTo(Math.cos(a) * r, Math.sin(a) * r) } x.closePath(); x.fill();
+  x.fillStyle = '#14204a'; x.font = '800 40px Lexend, sans-serif'; x.textAlign = 'center'; x.fillText('CY', 0, 14); x.restore();
   x.fillStyle = '#8a94aa'; x.font = '400 21px Inter, sans-serif'; x.textAlign = 'center';
   x.fillText('An independent revision award from Chemistry with Yusuf. It is not a Cambridge qualification and is not issued or endorsed by Cambridge University Press & Assessment.', W / 2, H - 100, W - 200);
   return c;
