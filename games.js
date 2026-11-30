@@ -98,6 +98,60 @@ function badge(id) { const g = G(); if (g.badges.includes(id)) return; g.badges.
 function addXP(n, ch) { const g = G(); const before = level(g.xp).l; g.xp += n; if (ch) { g.chxp = g.chxp || {}; g.chxp[ch] = (g.chxp[ch] || 0) + n; if (g.chxp[ch] >= 20) badge('ch' + ch) } if (g.xp >= 1000) badge('xp1000'); save(); const after = level(g.xp); if (after.l > before) { setTimeout(() => toast(`⬆️ Level ${after.l}: <b>${after.title}</b>`), 900); confetti() } }
 function played(game) { const g = G(); g.played[game] = (g.played[game] || 0) + 1; badge('first'); if (['clock', 'ladder', 'match', 'duel'].every(k => g.played[k])) badge('allgames'); save() }
 
+
+/* ---------- background music: original tunes generated live with Web Audio (no recordings, works offline) ---------- */
+const MUSIC = (() => {
+  const N = m => 440 * Math.pow(2, (m - 69) / 12);
+  // chords as MIDI root + quality; each theme: tempo, progression (one chord per bar), feel
+  const Q = { maj: [0, 4, 7, 11], min: [0, 3, 7, 10], sus: [0, 5, 7, 10], dom: [0, 4, 7, 10] };
+  const T = {
+    hub:   { bpm: 92,  prog: [[57,'min'],[53,'maj'],[48,'maj'],[55,'maj']], drums: 'lofi', lead: [0,2,1,3,2,1,0,2], swing: .12, arp: 'up' },
+    clock: { bpm: 138, prog: [[57,'min'],[57,'min'],[53,'maj'],[55,'maj'],[50,'min'],[53,'maj'],[52,'dom'],[52,'dom']], drums: 'drive', lead: [0,1,2,3,2,1,2,0], swing: 0, arp: 'fast' },
+    ladder:{ bpm: 76,  prog: [[50,'min'],[46,'maj'],[48,'maj'],[45,'dom']], drums: 'pulse', lead: [2,1,0,1,2,3,2,1], swing: 0, arp: 'slow' },
+    match: { bpm: 112, prog: [[48,'maj'],[57,'min'],[53,'maj'],[55,'dom']], drums: 'bounce', lead: [0,2,3,2,1,2,0,1], swing: .18, arp: 'up' },
+    duel:  { bpm: 128, prog: [[52,'min'],[48,'maj'],[55,'maj'],[50,'maj']], drums: 'drive', lead: [3,2,1,0,1,2,3,2], swing: 0, arp: 'fast' },
+    daily: { bpm: 96,  prog: [[53,'maj'],[55,'sus'],[57,'min'],[48,'maj']], drums: 'lofi', lead: [1,2,3,2,0,1,2,1], swing: .1, arp: 'up' },
+    cert:  { bpm: 100, prog: [[45,'min'],[53,'maj'],[48,'maj'],[52,'dom']], drums: 'pulse', lead: [0,1,2,1,3,2,1,0], swing: 0, arp: 'slow' }
+  };
+  let ac, master, timer, theme = null, step = 0, nextT = 0, noiseBuf;
+  const on = () => { try { return (P.games || {}).music !== false } catch (e) { return true } };
+  function ctx() {
+    if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); const comp = ac.createDynamicsCompressor(); master = ac.createGain(); master.gain.value = 0; master.connect(comp).connect(ac.destination);
+      noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1 }
+    return ac }
+  function tone(type, f, t, dur, vol, cut, att = .005) { const o = ac.createOscillator(), g = ac.createGain(), fl = ac.createBiquadFilter(); o.type = type; o.frequency.value = f; fl.type = 'lowpass'; fl.frequency.value = cut || 4000;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(.0008, t + dur); o.connect(fl).connect(g).connect(master); o.start(t); o.stop(t + dur + .05); return o }
+  function noise(t, dur, vol, hp) { const s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter(); s.buffer = noiseBuf; f.type = 'highpass'; f.frequency.value = hp; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + dur); s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + dur + .02) }
+  function kick(t, v = .9) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + .18); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + .32); o.connect(g).connect(master); o.start(t); o.stop(t + .35) }
+  function schedule(s, t) {
+    const th = T[theme], spb = 60 / th.bpm / 4, bar = Math.floor(s / 16) % th.prog.length, st = s % 16, [root, q] = th.prog[bar], ch = Q[q].map(i => root + i);
+    if (st === 0) { ch.forEach((m, i) => { tone('sawtooth', N(m + 12), t, spb * 15, .028, 900 + i * 150, .25); tone('sawtooth', N(m + 12) * 1.004, t, spb * 15, .02, 900, .3) }) }
+    // bass
+    const bpat = th.drums === 'drive' ? [0, 2, 4, 6, 8, 10, 12, 14] : th.drums === 'pulse' ? [0, 4, 8, 12] : [0, 3, 8, 11, 14];
+    if (bpat.includes(st)) tone(th.drums === 'drive' ? 'square' : 'triangle', N(root - 12 + (st === 14 && th.drums !== 'pulse' ? 7 : 0)), t, spb * 1.8, .16, 520);
+    // arpeggio
+    const ar = th.arp === 'fast' ? 1 : th.arp === 'slow' ? 4 : 2;
+    if (st % ar === 0) { const k = (st / ar) % ch.length; const m = ch[th.arp === 'slow' ? (ch.length - 1 - k) : k] + 24; tone('triangle', N(m), t, spb * (ar + .5), .05, 3500) }
+    // lead melody every 2 bars, phrase from theme pattern
+    if (Math.floor(s / 16) % 4 >= 2 && st % 4 === 0) { const idx = th.lead[(st / 4 + Math.floor(s / 16) * 4) % th.lead.length]; tone('square', N(ch[idx % ch.length] + 24), t, spb * 3, .035, 2200, .01) }
+    // drums
+    const d = th.drums;
+    if (d === 'drive') { if (st % 4 === 0) kick(t); if (st === 4 || st === 12) noise(t, .16, .35, 1200); if (st % 2 === 0) noise(t, .04, .12, 7000) }
+    else if (d === 'lofi') { if (st === 0 || st === 10) kick(t, .7); if (st === 4 || st === 12) noise(t, .12, .22, 1500); if (st % 2 === 0) noise(t + (st % 4 === 2 ? th.swing * spb : 0), .03, .07, 8000) }
+    else if (d === 'bounce') { if (st === 0 || st === 6 || st === 8) kick(t, .75); if (st === 4 || st === 12) noise(t, .1, .25, 1800); if (st % 2 === 0) noise(t + (st % 4 === 2 ? th.swing * spb : 0), .03, .09, 8000) }
+    else if (d === 'pulse') { if (st === 0 || st === 8) kick(t, .6); if (st % 4 === 2) noise(t, .05, .06, 6000) }
+  }
+  function loop() { const th = T[theme]; const spb = 60 / th.bpm / 4; while (nextT < ac.currentTime + .15) { schedule(step, nextT); nextT += spb; step++ } }
+  return {
+    play(name) { if (!T[name]) name = 'hub'; if (!on()) { this.stop(); return } try { ctx(); if (ac.state === 'suspended') ac.resume(); if (theme === name && timer) return; this.stop(true); theme = name; step = 0; nextT = ac.currentTime + .08;
+      master.gain.cancelScheduledValues(ac.currentTime); master.gain.setValueAtTime(master.gain.value, ac.currentTime); master.gain.linearRampToValueAtTime(.55, ac.currentTime + 1.2); timer = setInterval(loop, 25) } catch (e) { } },
+    stop(quick) { if (timer) { clearInterval(timer); timer = null } theme = null; if (ac && master) { master.gain.cancelScheduledValues(ac.currentTime); master.gain.setValueAtTime(master.gain.value, ac.currentTime); master.gain.linearRampToValueAtTime(0, ac.currentTime + (quick ? .05 : .5)) } }
+  };
+})();
+window.CY_MUSIC = MUSIC;
+window.addEventListener('hashchange', () => { if (!/^#(games|game-)/.test(location.hash)) MUSIC.stop() });
+document.addEventListener('visibilitychange', () => { if (document.hidden) MUSIC.stop() });
+
 /* ---------- sound + effects ---------- */
 let AC;
 function sfx(kind) {
@@ -155,8 +209,10 @@ function chapterPicker() {
     <option value="0"${!c ? ' selected' : ''}>${chList()}</option>${CY.AVAILABLE.map(n => `<option value="${n}"${c === n ? ' selected' : ''}>Chapter ${n} only</option>`).join('')}</select></label>`;
 }
 function wirePicker(rerender) { const s = $('#gm-ch'); if (s) s.onchange = () => { sessionStorage.setItem('gm-ch', s.value); rerender() } }
-function soundBtn() { return `<button class="gm-chip gm-mute" id="gm-snd" aria-pressed="${G().sound}">${G().sound ? '🔊 Sound on' : '🔇 Sound off'}</button>` }
-function wireSound() { const b = $('#gm-snd'); if (b) b.onclick = () => { const g = G(); g.sound = !g.sound; save(); b.textContent = g.sound ? '🔊 Sound on' : '🔇 Sound off'; b.setAttribute('aria-pressed', g.sound) } }
+function soundBtn() { const m = G().music !== false; return `<button class="gm-chip gm-mute" id="gm-snd" aria-pressed="${G().sound}">${G().sound ? '🔊 Sound on' : '🔇 Sound off'}</button><button class="gm-chip gm-mute" id="gm-mus" aria-pressed="${m}">${m ? '🎵 Music on' : '🎵 Music off'}</button>` }
+function wireSound() { const b = $('#gm-snd'); if (b) b.onclick = () => { const g = G(); g.sound = !g.sound; save(); b.textContent = g.sound ? '🔊 Sound on' : '🔇 Sound off'; b.setAttribute('aria-pressed', g.sound) };
+  const m = $('#gm-mus'); if (m) m.onclick = () => { const g = G(); g.music = g.music === false; save(); m.textContent = g.music ? '🎵 Music on' : '🎵 Music off'; m.setAttribute('aria-pressed', g.music); if (g.music) MUSIC.play(CUR_THEME); else MUSIC.stop() } }
+let CUR_THEME = 'hub';
 const back = `<a href="#games" class="btn alt" style="text-decoration:none">← Games</a>`;
 function keysFor(handler) { window.onkeydown = e => { if (e.target.matches('input,select,textarea')) return; const k = e.key.toUpperCase(); const i = '1234'.indexOf(k) >= 0 ? '1234'.indexOf(k) : 'ABCD'.indexOf(k); if (i >= 0 && k.length === 1) handler(i, e) } }
 
@@ -170,12 +226,13 @@ function hub() {
     ['#game-cert', '🎓', 'Chapter certificates', 'Pass a 10-question chapter test with 7 or more to earn a certificate with your name. Download or print it.', Object.keys(G().certs || {}).length ? `${Object.keys(G().certs).length} certificate${Object.keys(G().certs).length > 1 ? 's' : ''} earned` : 'None yet'],
     ['#game-duel', '⚔️', 'Head-to-Head', 'Two players, one screen. First to tap the right answer wins the point. Great for class.', g.played.duel ? `Played ${g.played.duel} time${g.played.duel > 1 ? 's' : ''}` : 'Not played yet'],
   ];
-  app.innerHTML = `<div class="gm-hero"><div><span class="pill" style="background:#1b3478;color:#bfefff">${chList()} · ${POOL.length} questions · ${FLASH.length} key terms</span><h1>Chemistry games</h1><p>Learn by playing. Every correct answer earns XP, and XP raises your level.</p></div>
+  app.innerHTML = `<div class="gm-hero"><div><span class="pill" style="background:#1b3478;color:#bfefff">${chList()} · ${POOL.length} questions · ${FLASH.length} key terms</span><h1>Chemistry games</h1><p>Learn by playing. Every correct answer earns XP, and XP raises your level.</p><div class="gm-bar" style="margin:8px 0 0">${soundBtn()}</div></div>
     <div class="gm-lvl" aria-label="Your level"><div class="small" style="color:#cfe2ff">Level</div><b>${L.l}</b> <span style="font-weight:700">${L.title}</span><div class="gm-xpbar"><i style="width:${L.pct}%"></i></div><div class="small" style="color:#cfe2ff;margin-top:6px">${g.xp} XP · ${L.next > 0 ? L.next + ' XP to next level' : 'Top level!'}</div></div></div>
     <div class="gm-cards">${dailyCard()}${cards.map(([h, ic, t, d, b]) => `<a class="card gm-card" href="${h}"><span class="ic" aria-hidden="true">${ic}</span><h3>${t}</h3><p class="muted small" style="margin:0">${d}</p><span class="best">${b}</span></a>`).join('')}</div>
     <h2>Badges <span class="muted" style="font-size:18px">${g.badges.length} / ${BADGES.length}</span></h2>
     <div class="gm-badges">${BADGES.map(([id, e, t, d]) => `<div class="gm-badge ${g.badges.includes(id) ? 'got' : ''}" title="${esc(d)}"><span class="e" aria-hidden="true">${e}</span><b>${t}</b><div>${d}</div></div>`).join('')}</div>
-    <p class="small muted" style="margin-top:18px">XP, levels and badges are saved in this browser only.</p>`;
+    <p class="small muted" style="margin-top:18px">XP, levels and badges are saved in this browser only. Each game has its own original soundtrack; switch it off with 🎵.</p>`;
+  wireSound();
 }
 
 /* ---------- Beat the Clock ---------- */
@@ -534,6 +591,8 @@ window.GAMES = async function (h, api) {
   if (!document.getElementById('gm-css')) { const s = document.createElement('style'); s.id = 'gm-css'; s.textContent = CSS; document.head.appendChild(s) }
   if (!POOL.length) await loadPool();
   window.onkeydown = null;
+  CUR_THEME = ({ games: 'hub', 'game-daily': 'daily', 'game-cert': 'cert', 'game-clock': 'clock', 'game-ladder': 'ladder', 'game-match': 'match', 'game-duel': 'duel' })[h] || 'hub';
+  MUSIC.play(CUR_THEME);
   ({ games: hub, 'game-daily': daily, 'game-cert': certificate, 'game-clock': clock, 'game-ladder': ladder, 'game-match': match, 'game-duel': duel }[h] || hub)();
 };
 })();
