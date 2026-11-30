@@ -15,7 +15,9 @@ const FB_CONFIG = {
 const DOMAIN = 'users.chemistrywithyusuf.github.io';           // login emails are username@DOMAIN (no real mailbox needed)
 const ADMIN_USER = 'admin';
 const DEFAULT_CLASS = { name: '26/27 AS LEVEL CHEMISTS', course: '9701' };
-const COURSE_NAME = { '9701': 'AS Level Chemistry (9701)', '0620': 'IGCSE Chemistry (0620)' };
+const COURSE_NAME = { '9701': 'AS Level Chemistry (9701)', '0620': 'IGCSE Chemistry (0620)', 'a2': 'A Level Chemistry (9701)' };
+const CONTENT = [['0620', 'IGCSE'], ['9701', 'AS Level'], ['a2', 'A Level']];
+const cLabel = c => (CONTENT.find(x => x[0] === c) || [0, c])[1];
 const PAGE_COURSE = /igcse\.html/i.test(location.pathname) ? '0620' : '9701';
 const PAGE_FOR = { '9701': 'index.html', '0620': 'igcse.html' };
 
@@ -87,7 +89,7 @@ async function login(u, p, legacy) {
   }
   return legacy(u, p);
 }
-function sessionExtra(m) { return { fb: true, uid: m.id, sid: m.sid || m.id, uname: m.username, classId: m.classId || null, classIds: m.classIds || [], course: m.course || null, courses: m.courses || null, photo: m.photo || null } }
+function sessionExtra(m) { return { fb: true, uid: m.id, sid: m.sid || m.id, uname: m.username, classId: m.classId || null, classIds: m.classIds || [], course: m.course || null, content: Array.isArray(m.content) ? m.content : null, courses: m.courses || null, photo: m.photo || null } }
 async function logout() { try { if (await init()) await F.signOut(auth) } catch (e) { } ME = null }
 
 /* Keep the saved session in step with the latest record (class or course may have changed). */
@@ -98,12 +100,19 @@ async function refresh() {
   if (ME.disabled) { localStorage.removeItem('cy-session'); location.reload() }
 }
 /* Students and teachers see only the course(s) of their class(es). */
-function allowedCourses() { const S = G.S; if (!S || !S.fb || S.r === 'admin') return null; if (S.r === 'student') return S.course ? [S.course] : null; return S.courses && S.courses.length ? S.courses : null }
-function redirect() { const a = allowedCourses(); if (a && !a.includes(PAGE_COURSE)) { location.replace(PAGE_FOR[a[0]] + '#home'); return true } return false }
+function allowedCourses() { const S = G.S; if (!S || !S.fb || S.r === 'admin') return null;
+  if (Array.isArray(S.content) && S.content.length) return S.content;
+  if (S.r === 'student') return S.course ? [S.course] : null; return S.courses && S.courses.length ? S.courses : null }
+function redirect() { const a = allowedCourses(); if (!a) return false;
+  const h = (location.hash || '#home').slice(1); if (/^(school|tasks|task-|change-password)/.test(h)) return false;
+  if (PAGE_COURSE === '0620' && !a.includes('0620')) { location.replace(a.includes('9701') ? 'index.html#home' : 'index.html#alevel'); return true }
+  if (PAGE_COURSE === '9701') { if (!a.includes('9701') && !a.includes('a2')) { location.replace('igcse.html#home'); return true }
+    if (!a.includes('9701') && h !== 'alevel' && h !== 'home') { location.replace('index.html#alevel'); return true } }
+  return false }
 function restrictUI() {
   const a = allowedCourses(); const cs = document.getElementById('coursesel');
-  if (cs) [...cs.options].forEach(o => { const c = o.value === 'a2' ? 'a2' : o.value; if (a && c !== 'a2' && !a.includes(c)) o.disabled = o.hidden = true });
-  if (a) document.querySelectorAll('.course-card').forEach(cc => { const h = cc.getAttribute('href') || ''; const c = /igcse/.test(h) ? '0620' : /alevel/.test(h) ? 'a2' : '9701'; if (c !== 'a2' && !a.includes(c)) cc.style.display = 'none' });
+  if (cs) [...cs.options].forEach(o => { const c = o.value; if (a && !a.includes(c)) o.disabled = o.hidden = true });
+  if (a) document.querySelectorAll('.course-card').forEach(cc => { const h = cc.getAttribute('href') || ''; const c = /igcse/.test(h) ? '0620' : /alevel/.test(h) ? 'a2' : '9701'; if (!a.includes(c)) cc.style.display = 'none' });
 }
 
 /* ---- navigation ---- */
@@ -180,7 +189,8 @@ function addForm(R, cs) {
   return `<div class="card"><h2 style="margin-top:0">Add ${R === 'admin' ? 'a teacher or student' : 'a student'}</h2>
   <div class="sc-form">${R === 'admin' ? `<div><label for="ap-r">Role</label><select id="ap-r"><option value="student">Student</option><option value="teacher">Teacher</option></select></div>` : ''}
    <div><label for="ap-n">Full name</label><input id="ap-n" autocomplete="off" placeholder="e.g. Aisha Bello"><span class="small muted" id="ap-u"></span></div>
-   <div id="ap-cw"><label for="ap-c">Class</label><select id="ap-c"><option value="">No class yet</option>${myCs.map(c => `<option value="${c.id}">${esc(c.name)} · ${c.course === '0620' ? 'IGCSE' : 'AS Level'}</option>`).join('')}</select></div>
+   <div id="ap-cw"><label for="ap-c">Class</label><select id="ap-c"><option value="">No class yet</option>${myCs.map(c => `<option value="${c.id}">${esc(c.name)} · ${cLabel(c.course)}</option>`).join('')}</select></div>
+   <div><span class="lbl">Content they can see</span><div class="sc-chips" id="ap-ct">${CONTENT.filter(c => myContent().includes(c[0])).map(([k, t]) => `<label class="sc-chip"><input type="checkbox" value="${k}"> ${t}</label>`).join('')}</div></div>
    <div><label for="ap-ph">Photo (optional)</label><input type="file" id="ap-ph" accept="image/*" capture="user"><span id="ap-pv"></span></div>
    ${R === 'admin' ? `<div><label for="ap-pw">Password</label><input id="ap-pw" placeholder="Leave blank to generate one" autocomplete="off"></div>` : ''}</div>
   <div id="ap-e" class="err hide" role="alert"></div><button class="btn y" id="ap-go">Create account</button><div id="ap-out"></div></div>`;
@@ -190,6 +200,7 @@ function wireAdd(R, cs, after) {
   const role = () => R === 'admin' ? $('#ap-r').value : 'student';
   const syncRole = () => { const w = $('#ap-cw'); if (w) w.style.display = role() === 'teacher' ? 'none' : '' };
   if ($('#ap-r')) $('#ap-r').onchange = syncRole;
+  if ($('#ap-c')) $('#ap-c').onchange = () => { const cc = courseOfClass(cs, $('#ap-c').value); app().querySelectorAll('#ap-ct input').forEach(x => { if (x.value === cc) x.checked = true }) };
   let t; $('#ap-n').oninput = () => { clearTimeout(t); const v = $('#ap-n').value; t = setTimeout(() => { $('#ap-u').textContent = v.trim() ? 'Username will be: ' + slugName(v) : '' }, 200) };
   $('#ap-ph').onchange = async e => { try { photo = await photoFrom(e.target.files[0]); $('#ap-pv').innerHTML = photo ? `<img class="sc-av" src="${photo}" width="56" height="56" alt="Photo preview">` : '' } catch (x) { photo = null; $('#ap-pv').textContent = x.message } };
   $('#ap-go').onclick = async () => {
@@ -202,12 +213,13 @@ function wireAdd(R, cs, after) {
       const pw = (R === 'admin' && $('#ap-pw').value.trim()) || genPassword(); if (pw.length < 6) throw new Error('Passwords need at least 6 characters.');
       const username = await freeUsername(name); const email = emailOf(username);
       const uid = await makeLogin(email, pw);
-      const rec = { name, username, role: r, sid: uid, photo: photo || null, classId, course: classId ? courseOfClass(cs, classId) : null, createdBy: ME.id, createdByName: ME.name, createdAt: F.serverTimestamp() };
+      const content = [...app().querySelectorAll('#ap-ct input:checked')].map(x => x.value); const cc0 = classId ? courseOfClass(cs, classId) : null; if (cc0 && !content.includes(cc0) && myContent().includes(cc0)) content.push(cc0);
+      const rec = { name, username, role: r, sid: uid, content, photo: photo || null, classId, course: classId ? courseOfClass(cs, classId) : null, createdBy: ME.id, createdByName: ME.name, createdAt: F.serverTimestamp() };
       if (r === 'teacher') { rec.classIds = []; rec.courses = []; delete rec.classId; delete rec.course }
       await F.setDoc(d('users', uid), rec);
       await F.setDoc(d('usernames', username), { email, uid });
       await F.setDoc(d('secrets', uid), { username, password: pw, name, classId, createdBy: ME.id, createdAt: F.serverTimestamp() });
-      const card = loginCard({ name, username, password: pw, photo, role: r, className: classId ? (cs.find(c => c.id === classId) || {}).name : '' });
+      const card = loginCard({ name, username, password: pw, photo, role: r, content, className: classId ? (cs.find(c => c.id === classId) || {}).name : '' });
       if (after) { await after(card); return }
       $('#ap-out').innerHTML = card;
     } catch (e) { er.textContent = e.message || 'The account could not be created.'; er.classList.remove('hide') }
@@ -216,7 +228,7 @@ function wireAdd(R, cs, after) {
   syncRole();
 }
 function showCard(card) { if (!card) return; const o = $('#ap-out'); if (o) { o.innerHTML = '<p class="sc-ok" style="margin:14px 0 0">Account created ✓ Give these details to the person (or print them):</p>' + card; o.scrollIntoView({ block: 'center' }) } }
-function loginCard(x) { return `<div class="sc-cred" id="cred-${esc(x.username)}">${avatar(x, 56)}<div><b>${esc(x.name)}</b><span class="small muted">${x.role === 'teacher' ? 'Teacher' : 'Student'}${x.className ? ' · ' + esc(x.className) : ''}</span>
+function loginCard(x) { return `<div class="sc-cred" id="cred-${esc(x.username)}">${avatar(x, 56)}<div><b>${esc(x.name)}</b><span class="small muted">${x.role === 'teacher' ? 'Teacher' : 'Student'}${x.className ? ' · ' + esc(x.className) : ''}${x.content && x.content.length ? ' · ' + x.content.map(cLabel).join(', ') : ''}</span>
   <div class="sc-kv"><span>Username</span><code>${esc(x.username)}</code><span>Password</span><code>${esc(x.password)}</code></div>
   <span class="small muted">Sign in at chemistrywithyusuf.github.io. Ask them to change the password after signing in.</span></div><button class="btn alt sm" onclick="(w=>{w.document.write('<title>Login</title><body style=\\'font-family:sans-serif;padding:30px\\'>'+this.parentElement.innerHTML.replace(/<button[\\s\\S]*?<\\/button>/,'')+'</body>');w.print()})(window.open(''))">Print</button></div>` }
 
@@ -226,39 +238,49 @@ async function adminSchool(card) {
   const T = ps.filter(p => p.role === 'teacher' && !p.replacedBy), St = ps.filter(p => p.role === 'student' && !p.replacedBy);
   const tName = id => (T.find(t => t.id === id) || {}).name || '—';
   app().innerHTML = `<h1>School</h1><div class="sc-stats"><div><b>${cs.length}</b>classes</div><div><b>${T.length}</b>teachers</div><div><b>${St.length}</b>students</div><div><b>${St.filter(s => !s.classId).length}</b>students without a class</div></div>
-  <div class="card"><h2 style="margin-top:0">Classes</h2><div class="sc-form"><div><label for="nc-n">New class name</label><input id="nc-n" placeholder="e.g. 26/27 IGCSE Year 10"></div><div><label for="nc-c">Course</label><select id="nc-c"><option value="9701">AS Level Chemistry (9701)</option><option value="0620">IGCSE Chemistry (0620)</option></select></div><div style="align-self:end"><button class="btn" id="nc-go">Create class</button></div></div>
-   <div class="scroll"><table class="t sc-t"><thead><tr><th>Class</th><th>Course</th><th>Teachers</th><th>Students</th><th></th></tr></thead><tbody>${cs.map(c => `<tr><td><b>${esc(c.name)}</b></td><td>${c.course === '0620' ? 'IGCSE' : 'AS Level'}</td><td>${(c.teacherIds || []).map(tName).map(esc).join(', ') || '<span class="muted">None</span>'}</td><td>${St.filter(s => s.classId === c.id).length}</td><td><button class="btn alt sm" data-cdel="${c.id}" ${St.some(s => s.classId === c.id) ? 'disabled title="Move its students first"' : ''}>Delete</button></td></tr>`).join('')}</tbody></table></div></div>
+  <div class="card"><h2 style="margin-top:0">Classes</h2><div class="sc-form"><div><label for="nc-n">New class name</label><input id="nc-n" placeholder="e.g. 26/27 IGCSE Year 10"></div><div><label for="nc-c">Course</label><select id="nc-c"><option value="9701">AS Level Chemistry (9701)</option><option value="0620">IGCSE Chemistry (0620)</option><option value="a2">A Level Chemistry (9701)</option></select></div><div style="align-self:end"><button class="btn" id="nc-go">Create class</button></div></div>
+   <div class="scroll"><table class="t sc-t"><thead><tr><th>Class</th><th>Course</th><th>Teachers</th><th>Students</th><th></th></tr></thead><tbody>${cs.map(c => `<tr><td><b>${esc(c.name)}</b></td><td>${cLabel(c.course)}</td><td>${(c.teacherIds || []).map(tName).map(esc).join(', ') || '<span class="muted">None</span>'}</td><td>${St.filter(s => s.classId === c.id).length}</td><td><button class="btn alt sm" data-cdel="${c.id}" ${St.some(s => s.classId === c.id) ? 'disabled title="Move its students first"' : ''}>Delete</button></td></tr>`).join('')}</tbody></table></div></div>
   <div class="card"><h2 style="margin-top:0">Teachers</h2>${T.length ? `<div class="sc-people">${T.map(t => `<div class="sc-person">${avatar(t, 48)}<div class="sc-pi"><b>${esc(t.name)}</b><span class="small muted">${esc(t.username)}${t.disabled ? ' · switched off' : ''}</span>
-     <div class="sc-chips">${cs.map(c => `<label class="sc-chip"><input type="checkbox" data-tc="${t.id}" value="${c.id}" ${(t.classIds || []).includes(c.id) ? 'checked' : ''}> ${esc(c.name)}</label>`).join('')}</div>
+     ${contentChips(t, CONTENT.map(c => c[0]), 'data-tct')}
+     <div class="sc-chips"><span class="small muted" style="align-self:center">Classes:</span>${cs.map(c => `<label class="sc-chip"><input type="checkbox" data-tc="${t.id}" value="${c.id}" ${(t.classIds || []).includes(c.id) ? 'checked' : ''}> ${esc(c.name)}</label>`).join('')}</div>
      <div class="row"><button class="btn alt sm" data-tall="${t.id}">Assign all classes</button><button class="btn alt sm" data-tnone="${t.id}">Remove all</button>${pwBtn(t)}${offBtn(t)}</div></div></div>`).join('')}</div>` : '<p class="muted">No teachers yet. Add one below.</p>'}</div>
   <div class="card"><h2 style="margin-top:0">Students</h2><div class="sc-form"><div><label for="sf-q">Search</label><input id="sf-q" placeholder="Name or username"></div><div><label for="sf-c">Class</label><select id="sf-c"><option value="">All</option><option value="none">No class</option>${cs.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div></div><div id="sf-l"></div></div>
   ${addForm('admin', cs)}`;
   const drawStudents = () => { const q = $('#sf-q').value.trim().toLowerCase(), cf = $('#sf-c').value;
     const L = St.filter(s => (!q || (s.name + ' ' + s.username).toLowerCase().includes(q)) && (!cf || (cf === 'none' ? !s.classId : s.classId === cf)));
-    $('#sf-l').innerHTML = L.length ? `<div class="sc-people">${L.map(s => studentRow(s, cs, cs, tName(s.createdBy) === '—' ? (s.createdByName || '') : tName(s.createdBy))).join('')}</div>` : '<p class="muted">No students match.</p>'; wireStudentRows(cs, adminSchool) };
+    $('#sf-l').innerHTML = L.length ? `<div class="sc-people">${L.map(s => studentRow(s, cs, cs, tName(s.createdBy) === '—' ? (s.createdByName || '') : tName(s.createdBy))).join('')}</div>` : '<p class="muted">No students match.</p>'; wireStudentRows(cs, adminSchool, St) };
   $('#sf-q').oninput = drawStudents; $('#sf-c').onchange = drawStudents; drawStudents();
   $('#nc-go').onclick = async () => { const n = $('#nc-n').value.trim(); if (!n) return; await F.addDoc(col('classes'), { name: n, course: $('#nc-c').value, teacherIds: [], createdAt: F.serverTimestamp() }); adminSchool() };
   app().querySelectorAll('[data-cdel]').forEach(b => b.onclick = async () => { if (b.dataset.conf) { await F.deleteDoc(d('classes', b.dataset.cdel)); for (const t of T) if ((t.classIds || []).includes(b.dataset.cdel)) await setTeacherClasses(t, (t.classIds || []).filter(x => x !== b.dataset.cdel), cs); adminSchool() } else { b.dataset.conf = 1; b.textContent = 'Press again' } });
   app().querySelectorAll('[data-tc]').forEach(cb => cb.onchange = async () => { const t = T.find(x => x.id === cb.dataset.tc); const ids = [...app().querySelectorAll(`[data-tc="${t.id}"]:checked`)].map(x => x.value); await setTeacherClasses(t, ids, cs); t.classIds = ids });
   app().querySelectorAll('[data-tall]').forEach(b => b.onclick = async () => { const t = T.find(x => x.id === b.dataset.tall); await setTeacherClasses(t, cs.map(c => c.id), cs); adminSchool() });
   app().querySelectorAll('[data-tnone]').forEach(b => b.onclick = async () => { const t = T.find(x => x.id === b.dataset.tnone); await setTeacherClasses(t, [], cs); adminSchool() });
-  wirePeopleButtons(ps, adminSchool);
+  wirePeopleButtons(ps, adminSchool); wireContent('data-tct', T, adminSchool);
   wireAdd('admin', cs, c => adminSchool(c)); showCard(card);
 }
 async function setTeacherClasses(t, ids, cs) {
   const courses = [...new Set(ids.map(id => courseOfClass(cs, id)).filter(Boolean))];
-  await F.updateDoc(d('users', t.id), { classIds: ids, courses });
+  const upd = { classIds: ids, courses }; if (Array.isArray(t.content)) upd.content = [...new Set([...t.content, ...courses])]; await F.updateDoc(d('users', t.id), upd); if (upd.content) t.content = upd.content;
   for (const c of cs) { const has = (c.teacherIds || []).includes(t.id), want = ids.includes(c.id); if (has !== want) await F.updateDoc(d('classes', c.id), { teacherIds: want ? F.arrayUnion(t.id) : F.arrayRemove(t.id) }) }
 }
+function contentChips(u, allowed, attr) { const has = Array.isArray(u.content) ? u.content : (u.role === 'student' ? (u.course ? [u.course] : []) : (u.courses || []));
+  return `<div class="sc-chips" role="group" aria-label="Content"><span class="small muted" style="align-self:center">Content:</span>${CONTENT.filter(c => allowed.includes(c[0])).map(([k, t]) => `<label class="sc-chip"><input type="checkbox" ${attr}="${u.id}" value="${k}" ${has.includes(k) ? 'checked' : ''}> ${t}</label>`).join('')}${allowed.length > 1 ? `<button class="btn alt sm" data-call="${u.id}" data-attr="${attr}">All</button>` : ''}</div>` }
+function wireContent(attr, ps, again) {
+  const save = async id => { const v = [...app().querySelectorAll(`[${attr}="${id}"]:checked`)].map(x => x.value); await F.updateDoc(d('users', id), { content: v }); const u = ps.find(x => x.id === id); if (u) u.content = v };
+  app().querySelectorAll(`[${attr}]`).forEach(cb => { if (cb.tagName === 'INPUT') cb.onchange = () => save(cb.getAttribute(attr)) });
+  app().querySelectorAll(`[data-attr="${attr}"]`).forEach(b => b.onclick = async () => { app().querySelectorAll(`[${attr}="${b.dataset.call}"]`).forEach(x => x.checked = true); await save(b.dataset.call) });
+}
+const myContent = () => ME.role === 'admin' ? CONTENT.map(c => c[0]) : (Array.isArray(ME.content) ? ME.content : (ME.courses || []));
 const pwBtn = p => `<button class="btn alt sm" data-pw="${p.id}">Show login</button>`;
 const offBtn = p => `<button class="btn alt sm" data-off="${p.id}">${p.disabled ? 'Switch on' : 'Switch off'}</button>`;
 function studentRow(s, allCs, myCs, by) {
   return `<div class="sc-person">${avatar(s, 48)}<div class="sc-pi"><b>${esc(s.name)}</b><span class="small muted">${esc(s.username)}${by ? ' · added by ' + esc(by) : ''}${s.disabled ? ' · switched off' : ''}</span>
    <div class="row"><label class="small">Class <select data-sc="${s.id}"><option value="">No class</option>${myCs.map(c => `<option value="${c.id}" ${s.classId === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}${s.classId && !myCs.some(c => c.id === s.classId) ? `<option selected disabled>${esc((allCs.find(c => c.id === s.classId) || {}).name || 'Another class')}</option>` : ''}</select></label>
-   <label class="small sc-up">Photo <input type="file" accept="image/*" data-ph="${s.id}"></label>${pwBtn(s)}${offBtn(s)}<button class="btn alt sm" data-prog="${s.id}">Progress</button></div><div class="sc-detail" id="det-${s.id}"></div></div></div>`;
+   </div>${contentChips(s, myContent(), 'data-sct')}<div class="row"><label class="small sc-up">Photo <input type="file" accept="image/*" data-ph="${s.id}"></label>${pwBtn(s)}${offBtn(s)}<button class="btn alt sm" data-prog="${s.id}">Progress</button></div><div class="sc-detail" id="det-${s.id}"></div></div></div>`;
 }
-function wireStudentRows(cs, again) {
-  app().querySelectorAll('[data-sc]').forEach(sel => sel.onchange = async () => { const v = sel.value || null; await F.updateDoc(d('users', sel.dataset.sc), { classId: v, course: v ? courseOfClass(cs, v) : null }); sel.insertAdjacentHTML('afterend', ' <span class="small" style="color:#1c9a6c">Saved ✓</span>') });
+function wireStudentRows(cs, again, ps) {
+  wireContent('data-sct', ps || [], again);
+  app().querySelectorAll('[data-sc]').forEach(sel => sel.onchange = async () => { const v = sel.value || null; const cc = v ? courseOfClass(cs, v) : null; const upd = { classId: v, course: cc }; const box = [...app().querySelectorAll(`[data-sct="${sel.dataset.sc}"]`)]; const cb = box.find(x => x.value === cc); if (cb && !cb.checked) { cb.checked = true; upd.content = box.filter(x => x.checked).map(x => x.value) } await F.updateDoc(d('users', sel.dataset.sc), upd); sel.insertAdjacentHTML('afterend', ' <span class="small" style="color:#1c9a6c">Saved ✓</span>') });
   app().querySelectorAll('[data-ph]').forEach(inp => inp.onchange = async () => { try { const ph = await photoFrom(inp.files[0]); await F.updateDoc(d('users', inp.dataset.ph), { photo: ph }); again() } catch (e) { alert(e.message) } });
   app().querySelectorAll('[data-prog]').forEach(b => b.onclick = async () => { const box = $('#det-' + b.dataset.prog); const p = await get('progress', b.dataset.prog).catch(() => null); box.innerHTML = progHTML(p) });
 }
@@ -275,10 +297,10 @@ function progHTML(p) {
 /* ---- teacher page ---- */
 async function teacherSchool(card) {
   const cs = await classes(); const mine = cs.filter(c => (ME.classIds || []).includes(c.id)); const ps = (await people('teacher')).filter(p => p.role === 'student' && !p.replacedBy);
-  app().innerHTML = `<h1>My classes</h1>${mine.length ? `<div class="sc-stats">${mine.map(c => `<div><b>${ps.filter(s => s.classId === c.id).length}</b>${esc(c.name)}<span class="small">${c.course === '0620' ? 'IGCSE' : 'AS Level'}</span></div>`).join('')}</div>` : '<div class="card"><p>The administrator has not assigned you a class yet. You can still add students; you will be able to place them in a class once you have one.</p></div>'}
+  app().innerHTML = `<h1>My classes</h1>${mine.length ? `<div class="sc-stats">${mine.map(c => `<div><b>${ps.filter(s => s.classId === c.id).length}</b>${esc(c.name)}<span class="small">${cLabel(c.course)}</span></div>`).join('')}</div>` : '<div class="card"><p>The administrator has not assigned you a class yet. You can still add students; you will be able to place them in a class once you have one.</p></div>'}
   <div class="card"><h2 style="margin-top:0">My students</h2>${ps.length ? `<div class="sc-people">${ps.map(s => studentRow(s, cs, mine)).join('')}</div>` : '<p class="muted">No students yet. Add your first student below.</p>'}</div>
   ${addForm('teacher', cs)}`;
-  wireStudentRows(cs, teacherSchool); wirePeopleButtons(ps, teacherSchool); wireAdd('teacher', cs, c => teacherSchool(c)); showCard(card);
+  wireStudentRows(cs, teacherSchool, ps); wirePeopleButtons(ps, teacherSchool); wireAdd('teacher', cs, c => teacherSchool(c)); showCard(card);
 }
 
 /* ---- assignments (admin and teachers) ---- */
@@ -399,7 +421,7 @@ const CSS = `.sc-av{border-radius:50%;object-fit:cover;flex:none;vertical-align:
 .sc-task{display:block;text-decoration:none;color:var(--ink)}.sc-th{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sc-th b{font-size:17px}.sc-st{margin-left:auto;font-weight:700}
 .sc-late{color:#c0392b;font-weight:700}.sc-ok{color:#1c9a6c;font-weight:700}.sc-task.sc-late{border-left:5px solid #c0392b}.sc-task.sc-soon{border-left:5px solid #f2b705}.sc-task.sc-done{border-left:5px solid #1c9a6c}.sc-task.sc-open{border-left:5px solid #1d7fd1}
 .pill.sc-late{background:#fde8e6;color:#c0392b}.pill.sc-soon{background:#fff4cc;color:#7a5a00}.pill.sc-open{background:#e6f0fb;color:#1d5fa0}
-.sc-prog{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px;font-size:14px}.sc-narrow{max-width:520px}.sc-narrow input{width:100%}.sc-up input{max-width:190px}.sc-home{margin-top:18px}`;
+.sc-prog{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px;font-size:14px}.sc-narrow{max-width:520px}.sc-narrow input{width:100%}.sc-up input{max-width:190px}.sc-home{margin-top:18px}.lbl{display:block;font-weight:600;margin-bottom:6px}`;
 function css() { if (!document.getElementById('sc-css')) { const s = document.createElement('style'); s.id = 'sc-css'; s.textContent = CSS; document.head.appendChild(s) } }
 css();
 
