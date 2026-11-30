@@ -171,10 +171,11 @@ async function adminConnect() {
 }
 
 /* ---- shared data helpers ---- */
-async function classes() { const c = await list(F.query(col('classes'), F.orderBy('name'))); return c }
+async function classes() { const c = await list(F.query(col('classes'), F.orderBy('name'))); if (ME && ME.role === 'teacher') ME.classIds = [...new Set([...(ME.classIds || []), ...c.filter(x => (x.teacherIds || []).includes(ME.id)).map(x => x.id)])]; return c }
 async function ensureDefaultClass(cs) { if (!cs.some(c => c.name === DEFAULT_CLASS.name)) { const r = await F.addDoc(col('classes'), { ...DEFAULT_CLASS, teacherIds: [], createdAt: F.serverTimestamp() }); cs.push({ id: r.id, ...DEFAULT_CLASS, teacherIds: [] }); cs.sort((a, b) => a.name.localeCompare(b.name)) } return cs }
 async function people(R) {
   if (R === 'admin') return list(F.query(col('users')));
+  if (!ME._clsLoaded) { await classes(); ME._clsLoaded = true }
   const mine = ME.classIds || []; const out = {};
   if (mine.length) for (let i = 0; i < mine.length; i += 10) (await list(F.query(col('users'), F.where('classId', 'in', mine.slice(i, i + 10))))).forEach(u => out[u.id] = u);
   (await list(F.query(col('users'), F.where('createdBy', '==', ME.id)))).forEach(u => out[u.id] = u);
@@ -239,10 +240,10 @@ async function adminSchool(card) {
   const tName = id => (T.find(t => t.id === id) || {}).name || '—';
   app().innerHTML = `<h1>School</h1><div class="sc-stats"><div><b>${cs.length}</b>classes</div><div><b>${T.length}</b>teachers</div><div><b>${St.length}</b>students</div><div><b>${St.filter(s => !s.classId).length}</b>students without a class</div></div>
   <div class="card"><h2 style="margin-top:0">Classes</h2><div class="sc-form"><div><label for="nc-n">New class name</label><input id="nc-n" placeholder="e.g. 26/27 IGCSE Year 10"></div><div><label for="nc-c">Course</label><select id="nc-c"><option value="9701">AS Level Chemistry (9701)</option><option value="0620">IGCSE Chemistry (0620)</option><option value="a2">A Level Chemistry (9701)</option></select></div><div style="align-self:end"><button class="btn" id="nc-go">Create class</button></div></div>
-   <div class="scroll"><table class="t sc-t"><thead><tr><th>Class</th><th>Course</th><th>Teachers</th><th>Students</th><th></th></tr></thead><tbody>${cs.map(c => `<tr><td><b>${esc(c.name)}</b></td><td>${cLabel(c.course)}</td><td>${(c.teacherIds || []).map(tName).map(esc).join(', ') || '<span class="muted">None</span>'}</td><td>${St.filter(s => s.classId === c.id).length}</td><td><button class="btn alt sm" data-cdel="${c.id}" ${St.some(s => s.classId === c.id) ? 'disabled title="Move its students first"' : ''}>Delete</button></td></tr>`).join('')}</tbody></table></div></div>
+   <div class="scroll"><table class="t sc-t"><thead><tr><th>Class</th><th>Course</th><th>Teachers</th><th>Students</th><th></th></tr></thead><tbody>${cs.map(c => `<tr><td><b>${esc(c.name)}</b>${c.createdByName ? `<br><span class="small muted">created by ${esc(c.createdByName)}</span>` : ''}</td><td>${cLabel(c.course)}</td><td>${(c.teacherIds || []).map(tName).map(esc).join(', ') || '<span class="muted">None</span>'}</td><td>${St.filter(s => s.classId === c.id).length}</td><td><button class="btn alt sm" data-cdel="${c.id}" ${St.some(s => s.classId === c.id) ? 'disabled title="Move its students first"' : ''}>Delete</button></td></tr>`).join('')}</tbody></table></div></div>
   <div class="card"><h2 style="margin-top:0">Teachers</h2>${T.length ? `<div class="sc-people">${T.map(t => `<div class="sc-person">${avatar(t, 48)}<div class="sc-pi"><b>${esc(t.name)}</b><span class="small muted">${esc(t.username)}${t.disabled ? ' · switched off' : ''}</span>
      ${contentChips(t, CONTENT.map(c => c[0]), 'data-tct')}
-     <div class="sc-chips"><span class="small muted" style="align-self:center">Classes:</span>${cs.map(c => `<label class="sc-chip"><input type="checkbox" data-tc="${t.id}" value="${c.id}" ${(t.classIds || []).includes(c.id) ? 'checked' : ''}> ${esc(c.name)}</label>`).join('')}</div>
+     <div class="sc-chips"><span class="small muted" style="align-self:center">Classes:</span>${cs.map(c => `<label class="sc-chip"><input type="checkbox" data-tc="${t.id}" value="${c.id}" ${(t.classIds || []).includes(c.id) || (c.teacherIds || []).includes(t.id) ? 'checked' : ''}> ${esc(c.name)}</label>`).join('')}</div>
      <div class="row"><button class="btn alt sm" data-tall="${t.id}">Assign all classes</button><button class="btn alt sm" data-tnone="${t.id}">Remove all</button>${pwBtn(t)}${offBtn(t)}</div></div></div>`).join('')}</div>` : '<p class="muted">No teachers yet. Add one below.</p>'}</div>
   <div class="card"><h2 style="margin-top:0">Students</h2><div class="sc-form"><div><label for="sf-q">Search</label><input id="sf-q" placeholder="Name or username"></div><div><label for="sf-c">Class</label><select id="sf-c"><option value="">All</option><option value="none">No class</option>${cs.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div></div><div id="sf-l"></div></div>
   ${addForm('admin', cs)}`;
@@ -298,9 +299,13 @@ function progHTML(p) {
 async function teacherSchool(card) {
   const cs = await classes(); const mine = cs.filter(c => (ME.classIds || []).includes(c.id)); const ps = (await people('teacher')).filter(p => p.role === 'student' && !p.replacedBy);
   app().innerHTML = `<h1>My classes</h1>${mine.length ? `<div class="sc-stats">${mine.map(c => `<div><b>${ps.filter(s => s.classId === c.id).length}</b>${esc(c.name)}<span class="small">${cLabel(c.course)}</span></div>`).join('')}</div>` : '<div class="card"><p>The administrator has not assigned you a class yet. You can still add students; you will be able to place them in a class once you have one.</p></div>'}
+  <div class="card"><h2 style="margin-top:0">Create a class</h2><div class="sc-form"><div><label for="tc-n">Class name</label><input id="tc-n" placeholder="e.g. 26/27 IGCSE Year 10 Blue"></div><div><label for="tc-c">Course</label><select id="tc-c">${CONTENT.filter(c => myContent().includes(c[0])).map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select></div><div style="align-self:end"><button class="btn" id="tc-go" ${myContent().length ? '' : 'disabled'}>Create class</button></div></div>${myContent().length ? '' : '<p class="small muted">The administrator has not given you any content yet, so you cannot create a class.</p>'}
+   ${mine.filter(c => c.createdBy === ME.id).length ? `<p class="small muted" style="margin-bottom:4px">Classes you created:</p><div class="sc-chips">${mine.filter(c => c.createdBy === ME.id).map(c => `<span class="sc-chip">${esc(c.name)} · ${cLabel(c.course)} ${ps.some(s => s.classId === c.id) ? '' : `<button class="btn alt sm" data-tcdel="${c.id}">Delete</button>`}</span>`).join('')}</div>` : ''}</div>
   <div class="card"><h2 style="margin-top:0">My students</h2>${ps.length ? `<div class="sc-people">${ps.map(s => studentRow(s, cs, mine)).join('')}</div>` : '<p class="muted">No students yet. Add your first student below.</p>'}</div>
   ${addForm('teacher', cs)}`;
-  wireStudentRows(cs, teacherSchool, ps); wirePeopleButtons(ps, teacherSchool); wireAdd('teacher', cs, c => teacherSchool(c)); showCard(card);
+  wireStudentRows(cs, teacherSchool, ps);
+  if ($('#tc-go')) $('#tc-go').onclick = async () => { const n = $('#tc-n').value.trim(); if (!n) return; $('#tc-go').disabled = true; await F.addDoc(col('classes'), { name: n, course: $('#tc-c').value, teacherIds: [ME.id], createdBy: ME.id, createdByName: ME.name, createdAt: F.serverTimestamp() }); ME._clsLoaded = false; teacherSchool() };
+  app().querySelectorAll('[data-tcdel]').forEach(b => b.onclick = async () => { if (b.dataset.conf) { await F.deleteDoc(d('classes', b.dataset.tcdel)); ME.classIds = (ME.classIds || []).filter(x => x !== b.dataset.tcdel); teacherSchool() } else { b.dataset.conf = 1; b.textContent = 'Press again' } }); wirePeopleButtons(ps, teacherSchool); wireAdd('teacher', cs, c => teacherSchool(c)); showCard(card);
 }
 
 /* ---- assignments (admin and teachers) ---- */
