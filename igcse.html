@@ -268,6 +268,35 @@ footer{max-width:1180px;margin:0 auto;padding:20px max(4vw,14px) 40px;font-size:
 .sum{margin:14px 0 10px;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--blue,#1D7FD1) 8%,transparent)}
 .sqp{margin:12px 0}.sqa{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line,#ccd);border-radius:8px;background:var(--card,#fff);color:var(--ink)}
 .sqm .yours,.sqm .msch{padding:8px 12px;border-radius:8px;margin:6px 0}.sqm .yours{background:color-mix(in srgb,var(--ink) 5%,transparent)}.sqm .msch{background:color-mix(in srgb,#1c9a6c 10%,transparent)}.sqm .msch ul{margin:4px 0 0 18px;padding:0}.mk{display:inline-flex;gap:8px;align-items:center;font-weight:600}
+
+.chsec{margin:26px 0 10px}.chsec h2{display:flex;align-items:center;gap:10px}.chsec h2 i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.chtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.ctile{display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 18px rgba(20,32,74,.08);transition:transform .15s,box-shadow .15s}
+.ctile:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(20,32,74,.16)}
+.ctop{position:relative;display:flex;align-items:center;justify-content:center;height:118px;color:#fff;text-decoration:none;background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 55%,#0b1433))}
+.ctop::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 15%,rgba(255,255,255,.22),transparent 45%)}
+.cpic svg{width:62px;height:62px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}
+.cnum{position:absolute;left:12px;top:10px;font:700 15px Lexend,system-ui,sans-serif;background:rgba(255,255,255,.2);padding:2px 9px;border-radius:999px}
+.cdone{position:absolute;right:10px;top:10px;width:26px;height:26px;border-radius:50%;background:#fff;color:var(--ac);display:grid;place-items:center;font-weight:800}
+.cbody{padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px;flex:1}.cbody h3{margin:0;font-size:16.5px;line-height:1.3}
+.cacts{display:flex;gap:8px;margin-top:auto}.ctile.done{outline:2px solid color-mix(in srgb,var(--ac) 50%,transparent)}
+.chtile .cpi{opacity:.55;top:8px}.chtile .cpi svg{width:26px;height:26px}
+/* admin dashboard */
+.adm-hero{background:linear-gradient(120deg,#14204a 0%,#1d3f8f 55%,#1d7fd1 100%);color:#fff;border-radius:22px;padding:clamp(22px,3vw,34px);display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;position:relative;overflow:hidden}
+.adm-hero::after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:rgba(242,183,5,.18)}
+.adm-hero h1{color:#fff;margin:0 0 6px}.adm-hero p{color:#d6def5;margin:0;max-width:56ch}.adm-hero .when{font:600 14px Lexend,system-ui,sans-serif;color:#f2b705;margin-bottom:8px}
+.adm-hero .heroacts{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
+.adm-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:18px 0}
+.adm-kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;gap:14px;align-items:center;box-shadow:0 6px 18px rgba(20,32,74,.06)}
+.adm-kpi .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;color:#fff;flex:none}.adm-kpi .ic svg{width:26px;height:26px}
+.adm-kpi b{display:block;font:700 26px Lexend,system-ui,sans-serif;line-height:1.1}.adm-kpi span{color:var(--muted);font-size:14px}
+.adm-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}@media(max-width:900px){.adm-grid{grid-template-columns:1fr}.adm-hero{grid-template-columns:1fr}}
+.adm-acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.adm-act{display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:14px;text-decoration:none;color:#fff;min-height:110px;background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 60%,#0b1433));transition:transform .15s}
+.adm-act:hover{transform:translateY(-2px)}.adm-act svg{width:28px;height:28px}.adm-act b{font:700 16px Lexend,system-ui,sans-serif}.adm-act span{font-size:13px;opacity:.85}
+.adm-course{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.adm-course:last-child{border:0}
+.adm-course .badge{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;font:700 13px Lexend,system-ui,sans-serif}
+.adm-list{list-style:none;margin:0;padding:0}.adm-list li{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.adm-list li:last-child{border:0}
 </style>
 </head>
 <body>
@@ -369,15 +398,33 @@ function teacherHome(){const ch=CHAPTERS;app.innerHTML=`<section class="welcome"
  <div class="hubgrid"><section class="panel"><h2>Present a lesson</h2><div class="slidesgrid">${ch.map(([n,t])=>`<a href="#ch${pad(n)}-slides"><span class="n">${n}</span><span>${esc(t)}<br><span class="small muted">Open slides</span></span></a>`).join('')}</div></section>
  <section class="panel"><h2>Class tools</h2><ul class="reslist">${[['#teach-slides','slides','All lesson slides','Full-screen decks for every chapter. Use arrow keys to move between slides.'],['#bank','bank','Question bank with answers','Filter by paper, year and topic, then show every solution at once.'],['#mock','mock','Mock exam','A timed Paper 2-style test for the class, with a topic breakdown.'],['#game-duel','games','Head-to-Head','Two teams, one screen: first to the right answer wins the point.'],['#quiz','quiz','Topic quizzes','Quick checks at the end of a lesson.'],['#chapters','notes','Printable notes','Open any chapter and use Print notes for handouts.']].map(([h,k,t,d])=>`<li><a href="${h}">${ico(k)}<div><b>${t}</b><span>${d}</span></div></a></li>`).join('')}</ul></section></div>`}
 function teachSlides(){app.innerHTML=`<h1>Lesson slides</h1><p class="muted" style="max-width:62ch">Choose a chapter to open its slide deck. Press F for full screen and use the arrow keys to move through the slides.</p>${AREAS.map(([g,name,col])=>`<section class="chlist"><h2><i style="background:${col}"></i>${name}</h2>${CHAPTERS.filter(c=>c[3]===g).map(([n,t])=>`<div class="chrow"><span class="n">${n}</span><div><h3>${esc(t)}</h3></div><div class="row"><a class="btn" href="#ch${pad(n)}-slides">Open slides</a><a class="btn alt" href="#ch${pad(n)}">Notes</a></div></div>`).join('')}</section>`).join('')}`}
-async function adminHome(){let A={a:{}};try{A=await getJSON('accounts.json')}catch(e){}const roles=Object.values(A.a).map(x=>x[0]);const cnt=r=>roles.filter(x=>x===r).length;const bl=await blockedList();
- await loadAll();const q=allPP().length;
- app.innerHTML=`<section class="welcome"><div><h1>Admin dashboard</h1><p>Welcome, ${esc(SESSION.u)}. Check courses and accounts, and preview the site as a teacher or a student from the menu under your name.</p></div></section>
- <div class="kpis"><div class="kpi"><b>${cnt('student')}</b><span>student accounts</span></div><div class="kpi"><b>${cnt('teacher')}</b><span>teacher accounts</span></div><div class="kpi"><b>${q}</b><span>practice questions</span></div><div class="kpi"><b>${bl.length}</b><span>accounts switched off</span></div></div>
- <div class="hubgrid"><section class="panel"><h2>Courses</h2><table class="tbl"><thead><tr><th>Course</th><th>Chapters ready</th><th>Status</th></tr></thead><tbody>
-  <tr><td>AS Level Chemistry 9701</td><td>${AVAILABLE.length} of 22</td><td><span class="status live">Live</span></td></tr>
-  <tr><td>IGCSE Chemistry 0620</td><td>${IG_READY} of 22</td><td><span class="status ${IG_READY?'live':'soon'}">${IG_READY?'Live':'In preparation'}</span></td></tr>
-  <tr><td>A Level Chemistry 9701, Paper 4</td><td>0 of 15</td><td><span class="status soon">In preparation</span></td></tr></tbody></table></section>
- <section class="panel"><h2>Quick actions</h2><ul class="reslist">${[['#admin-accounts','prog','Look up or switch off an account','Check any username and prepare the list of switched-off accounts.'],['#admin-content','notes','Content overview','Chapters, questions and simulations per course.'],['#teach-slides','slides','Lesson slides','The teacher slide library.']].map(([h,k,t,d])=>`<li><a href="${h}">${ico(k)}<div><b>${t}</b><span>${d}</span></div></a></li>`).join('')}</ul></section></div>`}
+async function adminHome(){await loadAll();const q=allPP().length;const now=new Date();const hr=now.getHours();
+ const greet=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';const AI=k=>`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${CHIC[k]}</svg>`;
+ const UI={school:'<path d="M8 28L32 14l24 14-24 14z"/><path d="M18 34v12c8 6 20 6 28 0V34"/>',people:'<circle cx="24" cy="22" r="8"/><circle cx="44" cy="26" r="6"/><path d="M8 52c2-10 10-14 16-14s14 4 16 14M38 40c8 0 14 4 16 12"/>',task:'<rect x="12" y="10" width="40" height="46" rx="5"/><path d="M22 26l5 5 10-10M22 42h20"/>',add:'<circle cx="26" cy="24" r="9"/><path d="M8 52c2-10 9-14 18-14M46 36v16M38 44h16"/>',slides:'<rect x="8" y="12" width="48" height="32" rx="3"/><path d="M32 44v10M22 54h20"/>',eye:'<path d="M4 32s10-16 28-16 28 16 28 16-10 16-28 16S4 32 4 32z"/><circle cx="32" cy="32" r="7"/>',book:'<path d="M10 14h18a6 6 0 0 1 6 6v34a5 5 0 0 0-5-5H10zM54 14H40a6 6 0 0 0-6 6v34a5 5 0 0 1 5-5h15z"/>'};
+ const ui=k=>`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${UI[k]}</svg>`;
+ const kpi=(col,icon,val,lab,id)=>`<div class="adm-kpi"><span class="ic" style="background:${col}">${icon}</span><div><b ${id?`id="${id}"`:''}>${val}</b><span>${lab}</span></div></div>`;
+ const act=(h,col,icon,t,d)=>`<a class="adm-act" href="${h}" style="--ac:${col}">${icon}<b>${t}</b><span>${d}</span></a>`;
+ app.innerHTML=`<section class="adm-hero"><div><div class="when">${now.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div><h1>${greet}, ${esc(SESSION.u)}</h1><p>Here is your school at a glance: classes, teachers, students, assignments and course content.</p></div>
+  <div class="heroacts"><a class="btn y" href="#school">Open School</a><a class="btn alt" href="#school-tasks">Assignments</a></div></section>
+ <div class="adm-kpis">${kpi('#1d7fd1',ui('school'),'…','classes','k-cls')}${kpi('#7c5cc4',ui('people'),'…','teachers','k-tch')}${kpi('#1c9a6c',ui('people'),'…','students','k-std')}${kpi('#d9822b',ui('task'),'…','assignments set','k-asg')}${kpi('#14204a',AI('test'),q,'AS practice questions')}</div>
+ <div class="adm-grid"><section class="panel"><h2>Quick actions</h2><div class="adm-acts">
+   ${act('#school','#1d7fd1',ui('add'),'Add people','Teachers and students, with photos and logins')}
+   ${act('#school','#7c5cc4',ui('school'),'Classes','Create classes and give them to teachers')}
+   ${act('#school-tasks','#d9822b',ui('task'),'Assignments','Set work with deadlines and see results')}
+   ${act('#teach-slides','#1c9a6c',ui('slides'),'Lesson slides','Every chapter, ready to present')}
+   ${act('#admin-content','#14204a',ui('book'),'Content','Chapters, questions and simulations')}
+   ${act('#chapters','#c2410c',AI('atom'),'Chapters','Browse the AS course')}</div></section>
+  <section class="panel"><h2>Courses</h2>
+   <div class="adm-course"><span class="badge" style="background:#1c9a6c">0620</span><div><b>IGCSE Chemistry</b><div class="small muted">${IG_READY} of 22 chapters live</div><div class="bar"><i style="width:${IG_READY/22*100}%"></i></div></div><a class="btn alt sm" href="igcse.html#chapters">Open</a></div>
+   <div class="adm-course"><span class="badge" style="background:#1d7fd1">9701</span><div><b>AS Level Chemistry</b><div class="small muted">${AVAILABLE.length} of 22 chapters live</div><div class="bar"><i style="width:${AVAILABLE.length/22*100}%"></i></div></div><a class="btn alt sm" href="#chapters">Open</a></div>
+   <div class="adm-course"><span class="badge" style="background:#c2410c">A2</span><div><b>A Level Chemistry</b><div class="small muted">In preparation · topics 23–37</div><div class="bar"><i style="width:0%"></i></div></div><a class="btn alt sm" href="#alevel">View</a></div></section></div>
+ <div class="adm-grid" style="margin-top:16px"><section class="panel"><h2>Newest people</h2><ul class="adm-list" id="adm-new"><li class="muted">Loading…</li></ul></section>
+  <section class="panel"><h2>Upcoming deadlines</h2><ul class="adm-list" id="adm-due"><li class="muted">Loading…</li></ul></section></div>
+ <p class="small muted" style="margin-top:14px">Preview the site as a teacher or a student from the menu under your name.</p>`;
+ if(window.CYS&&CYS.adminStats)CYS.adminStats().then(st=>{if(!st)return;$('#k-cls').textContent=st.classes;$('#k-tch').textContent=st.teachers;$('#k-std').textContent=st.students;$('#k-asg').textContent=st.assignments;
+  $('#adm-new').innerHTML=st.newest.length?st.newest.map(u=>`<li>${u.av}<div><b>${esc(u.name)}</b><div class="small muted">${u.role==='teacher'?'Teacher':'Student'}${u.cls?' · '+esc(u.cls):''}${u.by?' · added by '+esc(u.by):''}</div></div></li>`).join(''):'<li class="muted">Nobody added yet. <a href="#school">Add people</a></li>';
+  $('#adm-due').innerHTML=st.due.length?st.due.map(a=>`<li><span class="pill">${esc(a.type)}</span><div><b>${esc(a.title)}</b><div class="small muted">${esc(a.cls)} · due ${esc(a.when)}</div></div></li>`).join(''):'<li class="muted">No upcoming deadlines.</li>'}).catch(()=>{});
+ else{['#k-cls','#k-tch','#k-std','#k-asg'].forEach(k=>$(k).textContent='—');$('#adm-new').innerHTML='<li class="muted">Open School once to connect.</li>';$('#adm-due').innerHTML='<li class="muted">—</li>'}}
 async function adminAccounts(){let A={a:{}};try{A=await getJSON('accounts.json')}catch(e){}let draft=[];try{draft=JSON.parse(localStorage.getItem('cy-blocked-draft')||'[]')}catch(e){}let live=[];try{live=await getJSON('blocked.json')}catch(e){}
  const render=()=>{const all=[...new Set([...live,...draft])];app.innerHTML=`<h1>Accounts</h1><p class="muted" style="max-width:66ch">There are ${Object.keys(A.a).length} accounts. Passwords are stored only as scrambled codes, so they cannot be shown here; the full list is in your Word file. To switch an account off, add it below, download <b>blocked.json</b> and upload it to the main folder on GitHub.</p>
  <div class="hubgrid"><section class="panel"><h2>Look up an account</h2><form class="lookup" id="lk"><label for="lku" class="small muted">Username, for example S0042 or T0007</label><div class="row"><input id="lku" style="flex:1" autocapitalize="characters"><button class="btn">Look up</button></div><div id="lkr"></div></form></section>
@@ -477,7 +524,43 @@ function home(){setTimeout(recent,0);const done=Object.values(P.done).filter(Boo
  <h2>Recent video solutions</h2><div class="vgrid" id="recent"></div>`}
 async function recent(){await load(1);const v=allPP().filter(x=>x.video&&x.video.url).slice(0,6);const el=$('#recent');if(el)el.innerHTML=v.length?v.map(x=>`<a href="${esc(x.video.url)}" target="_blank" rel="noopener">${EMBED&&ytid(x.video.url)?`<img src="https://i.ytimg.com/vi/${ytid(x.video.url)}/mqdefault.jpg" alt="" loading="lazy">`:''}<b>${esc(strip(x.skill))}</b><br><span class="small muted">${esc(x.ref)}, Chapter ${x.chapter}</span></a>`).join(''):'<p class="muted">Video solutions will appear here as they are published.</p>'}
 function grid(){return `<div class="ptab" role="list">${CHAPTERS.map(([n,t,s,g])=>{const live=AVAILABLE.includes(n);return `<a role="listitem" class="el g-${g} ${live?'live':'soon'}" href="${live?'#ch'+pad(n):'#chapters'}" title="Chapter ${n}: ${esc(t)}${live?'':' (coming soon)'}"><span class="z">${n}</span><span class="sy">${s}</span><span class="nm">${esc(t)}</span>${P.done[n]?'<span class="fill" style="width:100%"></span>':''}</a>`}).join('')}</div>`}
-function chapters(){app.innerHTML=`<h1>IGCSE Chemistry 0620</h1><p class="muted" style="max-width:62ch">All 22 chapters for the Cambridge IGCSE Chemistry syllabus (2026–2028), Extended tier, in the chapter order of the Cambridge coursebook. Each chapter has notes, simulations, practice questions and a slide deck for revision or teaching.</p>${AREAS.map(([g,name,col])=>`<section class="chlist"><h2><i style="background:${col}"></i>${name}</h2>${CHAPTERS.filter(c=>c[3]===g).map(([n,t])=>{const live=AVAILABLE.includes(n);return `<div class="chrow"><span class="n">${n}</span><div><h3>${esc(t)}</h3>${P.done[n]?'<p class="small" style="color:var(--ok)">✓ Completed</p>':''}</div>${live?`<div class="row"><a class="btn" href="#ch${pad(n)}">Notes</a><a class="btn alt" href="#ch${pad(n)}-slides">Slides</a></div>`:'<span class="muted small">Coming soon</span>'}</div>`}).join('')}</section>`).join('')}`}
+
+/* ---------- chapter pictures: simple original line drawings chosen from the chapter title ---------- */
+const CHIC={
+ atom:'<circle cx="32" cy="32" r="4.5" fill="currentColor"/><ellipse cx="32" cy="32" rx="22" ry="8.5"/><ellipse cx="32" cy="32" rx="22" ry="8.5" transform="rotate(60 32 32)"/><ellipse cx="32" cy="32" rx="22" ry="8.5" transform="rotate(-60 32 32)"/>',
+ mole:'<path d="M32 10v38M14 18h36M14 18l-8 18h16zM50 18l-8 18h16z"/><path d="M6 36a8 5 0 0 0 16 0M42 36a8 5 0 0 0 16 0M22 54h20"/>',
+ bond:'<circle cx="18" cy="38" r="9"/><circle cx="46" cy="38" r="9"/><circle cx="32" cy="16" r="7"/><path d="M27 38h10M22 30l6-8M42 30l-6-8"/>',
+ states:'<rect x="6" y="30" width="14" height="14" rx="2"/><path d="M32 26c-5 7-7 11-7 14a7 7 0 0 0 14 0c0-3-2-7-7-14z"/><circle cx="50" cy="26" r="2.4" fill="currentColor"/><circle cx="56" cy="36" r="2.4" fill="currentColor"/><circle cx="46" cy="42" r="2.4" fill="currentColor"/><circle cx="54" cy="48" r="2.4" fill="currentColor"/>',
+ energy:'<path d="M32 8c4 10 14 14 14 28a14 14 0 0 1-28 0c0-8 5-11 6-18 4 4 5 7 5 11 2-4 4-11 3-21z"/><path d="M32 44c-3 0-5 2-5 5a5 5 0 0 0 10 0c0-3-2-5-5-5z"/>',
+ cell:'<rect x="10" y="20" width="36" height="26" rx="3"/><path d="M46 28h6v10h-6M20 33h8M24 29v8M34 33h6"/><path d="M28 8l-4 8h8l-4 8"/>',
+ eq:'<path d="M10 24h40l-8-6M54 40H14l8 6"/>',
+ rate:'<circle cx="32" cy="36" r="18"/><path d="M32 36V24M32 36l8 5M27 10h10M32 10v8M48 18l3-3"/>',
+ table:'<rect x="6" y="12" width="9" height="9"/><rect x="6" y="23" width="9" height="9"/><rect x="6" y="34" width="9" height="9"/><rect x="17" y="23" width="9" height="9"/><rect x="17" y="34" width="9" height="9"/><rect x="49" y="12" width="9" height="9"/><rect x="38" y="23" width="9" height="9"/><rect x="49" y="23" width="9" height="9"/><rect x="28" y="34" width="9" height="9"/><rect x="38" y="34" width="9" height="9"/><rect x="49" y="34" width="9" height="9"/><path d="M6 50h52"/>',
+ metal:'<path d="M8 40l10-14h36l-10 14z"/><path d="M8 40v8h36v-8M44 48l10-14V26"/><path d="M24 18l4-6M34 18l2-7M44 18l-1-6"/>',
+ tube:'<path d="M24 8h16M26 8v38a6 6 0 0 0 12 0V8"/><path d="M26 32h12"/><circle cx="31" cy="40" r="1.6" fill="currentColor"/><circle cx="34" cy="36" r="1.2" fill="currentColor"/>',
+ gas:'<rect x="22" y="16" width="20" height="40" rx="8"/><path d="M28 16v-6h8v6M26 10h12"/><path d="M28 32h8M28 40h8"/>',
+ ring:'<path d="M32 10l18 10v22L32 52 14 42V20z"/><circle cx="32" cy="31" r="9"/>',
+ chain:'<circle cx="10" cy="32" r="5"/><circle cx="24" cy="26" r="5"/><circle cx="38" cy="32" r="5"/><circle cx="52" cy="26" r="5"/><path d="M14 30l6-2M28 28l6 2M42 30l6-2"/><path d="M4 44h56" stroke-dasharray="4 4"/>',
+ flow:'<rect x="6" y="10" width="16" height="12" rx="2"/><rect x="42" y="10" width="16" height="12" rx="2"/><rect x="24" y="42" width="16" height="12" rx="2"/><path d="M22 16h20M14 22l12 20M50 22L38 42"/>',
+ spec:'<path d="M6 50h52M6 50V10"/><path d="M10 46l6-4 4-22 3 22 6 2 5-30 4 30 6-6 4 6 6-2"/>',
+ acid:'<path d="M32 8c-8 12-14 20-14 28a14 14 0 0 0 28 0c0-8-6-16-14-28z"/><path d="M26 38h12M32 32v12"/>',
+ salt:'<path d="M18 20l14-8 14 8v16l-14 8-14-8z"/><path d="M18 20l14 8 14-8M32 28v16"/><path d="M12 52h40"/>',
+ leaf:'<circle cx="32" cy="32" r="22"/><path d="M14 26c8 2 10 8 18 6s8-10 18-8M18 44c6-4 12-2 16 2s10 4 14 0"/>',
+ factory:'<path d="M8 54V30l12 8V30l12 8V30l12 8V14h8v40z"/><path d="M8 54h48"/><path d="M48 10c2-3 6-3 8-1"/>',
+ sep:'<path d="M18 8h28l-10 16v20l-8 6V24z"/><path d="M24 54h16"/><circle cx="32" cy="56" r="1.6" fill="currentColor"/>',
+ test:'<path d="M14 8h12M16 8v34a4 4 0 0 0 8 0V8M38 8h12M40 8v34a4 4 0 0 0 8 0V8"/><path d="M16 30h8M40 24h8"/><path d="M8 52h48"/>',
+ halo:'<path d="M32 10v44M14 22h36"/><circle cx="32" cy="38" r="12"/><path d="M27 38h10"/>',
+ react:'<path d="M8 32h18M38 32h18M20 26l6 6-6 6M50 26l6 6-6 6"/><circle cx="32" cy="32" r="5"/>'
+};
+function chIcon(t){t=String(t).toLowerCase();const k=
+ /stoich|mole|calculat|formulae|equation/.test(t)?'mole':/atom|atomic/.test(t)?'atom':/bond/.test(t)?'bond':/states of matter/.test(t)?'states':
+ /energ/.test(t)?'energy':/electro|redox/.test(t)?'cell':/equilib|reversible/.test(t)?'eq':/kinetic|rate/.test(t)?'rate':/periodic/.test(t)?'table':
+ /extraction|corrosion/.test(t)?'factory':/reactiv/.test(t)?'test':/group 2|metal|alloy/.test(t)?'metal':/group 17|halogen/.test(t)?'halo':/nitrogen and sulfur/.test(t)?'gas':/extraction|corrosion/.test(t)?'factory':
+ /environment/.test(t)?'leaf':/acid|base/.test(t)?'acid':/salt/.test(t)?'salt':/polymer|petrochem/.test(t)?'chain':/synthesis/.test(t)?'flow':
+ /reactions of organic/.test(t)?'react':/organic|hydrocarbon|hydroxy|carbonyl|carboxylic|nitrogen compound/.test(t)?'ring':/analy/.test(t)?'spec':
+ /separation|experimental/.test(t)?'sep':'test';
+ return `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CHIC[k]}</svg>`}
+function chapters(){app.innerHTML=`<h1>IGCSE Chemistry 0620</h1><p class="muted" style="max-width:62ch">All 22 chapters for the Cambridge IGCSE Chemistry syllabus (2026–2028), Extended tier, in the chapter order of the Cambridge coursebook. Each chapter has notes, simulations, practice questions and a slide deck for revision or teaching.</p>${AREAS.map(([g,name,col])=>`<section class="chsec"><h2><i style="background:${col}"></i>${name}</h2><div class="chtiles">${CHAPTERS.filter(c=>c[3]===g).map(([n,t])=>{const live=AVAILABLE.includes(n);return `<article class="ctile${P.done[n]?' done':''}" style="--ac:${col}"><a class="ctop" href="${live?'#ch'+pad(n):'#chapters'}" aria-label="Chapter ${n}: ${esc(t)}"><span class="cpic">${chIcon(t)}</span><span class="cnum">${String(n).padStart(2,'0')}</span>${P.done[n]?'<span class="cdone" title="Completed">✓</span>':''}</a><div class="cbody"><h3>${esc(t)}</h3>${live?`<div class="cacts"><a class="btn sm" href="#ch${pad(n)}">Notes</a><a class="btn alt sm" href="#ch${pad(n)}-slides">Slides</a></div>`:'<span class="muted small">Coming soon</span>'}</div></article>`}).join('')}</div></section>`).join('')}`}
 function igcse(){const c=COURSES['0620'];app.innerHTML=`<section class="welcome" style="background:#0f3d33"><div><span class="soonbadge" style="background:#d6f3e7">Coming soon</span><h1>IGCSE Chemistry 0620</h1><p>The IGCSE course will have the same features as the AS course: notes for each topic, interactive simulations, original practice questions based on recent papers, quizzes and flashcards.</p></div></section>
  <section class="panel" style="margin-top:-56px;position:relative"><h2>Syllabus topics</h2><ol class="topics" style="padding:6px 20px 10px">${c.topics.map((t,i)=>`<li><b>${i+1}</b><span>${esc(t)}<br><span class="small muted">In preparation</span></span></li>`).join('')}</ol></section>
  <p style="margin-top:22px"><a class="btn alt" href="#home">Back to IGCSE Chemistry</a></p>`}
@@ -558,7 +641,7 @@ function weakQuiz(){const w=weak().filter(t=>t.pct<80);const los=new Set(w.map(t
 /* ---------- chapter tile picker (shared by mock exams and quizzes) ---------- */
 const PAPERS=[{k:'p2',name:'Paper 2',type:'MCQ',desc:'Multiple choice (Extended)',n:40,mins:45,std:'40 questions in 45 minutes'},{k:'p4',name:'Paper 4',type:'Structured',desc:'Theory (Extended)',marks:80,mins:75,std:'80 marks in 1 hour 15 minutes'}];
 function chPick(id,counts){const col=a=>(AREAS.find(x=>x[0]===a)||[0,0,'#1d7fd1'])[2];
- return `<div class="chtools"><button class="btn alt sm" data-all="${id}">Select all</button><button class="btn alt sm" data-none="${id}">Clear</button><span class="small muted" id="${id}-c"></span></div><div class="chgrid" id="${id}">${AVAILABLE.map(n=>{const c=CHAPTERS[n-1];return `<button type="button" class="chtile" data-n="${n}" aria-pressed="false" style="--ac:${col(c[3])}"><span class="cn">${n}</span><span class="cs">${c[2]}</span><span class="ct">${esc(c[1])}</span>${counts?`<span class="cq">${counts(n)} questions</span>`:''}<span class="ck" aria-hidden="true">✓</span></button>`}).join('')}</div>`}
+ return `<div class="chtools"><button class="btn alt sm" data-all="${id}">Select all</button><button class="btn alt sm" data-none="${id}">Clear</button><span class="small muted" id="${id}-c"></span></div><div class="chgrid" id="${id}">${AVAILABLE.map(n=>{const c=CHAPTERS[n-1];return `<button type="button" class="chtile" data-n="${n}" aria-pressed="false" style="--ac:${col(c[3])}"><span class="cn">${n}</span><span class="cs cpi">${chIcon(c[1])}</span><span class="ct">${esc(c[1])}</span>${counts?`<span class="cq">${counts(n)} questions</span>`:''}<span class="ck" aria-hidden="true">✓</span></button>`}).join('')}</div>`}
 function chWire(id,onChange){const g=$('#'+id);const upd=()=>{const k=chPicked(id).length;$('#'+id+'-c').textContent=k?`${k} chapter${k>1?'s':''} selected`:'No chapters selected: all will be used';onChange&&onChange()};
  g.querySelectorAll('.chtile').forEach(t=>t.onclick=()=>{t.setAttribute('aria-pressed',t.getAttribute('aria-pressed')==='true'?'false':'true');upd()});
  document.querySelector(`[data-all="${id}"]`).onclick=()=>{g.querySelectorAll('.chtile').forEach(t=>t.setAttribute('aria-pressed','true'));upd()};

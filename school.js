@@ -407,6 +407,18 @@ async function syncProgress() {
     await F.setDoc(d('progress', S.sid), { sid: S.sid, classId: S.classId, name: S.u, course: PAGE_COURSE, done: Object.values(P.done || {}).filter(Boolean).length, tried: Object.keys(att).length, correct: Object.values(att).filter(Boolean).length, lastQuiz: q ? `${q.s}/${q.n}` : null, lastMock: m ? `${m.s}/${m.n}` : null, at: F.serverTimestamp() }, { merge: true }) } catch (e) { }
 }
 
+
+/* ---- numbers for the admin dashboard ---- */
+async function adminStats() {
+  if (!(await init()) || !auth.currentUser || !ME || ME.role !== 'admin') return null;
+  const cs = await classes(); const ps = (await people('admin')).filter(p => !p.replacedBy); const A = await list(F.query(col('assignments')));
+  const cn = id => (cs.find(c => c.id === id) || {}).name || '';
+  const ts = u => u.createdAt && u.createdAt.toDate ? u.createdAt.toDate().getTime() : 0;
+  const newest = ps.filter(p => p.role !== 'admin').sort((a, b) => ts(b) - ts(a)).slice(0, 6).map(u => ({ name: u.name, role: u.role, cls: u.classId ? cn(u.classId) : '', by: u.createdByName && u.createdBy !== ME.id ? u.createdByName : '', av: avatar(u, 36) }));
+  const now = new Date(); const due = A.filter(a => new Date(a.due) >= now).sort((a, b) => a.due.localeCompare(b.due)).slice(0, 6).map(a => ({ title: a.title, type: typeLabel(a.type), cls: cn(a.classId), when: fmtDue(a.due) }));
+  return { classes: cs.length, teachers: ps.filter(p => p.role === 'teacher').length, students: ps.filter(p => p.role === 'student').length, assignments: A.length, newest, due };
+}
+
 /* ---- change own password (everyone with a school account) ---- */
 async function changePassword() {
   if (!(await init()) || !auth.currentUser) return;
@@ -431,7 +443,7 @@ const CSS = `.sc-av{border-radius:50%;object-fit:cover;flex:none;vertical-align:
 function css() { if (!document.getElementById('sc-css')) { const s = document.createElement('style'); s.id = 'sc-css'; s.textContent = CSS; document.head.appendChild(s) } }
 css();
 
-window.CYS = { enabled, init, login, logout, refresh, redirect, nav, route, restrictUI, syncProgress, changePassword };
+window.CYS = { adminStats, enabled, init, login, logout, refresh, redirect, nav, route, restrictUI, syncProgress, changePassword };
 if (G.S && G.S.fb) init().then(ok => { if (ok) refresh() });
 // this file loads after the page's first render: redraw the menu and, if needed, the page
 try { G.applyRole(); if (G.S && (/^#(school|tasks|task-|change-password)/.test(location.hash) || allowedCourses())) G.route() } catch (e) { }
