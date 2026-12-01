@@ -18,8 +18,8 @@ const DEFAULT_CLASS = { name: '26/27 AS LEVEL CHEMISTS', course: '9701' };
 const COURSE_NAME = { '9701': 'AS Level Chemistry (9701)', '0620': 'IGCSE Chemistry (0620)', 'a2': 'A Level Chemistry (9701)' };
 const CONTENT = [['0620', 'IGCSE'], ['9701', 'AS Level'], ['a2', 'A Level']];
 const cLabel = c => (CONTENT.find(x => x[0] === c) || [0, c])[1];
-const PAGE_COURSE = /igcse\.html/i.test(location.pathname) ? '0620' : '9701';
-const PAGE_FOR = { '9701': 'index.html', '0620': 'igcse.html' };
+const PAGE_COURSE = /igcse\.html/i.test(location.pathname) ? '0620' : /alevel\.html/i.test(location.pathname) ? 'a2' : '9701';
+const PAGE_FOR = { '9701': 'index.html', '0620': 'igcse.html', 'a2': 'alevel.html' };
 
 const $ = s => document.querySelector(s);
 const G = new Proxy({}, { get: (_, k) => window.CYG ? window.CYG[k] : undefined });
@@ -105,14 +105,12 @@ function allowedCourses() { const S = G.S; if (!S || !S.fb || S.r === 'admin') r
   if (S.r === 'student') return S.course ? [S.course] : null; return S.courses && S.courses.length ? S.courses : null }
 function redirect() { const a = allowedCourses(); if (!a) return false;
   const h = (location.hash || '#home').slice(1); if (/^(school|tasks|task-|change-password)/.test(h)) return false;
-  if (PAGE_COURSE === '0620' && !a.includes('0620')) { location.replace(a.includes('9701') ? 'index.html#home' : 'index.html#alevel'); return true }
-  if (PAGE_COURSE === '9701') { if (!a.includes('9701') && !a.includes('a2')) { location.replace('igcse.html#home'); return true }
-    if (!a.includes('9701') && h !== 'alevel' && h !== 'home') { location.replace('index.html#alevel'); return true } }
+  if (!a.includes(PAGE_COURSE)) { const c = ['9701', '0620', 'a2'].find(x => a.includes(x)); if (c) { location.replace(PAGE_FOR[c] + '#home'); return true } }
   return false }
 function restrictUI() {
   const a = allowedCourses(); const cs = document.getElementById('coursesel');
   if (cs) [...cs.options].forEach(o => { const c = o.value; if (a && !a.includes(c)) o.disabled = o.hidden = true });
-  if (a) document.querySelectorAll('.course-card').forEach(cc => { const h = cc.getAttribute('href') || ''; const c = /igcse/.test(h) ? '0620' : /alevel/.test(h) ? 'a2' : '9701'; if (!a.includes(c)) cc.style.display = 'none' });
+  if (a) document.querySelectorAll('.course-card').forEach(cc => { const h = cc.getAttribute('href') || ''; const c = cc.classList.contains('igcse') ? '0620' : cc.classList.contains('alevel') ? 'a2' : '9701'; if (!a.includes(c)) cc.style.display = 'none' });
 }
 
 /* ---- navigation ---- */
@@ -351,7 +349,7 @@ function setForm(body, myCs) {
    <div id="as-e" class="err hide" role="alert"></div><button class="btn y" id="as-go" style="margin-top:10px">Set assignment</button><span id="as-ok"></span></div>`;
   const course = () => $('#as-c').selectedOptions[0].dataset.course;
   const drawCh = () => { const c = course(); const titles = c === PAGE_COURSE ? (G.CH || []) : null;
-    const L22 = titles ? titles.map(x => [x[0], x[1]]) : Array.from({ length: c === 'a2' ? 15 : 22 }, (_, i) => [c === 'a2' ? 23 + i : i + 1, 'Chapter ' + (c === 'a2' ? 23 + i : i + 1)]);
+    const L22 = titles ? titles.map(x => [x[0], x[1]]) : Array.from({ length: c === 'a2' ? 15 : 22 }, (_, i) => [i + 1, 'Chapter ' + (i + 1) + (c === 'a2' ? ' (topic ' + (23 + i) + ')' : '')]);
     $('#as-ch').innerHTML = L22.map(([n, t]) => `<label class="sc-chip"><input type="checkbox" value="${n}"> ${n}. ${esc(t)}</label>`).join('');
     $('#as-p').innerHTML = (PAPER_OPTS[c] || []).map(([k, t]) => `<option value="${k}">${t}</option>`).join(''); syncT() };
   const syncT = () => { const t = $('#as-t').value, p = $('#as-p').value; $('#as-test').style.display = t === 'test' ? '' : 'none'; $('#as-mw').style.display = p === 'mcq' || p === 'both' ? '' : 'none'; $('#as-tw').style.display = p === 'theory' || p === 'both' ? '' : 'none';
