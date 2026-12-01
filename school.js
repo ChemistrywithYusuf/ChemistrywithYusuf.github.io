@@ -119,9 +119,9 @@ function restrictUI() {
 /* ---- navigation ---- */
 function nav(NAV, S) {
   if (!S) return;
-  if (S.r === 'admin' && !S.view) NAV.admin.splice(1, 0, ['school', 'School'], ['school-tasks', 'Assignments']);
+  if (S.r === 'admin' && !S.view) NAV.admin.splice(1, 0, ['school', 'School'], ['school-tasks', 'Assignments'], ['testmaker', 'Test maker']);
   const r = S.r === 'admin' && S.view ? S.view : S.r;
-  if (r === 'teacher' && S.fb) NAV.teacher.splice(1, 0, ['school', 'My classes'], ['school-tasks', 'Assignments']);
+  if (r === 'teacher' && S.fb) NAV.teacher.splice(1, 0, ['school', 'My classes'], ['school-tasks', 'Assignments'], ['testmaker', 'Test maker']);
   if (r === 'student' && S.fb) NAV.student.splice(1, 0, ['tasks', 'Assignments']);
 }
 
@@ -130,14 +130,15 @@ async function route(h, R) {
   const S = G.S;
   if (S && S.mustPw && h !== 'change-password') { location.replace('#change-password'); return true }
   if (h === 'change-password') { await changePassword(); return true }
-  if (!/^(school|school-tasks|tasks|task-)/.test(h)) { setTimeout(restrictUI, 0); if (h === 'home') setTimeout(homeWidget, 0); return false }
+  if (!/^(school|school-tasks|tasks|task-|testmaker)/.test(h)) { setTimeout(restrictUI, 0); if (h === 'home') setTimeout(homeWidget, 0); return false }
   const el = app();
   if (!enabled()) { el.innerHTML = notConfigured(); return true }
   el.innerHTML = '<p class="muted">Loading…</p>';
   if (!(await init())) { el.innerHTML = `<div class="card"><h2>School system unavailable</h2><p>The school system could not start. Check your internet connection and reload.</p></div>`; return true }
   try {
     if (S.r === 'admin' && !S.view && !(auth.currentUser && ME && ME.role === 'admin')) { await adminConnect(); return true }
-    if (h === 'school') { if (R === 'admin') await adminSchool(); else if (R === 'teacher') await teacherSchool(); else location.hash = '#tasks' }
+    if (h === 'testmaker') { if ((R === 'admin' || R === 'teacher') && window.CYT) { window.PAGE_COURSE_TM = PAGE_COURSE; await window.CYT.open({ classes: async () => (await myClassesFor()).myCs, assign: rec => F.addDoc(col('assignments'), Object.assign(rec, { createdBy: ME.id, createdByName: ME.name, createdAt: F.serverTimestamp() })) }) } else location.hash = '#home' }
+    else if (h === 'school') { if (R === 'admin') await adminSchool(); else if (R === 'teacher') await teacherSchool(); else location.hash = '#tasks' }
     else if (h === 'school-tasks') { if (R === 'admin' || R === 'teacher') await tasksManage(); else location.hash = '#tasks' }
     else if (h === 'tasks') await myTasks();
     else if (h.startsWith('task-')) await doTask(h.slice(5));
@@ -445,7 +446,8 @@ async function doTask(id) {
     await G.loadAll(); const inCh = x => !a.chapters || !a.chapters.length || a.chapters.includes(x.chapter); const all = G.allPP().filter(inCh);
     const nM = a.type === 'test' ? a.nMcq : (a.n || 10), nT = a.type === 'test' ? a.nTheory : 0; const rnd = seeded(id);
     const pick = (pool, k) => pool.map(x => [rnd(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]).slice(0, k);
-    const Q = [...pick(all.filter(x => x.type === 'MCQ'), nM).sort((p, q) => p.chapter - q.chapter), ...pick(all.filter(x => x.type !== 'MCQ'), nT).sort((p, q) => p.chapter - q.chapter)];
+    const byId = {}; G.allPP().forEach(q => byId[q.id] = q);
+    const Q = Array.isArray(a.qids) && a.qids.length ? a.qids.map(q => byId[q]).filter(Boolean) : [...pick(all.filter(x => x.type === 'MCQ'), nM).sort((p, q) => p.chapter - q.chapter), ...pick(all.filter(x => x.type !== 'MCQ'), nT).sort((p, q) => p.chapter - q.chapter)];
     const st = STD[a.course || PAGE_COURSE] || {}; const marks = Q.filter(x => x.type !== 'MCQ').reduce((p, x) => p + x.parts.reduce((s, q) => s + q.m, 0), 0);
     let mins = a.type === 'mock' ? (a.mins || 0) : a.type === 'quiz' ? 0 : a.mins;
     if (mins < 0) mins = Math.max(1, Math.round((st.mcq ? Q.filter(x => x.type === 'MCQ').length * st.mcq[1] / st.mcq[0] : 0) + (st.theory ? marks * st.theory[1] / st.theory[0] : 0)));
