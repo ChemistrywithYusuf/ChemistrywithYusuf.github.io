@@ -175,7 +175,7 @@ figure{margin:16px 0;text-align:center}figcaption{font-size:14px;color:var(--mut
 .ex>div{padding:12px 16px}.ex .exh{background:var(--card);font-weight:600}.ex .exh span{font:700 13px Lexend,"Source Sans 3",system-ui,sans-serif;color:var(--cyan2);display:block}
 .ex ol{margin:0;padding-left:1.3em}.ex li{margin:.3em 0}
 .tipb,.misb{border-radius:12px;padding:12px 16px;margin:14px 0}.tipb{background:var(--tip)}.misb{background:var(--warn)}
-.tipb b,.misb b{font-family:Lexend,"Source Sans 3",system-ui,sans-serif;font-size:14px;display:block}.misb b{color:var(--warnl)}.tipb b{color:var(--cyan2)}
+.tipb>b:first-child,.misb>b:first-child{font-family:Lexend,"Source Sans 3",system-ui,sans-serif;font-size:14px;display:block}.misb b{color:var(--warnl)}.tipb>b:first-child{color:var(--cyan2)}
 .act{border:2px dashed var(--cyan);border-radius:14px;padding:14px 16px;margin:16px 0}
 .act>b{font-family:Lexend,"Source Sans 3",system-ui,sans-serif;font-size:14px;color:var(--cyan2);display:block;margin-bottom:6px}
 .opts{display:grid;gap:8px;margin:10px 0}
@@ -299,6 +299,23 @@ footer{max-width:1180px;margin:0 auto;padding:20px max(4vw,14px) 40px;font-size:
 .adm-list{list-style:none;margin:0;padding:0}.adm-list li{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.adm-list li:last-child{border:0}
 .chtiles.mini{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:14px}.ctile.mini .ctop{height:74px}.ctile.mini .cpic svg{width:40px;height:40px}.ctile.mini .cnum{font-size:12.5px;left:8px;top:7px}.ctile.mini .cbody{padding:9px 11px 11px}.ctile.mini h3{font-size:14.5px}.ctile.mini .cdone{width:22px;height:22px;right:7px;top:7px;font-size:13px}
 .minihead{display:flex;align-items:center;gap:8px;font-size:16px;margin:14px 0 8px}.minihead i{width:12px;height:12px;border-radius:3px;display:inline-block}
+
+.labt{text-decoration:none;color:var(--ink)}.labt .cbody h3{font-size:14.5px}.labopen{margin:12px 0 20px;border:2px solid var(--blue,#1d7fd1)}
+.bookbar{position:sticky;top:0;z-index:5;display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:10px 14px;margin-bottom:14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.book{max-width:860px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,4vw,56px);user-select:none;-webkit-user-select:none;font-size:17px;line-height:1.6}
+.bcover{min-height:72vh;display:grid;place-items:center;text-align:center;border-radius:12px;background:linear-gradient(140deg,#14204a,#1d3f8f 60%,#1d7fd1);color:#fff;margin-bottom:40px}
+.bcover h1{color:#fff;font-size:clamp(34px,5vw,54px);margin:14px 0 4px}.bc-sub{font:600 22px Lexend,system-ui,sans-serif;color:#f2b705;margin:0 0 30px}.bc-logo{width:84px;height:84px;margin:0 auto;border-radius:20px;background:#f2b705;color:#14204a;display:grid;place-items:center;font:800 34px Lexend,system-ui,sans-serif}
+.btoc ol{columns:2;column-gap:40px}.btoc li{margin:4px 0}.bchap{margin-top:46px;padding-top:10px}
+.bch-h{display:flex;gap:18px;align-items:center;padding:18px 20px;border-radius:14px;color:#fff;background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 55%,#0b1433))}.bch-h h1{color:#fff;margin:2px 0 0;font-size:30px}.bpic svg{width:60px;height:60px}
+.lead{font-size:18.5px;color:var(--muted)}.bobj{padding:12px 16px;border-radius:10px;background:color-mix(in srgb,var(--blue,#1d7fd1) 7%,transparent);margin:12px 0}
+.booknote{padding:8px 12px;border-left:4px solid var(--blue,#1d7fd1);background:color-mix(in srgb,var(--blue,#1d7fd1) 6%,transparent);margin:10px 0;font-size:15px}.bfoot{margin-top:40px;text-align:center}
+body.noprint .book{filter:none}
+@media print{body.noprint *{visibility:hidden!important}body.noprint::after{content:"This coursebook is view only.";visibility:visible;position:fixed;top:40%;left:0;right:0;text-align:center;font:700 24px sans-serif}
+ body.printbook header,body.printbook nav,body.printbook footer,body.printbook .no-print,body.printbook .tabs,body.printbook #calc-fab,body.printbook #calc-panel{display:none!important}
+ body.printbook .book{border:0;padding:0;max-width:none;font-size:11.5pt}body.printbook .bcover{min-height:24cm;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body.printbook .btoc{break-after:page}body.printbook .bchap{break-before:page;margin-top:0}body.printbook .bch-h{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body.printbook h2,body.printbook h3{break-after:avoid}body.printbook table,body.printbook figure,body.printbook .ex,body.printbook svg{break-inside:avoid}}
+.resulthead{display:flex;gap:20px;align-items:center;margin:6px 0 18px}.ring{--p:0;width:110px;height:110px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--blue,#1d7fd1) calc(var(--p)*1%),color-mix(in srgb,var(--ink) 10%,transparent) 0)}.ring b{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:var(--bg,#fff);font:700 24px Lexend,system-ui,sans-serif}
 </style>
 </head>
 <body>
@@ -355,7 +372,7 @@ function applyRole(){const r=ROLE();const root=document.documentElement;if(r)roo
  $('#rolebadge').textContent=ROLENAME[r]+(SESSION.r==='admin'&&SESSION.view?' view':'');$('#username').textContent=SESSION.u;
  const NAV={student:[['home','Home'],['chapters','Chapters'],['bank','Question bank'],['quiz','Quizzes'],['mock','Mock exam'],['flash','Flashcards'],['games','Games'],['ptable','Periodic table'],['plan','Planner'],['progress','My progress']],
   teacher:[['home','Dashboard'],['teach-slides','Lesson slides'],['chapters','Notes'],['bank','Question bank'],['quiz','Quizzes'],['mock','Mock exam'],['game-duel','Class game'],['games','Games'],['flash','Flashcards'],['ptable','Periodic table']],
-  admin:[['home','Dashboard'],['admin-accounts','Accounts'],['admin-content','Content'],['chapters','Chapters'],['teach-slides','Slides'],['bank','Question bank'],['games','Games'],['progress','Progress']]};if(window.CYS)CYS.nav(NAV,SESSION);
+  admin:[['home','Dashboard'],['admin-accounts','Accounts'],['admin-content','Content'],['chapters','Chapters'],['teach-slides','Slides'],['bank','Question bank'],['games','Games'],['progress','Progress']]};for(const k of ['student','teacher','admin']){const a=NAV[k];const i=a.findIndex(x=>x[0]==='chapters');a.splice(i+1,0,['simlab','Simulation lab'],['book','Coursebook'])}if(window.CYS)CYS.nav(NAV,SESSION);
  $('#nav').innerHTML=NAV[r].map(([h,t])=>`<a href="#${h}">${t}</a>`).join('');
  const m=$('#usermenu');m.innerHTML=`<p>Signed in as <b>${esc(SESSION.u)}</b> (${ROLENAME[SESSION.r]})</p>${SESSION.r==='admin'?`<button data-v="">Admin view</button><button data-v="teacher">Preview teacher view</button><button data-v="student">Preview student view</button>`:''}${SESSION.fb?'<button data-cp>Change my password</button>':''}<button data-out>Sign out</button>`;
  m.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{SESSION.view=b.dataset.v||undefined;localStorage.setItem('cy-session',JSON.stringify(SESSION));m.classList.add('hide');location.hash='#home';applyRole();route()});
@@ -641,6 +658,31 @@ function weak(){const items=allPP().filter(x=>x.type==='MCQ'&&x.id in P.att);con
 function weakHTML(){const w=weak();if(!w.length)return '<p class="muted">Answer some past-paper questions first; your weakest topics will appear here.</p>';
  return `<div class="scroll"><table class="t"><thead><tr><th>Topic</th><th>Attempted</th><th>Correct</th><th style="width:40%">Score</th></tr></thead><tbody>${w.map(t=>`<tr><td>${t.ch}. ${esc(CHAPTERS[t.ch-1][1])} · ${t.lo}</td><td>${t.n}</td><td>${t.ok}</td><td><div class="bar"><i style="width:${t.pct}%;background:${t.pct<50?'var(--bad)':t.pct<80?'var(--yel)':'var(--ok)'}"></i></div><span class="small muted">${t.pct}%</span></td></tr>`).join('')}</tbody></table></div><button class="btn y" id="wq">Revise my weak topics</button>`}
 function weakQuiz(){const w=weak().filter(t=>t.pct<80);const los=new Set(w.map(t=>t.ch+'|'+t.lo));const pool=allPP().filter(x=>x.type==='MCQ'&&los.has(x.chapter+'|'+x.lo)).sort((a,b)=>((P.att[a.id]===false)?0:1)-((P.att[b.id]===false)?0:1)||Math.random()-.5).slice(0,10);return pool}
+
+/* ---------- Simulation lab: every simulation, chapter by chapter ---------- */
+async function simLab(open){await loadAll();const list=[];for(const n of AVAILABLE){const c=D[n];if(!c)continue;(c.sections||[]).forEach(sec=>sec.blocks.forEach(b=>{if(b.t==='sim'&&!list.some(x=>x.name===b.name&&x.n===n))list.push({n,name:b.name,title:b.title,h:b.h||'',sec:sec.title})}))}
+ const col=n=>{const c=CHAPTERS[n-1];return (AREAS.find(a=>a[0]===c[3])||[0,0,'#1d7fd1'])[2]};
+ const one=open&&list.find(x=>x.name===open);
+ app.innerHTML=`<h1>Simulation lab</h1><p class="muted" style="max-width:64ch">${list.length} interactive simulations from every chapter. Pick one to open it here; they all work offline.</p>
+ ${one?`<div class="card labopen" id="labopen"><div class="row" style="justify-content:space-between;align-items:center"><div><span class="pill" style="background:${col(one.n)};color:#fff">Chapter ${one.n}</span> <b style="font-size:20px">${esc(one.title)}</b></div><div class="row"><a class="btn alt sm" href="#ch${pad(one.n)}">Chapter notes</a><a class="btn alt sm" href="#simlab">Close</a></div></div><div class="act simbox" data-sim="${one.name}"><p class="small muted" style="margin:0 0 8px">${one.h}</p><div class="simhost"></div></div></div>`:''}
+ ${[...new Set(list.map(x=>x.n))].map(n=>`<section class="chsec"><h2><i style="background:${col(n)}"></i>Chapter ${n}: ${esc(CHAPTERS[n-1][1])}</h2><div class="chtiles mini labgrid">${list.filter(x=>x.n===n).map(x=>`<a class="ctile mini labt${one&&one.name===x.name?' done':''}" style="--ac:${col(n)}" href="#simlab-${x.name}"><span class="ctop"><span class="cpic">${chIcon(CHAPTERS[n-1][1])}</span><span class="cnum">▶</span></span><span class="cbody"><h3>${esc(x.title)}</h3><span class="small muted">${esc(x.sec)}</span></span></a>`).join('')}</div></section>`).join('')}`;
+ if(one){cur=D[one.n];await initSims($('#labopen'));$('#labopen').scrollIntoView({block:'start'})}}
+/* ---------- Coursebook: the whole course as one book (view only; the admin may save a PDF) ---------- */
+async function coursebook(){await loadAll();const admin=ROLE()==='admin'&&!SESSION.view;const course=document.title.includes('IGCSE')?'IGCSE Chemistry 0620':'AS Level Chemistry 9701';uid=0;
+ const blockB=b=>b.t==='sim'?`<div class="booknote">▶ Interactive simulation in the app: <b>${esc(b.title)}</b> (Simulation lab)</div>`:['check','reveal','tf','order','match','pp'].includes(b.t)?'':block(b);
+ app.innerHTML=`<div class="bookbar no-print"><b>📘 ${course} · Coursebook</b><span class="small muted">${admin?'You can save this book as a PDF.':'View only'}</span>${admin?'<button class="btn y sm" id="bookpdf">Download PDF</button>':''}</div>
+ <div class="book" id="book" oncontextmenu="${admin?'':'return false'}">
+ <section class="bcover"><div class="bc-in"><div class="bc-logo">CY</div><h1>${course}</h1><p class="bc-sub">Coursebook</p><p>Chemistry with Yusuf<br><span class="small">Notes, worked examples and summaries for every chapter</span></p></div></section>
+ <section class="btoc"><h2>Contents</h2><ol>${AVAILABLE.map(n=>`<li><a href="#book" data-go="bch${n}">${esc(CHAPTERS[n-1][1])}</a></li>`).join('')}</ol></section>
+ ${AVAILABLE.map(n=>{const c=D[n];cur=c;return `<section class="bchap" id="bch${n}"><div class="bch-h" style="--ac:${(AREAS.find(a=>a[0]===CHAPTERS[n-1][3])||[0,0,'#1d7fd1'])[2]}"><span class="bpic">${chIcon(c.title)}</span><div><span class="small">Chapter ${n} · Syllabus ${esc(c.syllabus||'')}</span><h1>${c.title}</h1></div></div><p class="lead">${c.intro||''}</p>
+  <div class="bobj"><b>Learning objectives</b><ul>${(c.objectives||[]).map(o=>`<li>${o}</li>`).join('')}</ul></div>
+  ${(c.sections||[]).map(s=>`<h2>${s.lo} ${s.title}</h2>${s.blocks.map(blockB).join('')}`).join('')}
+  <h2>Summary</h2><ul class="tick">${(c.summary||[]).map(x=>`<li>${x}</li>`).join('')}</ul></section>`}).join('')}
+ <p class="small muted bfoot">© Chemistry with Yusuf. Original material written for Cambridge International syllabuses; not produced or endorsed by Cambridge.</p></div>`;
+ app.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();document.getElementById(a.dataset.go).scrollIntoView({behavior:'smooth'})});
+ if(typeof renderMath==='function')try{renderMath(app)}catch(e){}
+ if(admin)$('#bookpdf').onclick=()=>{document.body.classList.add('printbook');print();setTimeout(()=>document.body.classList.remove('printbook'),500)};
+ else{document.body.classList.add('noprint');const kb=e=>{if((e.ctrlKey||e.metaKey)&&/^[ps]$/i.test(e.key)&&location.hash==='#book'){e.preventDefault()}};addEventListener('keydown',kb);addEventListener('hashchange',function f(){document.body.classList.remove('noprint');removeEventListener('keydown',kb);removeEventListener('hashchange',f)})}}
 /* ---------- chapter tile picker (shared by mock exams and quizzes) ---------- */
 const PAPERS=[{k:'p2',name:'Paper 2',type:'MCQ',desc:'Multiple choice (Extended)',n:40,mins:45,std:'40 questions in 45 minutes'},{k:'p4',name:'Paper 4',type:'Structured',desc:'Theory (Extended)',marks:80,mins:75,std:'80 marks in 1 hour 15 minutes'}];
 function chPick(id,counts){const col=a=>(AREAS.find(x=>x[0]===a)||[0,0,'#1d7fd1'])[2];
@@ -675,28 +717,52 @@ async function mock(){await loadAll();const all=allPP();let pk=PAPERS[0];
   const marks=pk.type==='MCQ'?n:Q.reduce((a,x)=>a+x.parts.reduce((b,q)=>b+q.m,0),0);
   const mins=pk.type==='MCQ'?Math.max(1,Math.round(n*pk.mins/pk.n)):Math.max(1,Math.round(marks*pk.mins/pk.marks));
   runMock(Q,pk,timed?mins:0)}}
-function runMock(Q,pk,mins,onDone){const n=Q.length;const ans={};const txt={};let i=0;const t0=Date.now();const end=t0+mins*60000;const mcq=pk.type==='MCQ';let tm;
- const done=k=>mcq?(k in ans):!!(txt[k]&&Object.values(txt[k]).some(v=>v.trim()));
+/* ---------- automatic marking of written answers against the mark scheme ---------- */
+const MK_STOP=new Set('a an the of to in on at for and or is are be by it its as with that this from into than then which when what how why there their they them was were will would can could does do has have had not no any all each per one'.split(' '));
+function mkNorm(s){return String(s||'').replace(/<[^>]+>/g,' ').toLowerCase().replace(/[₀-₉]/g,c=>'0123456789'[c.charCodeAt(0)-8320]).replace(/[⁰-⁹]/g,c=>({'⁰':0,'¹':1,'²':2,'³':3,'⁴':4,'⁵':5,'⁶':6,'⁷':7,'⁸':8,'⁹':9})[c]??c).replace(/[⁺]/g,'+').replace(/[⁻−–]/g,'-').replace(/→|->|⟶/g,' to ').replace(/⇌/g,' eq ').replace(/°/g,' ').replace(/×/g,'x')}
+const mkStem=w=>w.length>4?w.replace(/(ies)$/,'y').replace(/(ing|ed|es|s)$/,''):w;
+const mkWords=s=>mkNorm(s).split(/[^a-z0-9.+\-]+/).filter(w=>w&&!MK_STOP.has(w)).map(mkStem);
+const mkNums=s=>(mkNorm(s).match(/-?\d+(\.\d+)?(e-?\d+)?/g)||[]).map(Number);
+function mkPoint(ans,point){// one mark-scheme point; alternatives separated by "/" or " or "
+ const alts=String(point).replace(/<[^>]+>/g,' ').split(/\s\/\s|\/(?=[a-z ])|\bor\b/i).map(x=>x.trim()).filter(Boolean);const A=new Set(mkWords(ans));const AN=mkNums(ans);
+ return alts.some(alt=>{const w=mkWords(alt).filter(x=>!/^[\d.]+$/.test(x)&&x.length>1&&x!=='+'&&x!=='-');const nums=mkNums(alt);
+  const numOK=!nums.length||nums.every(v=>AN.some(a=>Math.abs(a-v)<=Math.max(Math.abs(v)*0.02,1e-12)));
+  if(!w.length)return nums.length?numOK:false;const hit=w.filter(x=>A.has(x)).length;return numOK&&hit/w.length>=0.6})}
+function autoMark(ans,part){if(!String(ans||'').trim())return 0;const got=(part.ms||[]).filter(p=>mkPoint(ans,p)).length;return Math.min(part.m,got)}
+/* ---------- test runner: multiple choice, written (theory) questions, or both ---------- */
+function runMock(Q,pk,mins,onDone,opt={}){const n=Q.length;const ans={};const txt={};let i=0;const t0=Date.now();const end=t0+mins*60000;let tm;
+ const isM=x=>x.type==='MCQ';const qm=x=>isM(x)?1:x.parts.reduce((a,q)=>a+q.m,0);
+ const done=k=>isM(Q[k])?(k in ans):!!(txt[k]&&Object.values(txt[k]).some(v=>v.trim()));
+ const label=opt.title||('Mock '+pk.name);
  const nav=()=>Q.map((x,k)=>`<button class="mq ${k===i?'cur':''} ${done(k)?'done':''}" data-k="${k}" aria-label="Question ${k+1}">${k+1}</button>`).join('');
- const show=()=>{const x=Q[i];cur=D[x.chapter];const nd=Q.filter((_,k)=>done(k)).length;
-  app.innerHTML=`<div class="mockbar"><b>Mock ${pk.name}</b><span id="mt"></span><span>${nd}/${n} answered</span><button class="btn y" id="msub">Finish and mark</button></div><div class="mnav">${nav()}</div>
-  <div class="card"><p class="small muted">Question ${i+1} of ${n}${mcq?'':` · ${x.parts.reduce((a,q)=>a+q.m,0)} marks`}</p><div>${x.stem}</div>${mcq?opts(x).replace(/class="opt"/g,'class="opt mopt"'):x.parts.map((q,j)=>`<div class="sqp"><p><b>${q.p}</b> ${q.q} <span class="muted">[${q.m}]</span></p><textarea class="sqa" data-j="${j}" rows="3" aria-label="Answer ${q.p}">${esc((txt[i]||{})[j]||'')}</textarea></div>`).join('')}</div>
+ const show=()=>{const x=Q[i];cur=D[x.chapter]||cur;const nd=Q.filter((_,k)=>done(k)).length;
+  app.innerHTML=`<div class="mockbar"><b>${esc(label)}</b><span id="mt"></span><span>${nd}/${n} answered</span><button class="btn y" id="msub">Finish and mark</button></div><div class="mnav">${nav()}</div>
+  <div class="card"><p class="small muted">Question ${i+1} of ${n} · ${isM(x)?'multiple choice · 1 mark':`written answer · ${qm(x)} marks`}</p><div>${x.stem}</div>${isM(x)?opts(x).replace(/class="opt"/g,'class="opt mopt"'):x.parts.map((q,j)=>`<div class="sqp"><p><b>${q.p}</b> ${q.q} <span class="muted">[${q.m}]</span></p><textarea class="sqa" data-j="${j}" rows="3" aria-label="Answer ${q.p}">${esc((txt[i]||{})[j]||'')}</textarea></div>`).join('')}</div>
   <div class="row" style="margin-top:12px"><button class="btn alt" id="mp" ${i?'':'disabled'}>◀ Previous</button><button class="btn" id="mn2" ${i<n-1?'':'disabled'}>Next ▶</button></div>`;
-  if(mcq)app.querySelectorAll('.mopt').forEach(o=>{if(ans[i]===+o.dataset.i)o.classList.add('sel');o.onclick=e=>{e.stopPropagation();ans[i]=+o.dataset.i;show()}});
+  if(isM(x))app.querySelectorAll('.mopt').forEach(o=>{if(ans[i]===+o.dataset.i)o.classList.add('sel');o.onclick=e=>{e.stopPropagation();ans[i]=+o.dataset.i;show()}});
   else app.querySelectorAll('.sqa').forEach(t=>t.oninput=()=>{txt[i]=txt[i]||{};txt[i][t.dataset.j]=t.value});
   app.querySelectorAll('.mq').forEach(b=>b.onclick=()=>{i=+b.dataset.k;show()});$('#mp').onclick=()=>{i--;show()};$('#mn2').onclick=()=>{i++;show()};
   $('#msub').onclick=()=>{const left=n-Q.filter((_,k)=>done(k)).length;if($('#msub').dataset.conf||!left)finish();else{$('#msub').dataset.conf=1;$('#msub').textContent=`${left} unanswered: press again to finish`}};tick()};
- const tick=()=>{clearInterval(tm);const f=()=>{const el=$('#mt');if(!mins){if(el)el.textContent=`⏱ ${Math.floor((Date.now()-t0)/60000)} min (untimed)`;return}const left=Math.max(0,end-Date.now());if(el)el.textContent=`⏱ ${Math.floor(left/60000)}:${String(Math.floor(left/1000)%60).padStart(2,'0')} left`;if(!left)finish()};f();tm=setInterval(f,1000)};
+ const tick=()=>{clearInterval(tm);const f=()=>{const el=$('#mt');if(!el){clearInterval(tm);return}if(!mins){el.textContent=`⏱ ${Math.floor((Date.now()-t0)/60000)} min (untimed)`;return}const left=Math.max(0,end-Date.now());el.textContent=`⏱ ${Math.floor(left/60000)}:${String(Math.floor(left/1000)%60).padStart(2,'0')} left`;if(!left)finish()};f();tm=setInterval(f,1000)};
  const finish=()=>{clearInterval(tm);const tUsed=Math.round((Date.now()-t0)/60000);
-  if(mcq){let sc=0;const by={};Q.forEach((x,k)=>{const ok=ans[k]===L.indexOf(x.a);if(ok)sc++;P.att[x.id]=ok;const key=x.chapter+' · '+x.lo;by[key]=by[key]||[0,0];by[key][1]++;if(ok)by[key][0]++});
-   P.mocks=P.mocks||[];P.mocks.push({d:new Date().toLocaleDateString(),p:pk.name,s:sc,n,t:tUsed});save();if(onDone)onDone(sc,n);
-   app.innerHTML=`<h1>${pk.name} mock: ${sc} / ${n} (${Math.round(sc/n*100)}%)</h1><div class="card"><h3 style="margin-top:0">By topic</h3><table class="t"><tbody>${Object.entries(by).map(([k,[a,b]])=>`<tr><td>Chapter ${k}</td><td>${a}/${b}</td><td style="width:45%"><div class="bar"><i style="width:${a/b*100}%"></i></div></td></tr>`).join('')}</tbody></table><div class="row"><button class="btn y" id="mrev">Revise my weak topics</button><a class="btn alt" style="text-decoration:none" href="#mock" onclick="setTimeout(()=>mock(),0)">New mock</a></div></div><h2>Review every question</h2>${Q.map((x,k)=>{cur=D[x.chapter];return `<p class="small"><b>Q${k+1}</b> · your answer: ${k in ans?L[ans[k]]:'none'} · ${ans[k]===L.indexOf(x.a)?'✔':'✘'}</p>`+ppHTML(x)}).join('')}`;
-   app.querySelectorAll('.pp .ans').forEach(a=>a.classList.add('show'));$('#mrev').onclick=()=>{location.hash='quiz';setTimeout(()=>{const b=$('#wq');if(b)b.click()},400)};window.scrollTo(0,0);return}
-  const tot=Q.reduce((a,x)=>a+x.parts.reduce((b,q)=>b+q.m,0),0);
-  app.innerHTML=`<h1>Mark your ${pk.name} mock</h1><p class="muted">Compare your answer with the mark scheme and tick each mark you earned. Be strict: award a mark only if your answer says the same thing.</p><div class="mockbar"><b>Score</b><span id="msc">0 / ${tot}</span><button class="btn y" id="msave">Save my score</button></div>
-  ${Q.map((x,k)=>`<div class="card sqm"><p class="small muted">Question ${k+1} · ${esc(x.ref||'')} · Chapter ${x.chapter}</p><div>${x.stem}</div>${x.parts.map((q,j)=>`<div class="sqp"><p><b>${q.p}</b> ${q.q} <span class="muted">[${q.m}]</span></p><div class="yours"><span class="small muted">Your answer</span><div>${esc(((txt[k]||{})[j])||'—')}</div></div><div class="msch"><span class="small muted">Mark scheme</span><ul>${q.ms.map(m=>`<li>${m}</li>`).join('')}</ul></div><label class="mk">Marks earned <select class="mks" data-m="${q.m}">${Array.from({length:q.m+1},(_,v)=>`<option>${v}</option>`).join('')}</select> / ${q.m}</label></div>`).join('')}</div>`).join('')}`;
-  const sum=()=>{let s=0;app.querySelectorAll('.mks').forEach(x=>s+=+x.value);$('#msc').textContent=`${s} / ${tot} (${Math.round(s/tot*100)}%)`;return s};app.querySelectorAll('.mks').forEach(x=>x.onchange=sum);
-  $('#msave').onclick=()=>{const s=sum();P.mocks=P.mocks||[];P.mocks.push({d:new Date().toLocaleDateString(),p:pk.name,s,n:tot,t:tUsed});save();if(onDone)onDone(s,tot);$('#msave').textContent='Saved ✓';$('#msave').disabled=true};window.scrollTo(0,0)};
+  const detail=Q.map((x,k)=>{if(isM(x)){const ok=ans[k]===L.indexOf(x.a);P.att[x.id]=ok;return {id:x.id,t:'m',a:k in ans?L[ans[k]]:null,c:x.a,s:ok?1:0,max:1}}
+   const marks=x.parts.map((q,j)=>autoMark((txt[k]||{})[j],q));return {id:x.id,t:'w',ans:x.parts.map((q,j)=>String((txt[k]||{})[j]||'').slice(0,600)),marks,mx:x.parts.map(q=>q.m),s:marks.reduce((a,b)=>a+b,0),max:qm(x)}});
+  const tot=()=>detail.reduce((a,d)=>a+d.s,0),max=detail.reduce((a,d)=>a+d.max,0);
+  const mS=detail.filter(d=>d.t==='m'),wS=detail.filter(d=>d.t==='w');const sum=a=>a.reduce((p,d)=>p+d.s,0),mx=a=>a.reduce((p,d)=>p+d.max,0);
+  const by={};Q.forEach((x,k)=>{const key=x.chapter+' · '+x.lo;by[key]=by[key]||[0,0];by[key][0]+=detail[k].s;by[key][1]+=detail[k].max});
+  const record=()=>{P.mocks=P.mocks||[];P.mocks.push({d:new Date().toLocaleDateString(),p:opt.title||pk.name,s:tot(),n:max,t:tUsed});save()};
+  const pct=()=>Math.round(tot()/max*100);
+  app.innerHTML=`<div class="resulthead"><div class="ring" style="--p:${pct()}"><b id="rpct">${pct()}%</b></div><div><h1 style="margin:0">${esc(label)}</h1><p style="margin:4px 0 0;font-size:20px">Score <b id="rsc">${tot()} / ${max}</b>${mins||tUsed?` · ${tUsed} min`:''}</p>
+   <p class="small muted" style="margin:4px 0 0">${mS.length?`Multiple choice ${sum(mS)}/${mx(mS)}`:''}${mS.length&&wS.length?' · ':''}${wS.length?`Written answers ${sum(wS)}/${mx(wS)} (marked automatically against the mark scheme)`:''}</p>${opt.sentNote?`<p class="sc-ok" id="sentnote">${opt.sentNote}</p>`:''}</div></div>
+  <div class="card"><h3 style="margin-top:0">By topic</h3><table class="t"><tbody>${Object.entries(by).map(([k,[a,b]])=>`<tr><td>Chapter ${k}</td><td>${a}/${b}</td><td style="width:45%"><div class="bar"><i style="width:${a/b*100}%"></i></div></td></tr>`).join('')}</tbody></table>
+   <div class="row">${opt.noRetry?'':`<button class="btn y" id="mrev">Revise my weak topics</button><a class="btn alt" style="text-decoration:none" href="#mock" onclick="setTimeout(()=>mock(),0)">New mock</a>`}${opt.back||''}</div></div>
+  <h2>Review every question</h2>${Q.map((x,k)=>{cur=D[x.chapter]||cur;const d=detail[k];if(d.t==='m')return `<p class="small"><b>Q${k+1}</b> · your answer: ${d.a||'none'} · ${d.s?'✔ correct':'✘ incorrect'}</p>`+ppHTML(x);
+   return `<div class="card sqm"><p class="small muted">Question ${k+1} · ${esc(x.ref||'')} · Chapter ${x.chapter} · <b>${d.s}/${d.max}</b></p><div>${x.stem}</div>${x.parts.map((q,j)=>`<div class="sqp"><p><b>${q.p}</b> ${q.q} <span class="muted">[${q.m}]</span></p><div class="yours"><span class="small muted">Your answer</span><div>${esc(d.ans[j]||'—')}</div></div><div class="msch"><span class="small muted">Mark scheme</span><ul>${q.ms.map(m=>`<li>${m}</li>`).join('')}</ul></div><span class="mk">Marks: ${opt.lock?`<b>${d.marks[j]}</b>`:`<select class="mks" data-k="${k}" data-j="${j}">${Array.from({length:q.m+1},(_,v)=>`<option ${v===d.marks[j]?'selected':''}>${v}</option>`).join('')}</select>`} / ${q.m}</span></div>`).join('')}</div>`}).join('')}`;
+  app.querySelectorAll('.pp .ans').forEach(a=>a.classList.add('show'));
+  const upd=()=>{$('#rsc').textContent=`${tot()} / ${max}`;$('#rpct').textContent=pct()+'%';app.querySelector('.ring').style.setProperty('--p',pct())};
+  app.querySelectorAll('.mks').forEach(sel=>sel.onchange=()=>{const d=detail[+sel.dataset.k];d.marks[+sel.dataset.j]=+sel.value;d.s=d.marks.reduce((a,b)=>a+b,0);upd();P.mocks[P.mocks.length-1].s=tot();save()});
+  const r=$('#mrev');if(r)r.onclick=()=>{location.hash='quiz';setTimeout(()=>{const b=$('#wq');if(b)b.click()},400)};
+  record();if(onDone)onDone(tot(),max,detail);window.scrollTo(0,0)};
  show()}
 /* ---------- search ---------- */
 async function search(term){await loadAll();const q=term.toLowerCase();const R=[];
@@ -708,12 +774,12 @@ async function search(term){await loadAll();const q=term.toLowerCase();const R=[
 /* ---------- router ---------- */
 let st;$('#q').addEventListener('input',e=>{clearTimeout(st);const v=e.target.value.trim();st=setTimeout(()=>{if(v.length>1)search(v)},250)});
 async function route(){window.onkeydown=null;if(!SESSION){applyRole();signin();window.scrollTo(0,0);return}const h=(location.hash||'#home').slice(1);const R=ROLE();document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h||(h.startsWith('ch')&&a.getAttribute('href')==='#chapters')||(h.startsWith('game-')&&a.getAttribute('href')==='#games')));
- try{let m;if(window.CYS){if(CYS.redirect())return;if(await CYS.route(h,R))return}const cs=$('#coursesel');if(cs)cs.value='0620';document.querySelector('.tabs').classList.toggle('hide',h==='igcse'||h==='alevel');if(h==='home'){if(R==='admin')await adminHome();else if(R==='teacher')teacherHome();else home()}else if(h==='igcse'){location.hash='#chapters';return}else if(h==='alevel'){location.href='index.html#alevel';return}else if(h==='teach-slides'&&R!=='student')teachSlides();else if(h==='admin-accounts'&&R==='admin')await adminAccounts();else if(h==='admin-content'&&R==='admin')await adminContent();else if(h==='chapters')chapters();else if(m=h.match(/^ch(\d\d)-slides$/))await slides(+m[1]);else if(m=h.match(/^ch(\d\d)$/)){const n=+m[1];if(AVAILABLE.includes(n))await chapter(n);else chapters()}else if(h==='bank'){await bank();if(R!=='student'){const b=document.createElement('button');b.className='btn y';b.textContent='Show all solutions';b.style.margin='0 0 14px';b.onclick=()=>{app.querySelectorAll('button').forEach(x=>{if(/Reveal solution/.test(x.textContent))x.click()})};const h1=app.querySelector('h1');if(h1)h1.after(b)}}else if(h==='quiz')await quiz();else if(h==='flash')await flash();else if(h==='progress')await progress();else if(h==='mock')await mock();else if(h==='plan'||h==='ptable')await window.EXTRAS(h,{loadAll,P,save,esc,app,AVAILABLE,CHAPTERS,D});else if(h==='games'||h.startsWith('game-'))await window.GAMES(h,{loadAll,P,save,esc,strip,app,AVAILABLE,title:n=>(CHAPTERS.find(c=>c[0]===n)||[0,''])[1]});else home();if(!h.match(/^ch\d\d$/))window.scrollTo(0,0);app.classList.remove('pg');void app.offsetWidth;app.classList.add('pg');const nv=$('#nav');if(nv){nv.classList.remove('open');$('#menubtn').setAttribute('aria-expanded','false')}}
+ try{let m;if(window.CYS){if(CYS.redirect())return;if(await CYS.route(h,R))return}const cs=$('#coursesel');if(cs)cs.value='0620';document.querySelector('.tabs').classList.toggle('hide',h==='igcse'||h==='alevel');if(h==='home'){if(R==='admin')await adminHome();else if(R==='teacher')teacherHome();else home()}else if(h==='igcse'){location.hash='#chapters';return}else if(h==='alevel'){location.href='index.html#alevel';return}else if(h==='teach-slides'&&R!=='student')teachSlides();else if(h==='admin-accounts'&&R==='admin')await adminAccounts();else if(h==='admin-content'&&R==='admin')await adminContent();else if(h==='chapters')chapters();else if(h==='simlab'||h.startsWith('simlab-'))await simLab(h.slice(7));else if(h==='book')await coursebook();else if(m=h.match(/^ch(\d\d)-slides$/))await slides(+m[1]);else if(m=h.match(/^ch(\d\d)$/)){const n=+m[1];if(AVAILABLE.includes(n))await chapter(n);else chapters()}else if(h==='bank'){await bank();if(R!=='student'){const b=document.createElement('button');b.className='btn y';b.textContent='Show all solutions';b.style.margin='0 0 14px';b.onclick=()=>{app.querySelectorAll('button').forEach(x=>{if(/Reveal solution/.test(x.textContent))x.click()})};const h1=app.querySelector('h1');if(h1)h1.after(b)}}else if(h==='quiz')await quiz();else if(h==='flash')await flash();else if(h==='progress')await progress();else if(h==='mock')await mock();else if(h==='plan'||h==='ptable')await window.EXTRAS(h,{loadAll,P,save,esc,app,AVAILABLE,CHAPTERS,D});else if(h==='games'||h.startsWith('game-'))await window.GAMES(h,{loadAll,P,save,esc,strip,app,AVAILABLE,title:n=>(CHAPTERS.find(c=>c[0]===n)||[0,''])[1]});else home();if(!h.match(/^ch\d\d$/))window.scrollTo(0,0);app.classList.remove('pg');void app.offsetWidth;app.classList.add('pg');const nv=$('#nav');if(nv){nv.classList.remove('open');$('#menubtn').setAttribute('aria-expanded','false')}}
  catch(err){app.innerHTML=`<div class="card"><h2>Something went wrong loading this page</h2><p class="muted">${esc(err.message)}</p><a href="#home">Back to home</a></div>`}}
 addEventListener('hashchange',route);$('#coursesel').onchange=e=>{location.href=e.target.value==='0620'?'#home':e.target.value==='a2'?'index.html#alevel':'index.html#home'};applyRole();route();
 }
 </script>
-<script src="fbsdk.js" defer></script><script src="school.js" defer></script>
+<script src="calc.js" defer></script><script src="fbsdk.js" defer></script><script src="school.js" defer></script>
 <script>
 /* light/dark mode and mobile menu */
 (function(){const r=document.documentElement,b=document.getElementById('themebtn');let t=null;try{t=localStorage.getItem('cy-theme')}catch(e){}

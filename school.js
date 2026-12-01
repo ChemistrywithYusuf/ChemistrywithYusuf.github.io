@@ -310,51 +310,110 @@ async function teacherSchool(card) {
 }
 
 /* ---- assignments (admin and teachers) ---- */
-async function tasksManage() {
-  const R = ME.role; const cs = await classes(); const myCs = R === 'admin' ? cs : cs.filter(c => (ME.classIds || []).includes(c.id));
-  let A = []; for (let i = 0; i < myCs.length; i += 10) A = A.concat(await list(F.query(col('assignments'), F.where('classId', 'in', myCs.slice(i, i + 10).map(c => c.id)))));
-  A.sort((a, b) => (b.due || '').localeCompare(a.due || ''));
-  const chs = (G.CH || []).map(c => c[0]);
-  app().innerHTML = `<h1>Assignments</h1>${myCs.length ? `<div class="card"><h2 style="margin-top:0">Set an assignment</h2>
-   <div class="sc-form"><div><label for="as-c">Class</label><select id="as-c">${myCs.map(c => `<option value="${c.id}" data-course="${c.course}">${esc(c.name)}</option>`).join('')}</select></div>
-   <div><label for="as-t">Type</label><select id="as-t"><option value="quiz">Quiz (multiple choice, marked automatically)</option><option value="mock">Mock exam (timed, marked automatically)</option><option value="read">Read chapter notes</option><option value="task">Other task (students tick when done)</option></select></div>
-   <div><label for="as-n">Title</label><input id="as-n" placeholder="e.g. Bonding check"></div>
-   <div><label for="as-d">Deadline</label><input type="datetime-local" id="as-d"></div>
-   <div id="as-qw"><label for="as-q">Questions</label><select id="as-q"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option><option>40</option></select></div>
-   <div id="as-mw"><label for="as-m">Time limit (minutes)</label><input id="as-m" type="number" min="5" max="180" value="30"></div></div>
-   <label for="as-i">Instructions (optional)</label><textarea id="as-i" rows="2" class="sqa"></textarea>
-   <p class="small muted" id="as-chl">Chapters</p><div class="sc-chips" id="as-ch"></div>
-   <div id="as-e" class="err hide" role="alert"></div><button class="btn y" id="as-go">Set assignment</button></div>` : '<div class="card"><p>You need a class before you can set assignments. Ask the administrator.</p></div>'}
-  <h2>Set assignments</h2>${A.length ? A.map(a => `<div class="card sc-task"><div class="sc-th"><span class="pill">${typeLabel(a.type)}</span><b>${esc(a.title)}</b><span class="muted small">${esc((cs.find(c => c.id === a.classId) || {}).name || '')} · due ${esc(fmtDue(a.due))}</span><button class="btn alt sm" data-res="${a.id}">Results</button><button class="btn alt sm" data-adel="${a.id}">Delete</button></div><div id="res-${a.id}"></div></div>`).join('') : '<p class="muted">None yet.</p>'}`;
-  if (myCs.length) {
-    const drawCh = async () => { const course = $('#as-c').selectedOptions[0].dataset.course; const titles = course === PAGE_COURSE ? (G.CH || []) : null;
-      const list22 = titles ? titles.map(c => [c[0], c[1]]) : Array.from({ length: 22 }, (_, i) => [i + 1, 'Chapter ' + (i + 1)]);
-      $('#as-ch').innerHTML = list22.map(([n, t]) => `<label class="sc-chip"><input type="checkbox" value="${n}"> ${n}. ${esc(t)}</label>`).join('');
-      if (!titles) $('#as-chl').textContent = 'Chapters (open this page in the ' + (course === '0620' ? 'IGCSE' : 'AS Level') + ' course to see chapter names)' };
-    const syncT = () => { const t = $('#as-t').value; $('#as-qw').style.display = t === 'quiz' || t === 'mock' ? '' : 'none'; $('#as-mw').style.display = t === 'mock' ? '' : 'none' };
-    $('#as-c').onchange = drawCh; $('#as-t').onchange = syncT; drawCh(); syncT();
-    const dd = new Date(Date.now() + 7 * 864e5); dd.setHours(18, 0, 0, 0); $('#as-d').value = new Date(dd - dd.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
-    $('#as-go').onclick = async () => {
-      const er = $('#as-e'); er.classList.add('hide'); const t = $('#as-t').value; const ch = [...app().querySelectorAll('#as-ch input:checked')].map(x => +x.value);
-      const title = $('#as-n').value.trim() || ({ quiz: 'Quiz', mock: 'Mock exam', read: 'Read notes', task: 'Task' }[t] + (ch.length ? ' · Ch ' + ch.join(', ') : ''));
-      if ((t === 'read') && !ch.length) { er.textContent = 'Choose the chapter(s) to read.'; er.classList.remove('hide'); return }
-      if (!$('#as-d').value) { er.textContent = 'Choose a deadline.'; er.classList.remove('hide'); return }
-      const c = myCs.find(x => x.id === $('#as-c').value);
-      await F.addDoc(col('assignments'), { classId: c.id, course: c.course, type: t, title, chapters: ch, n: +$('#as-q').value, mins: t === 'mock' ? +$('#as-m').value : 0, instructions: $('#as-i').value.trim(), due: new Date($('#as-d').value).toISOString(), createdBy: ME.id, createdByName: ME.name, createdAt: F.serverTimestamp() });
-      tasksManage();
-    };
-  }
-  app().querySelectorAll('[data-adel]').forEach(b => b.onclick = async () => { if (b.dataset.conf) { await F.deleteDoc(d('assignments', b.dataset.adel)); tasksManage() } else { b.dataset.conf = 1; b.textContent = 'Press again to delete' } });
-  app().querySelectorAll('[data-res]').forEach(b => b.onclick = async () => {
-    const a = A.find(x => x.id === b.dataset.res); const box = $('#res-' + a.id); box.innerHTML = '<p class="muted small">Loading…</p>';
-    const subs = await list(F.query(col('submissions'), F.where('assignmentId', '==', a.id)));
-    const st = (await people(R)).filter(p => p.role === 'student' && p.classId === a.classId && !p.replacedBy);
-    box.innerHTML = `<div class="scroll"><table class="t"><thead><tr><th>Student</th><th>Status</th><th>Score</th><th>Submitted</th></tr></thead><tbody>${st.map(s => { const x = subs.find(y => y.sid === (s.sid || s.id)); const late = x && x.at && new Date(x.atIso || 0) > new Date(a.due);
-      return `<tr><td>${avatar(s, 28)} ${esc(s.name)}</td><td>${x ? (late ? '<span class="sc-late">Late</span>' : '<span class="sc-ok">Done</span>') : new Date() > new Date(a.due) ? '<span class="sc-late">Missing</span>' : '<span class="muted">Not yet</span>'}</td><td>${x && x.total ? `${x.score}/${x.total} (${Math.round(x.score / x.total * 100)}%)` : x ? '✓' : ''}</td><td>${x ? esc(fmtDate(x.atIso)) : ''}</td></tr>` }).join('') || '<tr><td colspan="4" class="muted">No students in this class.</td></tr>'}</tbody></table></div>`;
-  });
-}
-const typeLabel = t => ({ quiz: 'Quiz', mock: 'Mock', read: 'Reading', task: 'Task' }[t] || 'Task');
+const PAPER_OPTS = {
+  '9701': [['mcq', 'Paper 1 · multiple choice'], ['theory', 'Paper 2 · structured (theory)'], ['both', 'Papers 1 and 2 · both']],
+  '0620': [['mcq', 'Paper 2 · multiple choice'], ['theory', 'Paper 4 · theory'], ['both', 'Papers 2 and 4 · both']],
+  'a2': [['theory', 'Paper 4 · structured (theory)']] };
+const STD = { '9701': { mcq: [40, 75], theory: [60, 75] }, '0620': { mcq: [40, 45], theory: [80, 75] }, 'a2': { theory: [100, 120] } };
+const paperName = (c, p) => ((PAPER_OPTS[c] || []).find(x => x[0] === p) || [0, ''])[1].split(' · ')[0];
+const typeLabel = t => ({ test: 'Test', quiz: 'Quiz', mock: 'Mock', read: 'Reading', task: 'Task' }[t] || 'Task');
 const fmtDue = s => { const x = new Date(s); return x.toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) };
+const pctOf = s => s && s.total ? Math.round(s.score / s.total * 100) : null;
+const band = p => p == null ? 'na' : p >= 70 ? 'hi' : p >= 50 ? 'mid' : 'lo';
+async function myClassesFor() { const cs = await classes(); return { cs, myCs: ME.role === 'admin' ? cs : cs.filter(c => (ME.classIds || []).includes(c.id)) } }
+async function assignmentsFor(ids) { let A = []; for (let i = 0; i < ids.length; i += 10) A = A.concat(await list(F.query(col('assignments'), F.where('classId', 'in', ids.slice(i, i + 10))))); return A }
+
+async function tasksManage(view) {
+  const { cs, myCs } = await myClassesFor(); const A = (await assignmentsFor(myCs.map(c => c.id))).sort((a, b) => (b.due || '').localeCompare(a.due || ''));
+  const tab = view || sessionStorage.getItem('sc-tab') || 'gradebook';
+  app().innerHTML = `<h1>Assignments</h1><div class="sc-tabs" role="tablist">${[['gradebook', 'Gradebook'], ['set', 'Set an assignment'], ['list', `All assignments (${A.length})`]].map(([k, t]) => `<button role="tab" aria-selected="${tab === k}" data-tab="${k}">${t}</button>`).join('')}</div><div id="sc-body"></div>`;
+  app().querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { sessionStorage.setItem('sc-tab', b.dataset.tab); tasksManage(b.dataset.tab) });
+  const body = $('#sc-body');
+  if (!myCs.length) { body.innerHTML = '<div class="card"><p>You need a class before you can set assignments. Create one in <a href="#school">My classes</a>, or ask the administrator.</p></div>'; return }
+  if (tab === 'set') return setForm(body, myCs);
+  if (tab === 'list') return listView(body, A, cs);
+  return gradebook(body, A, myCs);
+}
+function setForm(body, myCs) {
+  body.innerHTML = `<div class="card"><div class="sc-form">
+   <div><label for="as-c">Class</label><select id="as-c">${myCs.map(c => `<option value="${c.id}" data-course="${c.course}">${esc(c.name)} · ${cLabel(c.course)}</option>`).join('')}</select></div>
+   <div><label for="as-t">Type</label><select id="as-t"><option value="test">Questions (marked automatically)</option><option value="read">Read chapter notes</option><option value="task">Other task (students tick when done)</option></select></div>
+   <div><label for="as-n">Title</label><input id="as-n" placeholder="e.g. Bonding check"></div>
+   <div><label for="as-d">Deadline</label><input type="datetime-local" id="as-d"></div></div>
+   <div id="as-test"><div class="sc-form">
+    <div><label for="as-p">Paper and question type</label><select id="as-p"></select></div>
+    <div id="as-mw"><label for="as-mq">Multiple-choice questions</label><select id="as-mq">${[5, 10, 15, 20, 30, 40].map(v => `<option ${v === 10 ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+    <div id="as-tw"><label for="as-tq">Theory questions</label><select id="as-tq">${[1, 2, 3, 4, 5, 6, 8].map(v => `<option ${v === 3 ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+    <div><label for="as-time">Time</label><select id="as-time"><option value="0">Untimed</option>${[10, 15, 20, 30, 40, 45, 60, 75, 90, 120].map(v => `<option value="${v}">${v} minutes</option>`).join('')}<option value="-1" selected>Scaled exam time</option></select><span class="small muted" id="as-tn"></span></div>
+    <div><label class="sc-chip" style="margin-top:28px"><input type="checkbox" id="as-rt" checked> Allow students to retake</label></div></div></div>
+   <label for="as-i">Instructions (optional)</label><textarea id="as-i" rows="2" class="sqa"></textarea>
+   <p class="small muted" id="as-chl">Chapters (leave all unticked to use every chapter)</p><div class="sc-chips" id="as-ch"></div>
+   <div id="as-e" class="err hide" role="alert"></div><button class="btn y" id="as-go" style="margin-top:10px">Set assignment</button><span id="as-ok"></span></div>`;
+  const course = () => $('#as-c').selectedOptions[0].dataset.course;
+  const drawCh = () => { const c = course(); const titles = c === PAGE_COURSE ? (G.CH || []) : null;
+    const L22 = titles ? titles.map(x => [x[0], x[1]]) : Array.from({ length: c === 'a2' ? 15 : 22 }, (_, i) => [c === 'a2' ? 23 + i : i + 1, 'Chapter ' + (c === 'a2' ? 23 + i : i + 1)]);
+    $('#as-ch').innerHTML = L22.map(([n, t]) => `<label class="sc-chip"><input type="checkbox" value="${n}"> ${n}. ${esc(t)}</label>`).join('');
+    $('#as-p').innerHTML = (PAPER_OPTS[c] || []).map(([k, t]) => `<option value="${k}">${t}</option>`).join(''); syncT() };
+  const syncT = () => { const t = $('#as-t').value, p = $('#as-p').value; $('#as-test').style.display = t === 'test' ? '' : 'none'; $('#as-mw').style.display = p === 'mcq' || p === 'both' ? '' : 'none'; $('#as-tw').style.display = p === 'theory' || p === 'both' ? '' : 'none';
+    const st = STD[course()] || {}; let m = 0; if ((p === 'mcq' || p === 'both') && st.mcq) m += +$('#as-mq').value * st.mcq[1] / st.mcq[0]; if ((p === 'theory' || p === 'both') && st.theory) m += +$('#as-tq').value * 9 * st.theory[1] / st.theory[0];
+    $('#as-tn').textContent = $('#as-time').value === '-1' ? `about ${Math.max(1, Math.round(m))} min, scaled from the real exam` : '' };
+  $('#as-c').onchange = drawCh; $('#as-t').onchange = syncT; ['#as-p', '#as-mq', '#as-tq', '#as-time'].forEach(k => $(k).onchange = syncT); drawCh();
+  const dd = new Date(Date.now() + 7 * 864e5); dd.setHours(18, 0, 0, 0); $('#as-d').value = new Date(dd - dd.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+  $('#as-go').onclick = async () => {
+    const er = $('#as-e'); er.classList.add('hide'); const t = $('#as-t').value, p = $('#as-p').value; const ch = [...app().querySelectorAll('#as-ch input:checked')].map(x => +x.value);
+    const fail = m => { er.textContent = m; er.classList.remove('hide') };
+    if (t === 'read' && !ch.length) return fail('Choose the chapter(s) to read.'); if (!$('#as-d').value) return fail('Choose a deadline.');
+    const c = myCs.find(x => x.id === $('#as-c').value);
+    const title = $('#as-n').value.trim() || (t === 'test' ? paperName(c.course, p) + ' questions' : t === 'read' ? 'Read notes' : 'Task') + (ch.length ? ' · Ch ' + ch.join(', ') : '');
+    const rec = { classId: c.id, course: c.course, type: t, title, chapters: ch, instructions: $('#as-i').value.trim(), due: new Date($('#as-d').value).toISOString(), createdBy: ME.id, createdByName: ME.name, createdAt: F.serverTimestamp() };
+    if (t === 'test') Object.assign(rec, { paper: p, nMcq: p === 'theory' ? 0 : +$('#as-mq').value, nTheory: p === 'mcq' ? 0 : +$('#as-tq').value, mins: +$('#as-time').value, retake: $('#as-rt').checked });
+    $('#as-go').disabled = true; await F.addDoc(col('assignments'), rec); $('#as-go').disabled = false; $('#as-ok').innerHTML = ` <span class="sc-ok">Set ✓ ${esc(title)} for ${esc(c.name)}</span>`; $('#as-n').value = '';
+  };
+}
+function listView(body, A, cs) {
+  body.innerHTML = A.length ? A.map(a => `<div class="card sc-task"><div class="sc-th"><span class="pill">${typeLabel(a.type)}</span><b>${esc(a.title)}</b><span class="muted small">${esc((cs.find(c => c.id === a.classId) || {}).name || '')} · ${a.type === 'test' ? esc(paperName(a.course, a.paper)) + ' · ' + (a.nMcq ? a.nMcq + ' MCQ ' : '') + (a.nTheory ? a.nTheory + ' theory ' : '') + '· ' + (a.mins > 0 ? a.mins + ' min' : a.mins < 0 ? 'scaled time' : 'untimed') + ' · ' : ''}due ${esc(fmtDue(a.due))}</span><button class="btn alt sm" data-adel="${a.id}">Delete</button></div></div>`).join('') : '<p class="muted">No assignments yet.</p>';
+  body.querySelectorAll('[data-adel]').forEach(b => b.onclick = async () => { if (b.dataset.conf) { await F.deleteDoc(d('assignments', b.dataset.adel)); tasksManage('list') } else { b.dataset.conf = 1; b.textContent = 'Press again to delete' } });
+}
+async function gradebook(body, A, myCs) {
+  const cid = sessionStorage.getItem('sc-gbc') && myCs.some(c => c.id === sessionStorage.getItem('sc-gbc')) ? sessionStorage.getItem('sc-gbc') : myCs[0].id;
+  body.innerHTML = `<div class="sc-form" style="align-items:end"><div><label for="gb-c">Class</label><select id="gb-c">${myCs.map(c => `<option value="${c.id}" ${c.id === cid ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div><div><button class="btn alt sm" id="gb-csv">Download as spreadsheet (CSV)</button></div></div><div id="gb"><p class="muted">Loading…</p></div>`;
+  $('#gb-c').onchange = () => { sessionStorage.setItem('sc-gbc', $('#gb-c').value); gradebook(body, A, myCs) };
+  const As = A.filter(a => a.classId === cid).sort((a, b) => (a.due || '').localeCompare(b.due || ''));
+  const st = (await people(ME.role)).filter(p => p.role === 'student' && p.classId === cid && !p.replacedBy).sort((a, b) => a.name.localeCompare(b.name));
+  let subs = []; for (const a of As) subs = subs.concat(await list(F.query(col('submissions'), F.where('assignmentId', '==', a.id))));
+  const sub = (s, a) => subs.find(x => x.assignmentId === a.id && x.sid === (s.sid || s.id));
+  const avg = arr => { const v = arr.filter(x => x != null); return v.length ? Math.round(v.reduce((p, q) => p + q, 0) / v.length) : null };
+  const graded = As.filter(a => a.type === 'test' || a.type === 'quiz' || a.type === 'mock');
+  const cell = (s, a) => { const x = sub(s, a); const late = x && new Date(x.atIso) > new Date(a.due); if (!x) return new Date() > new Date(a.due) ? '<td><span class="gb gb-miss">Missing</span></td>' : '<td><span class="gb gb-na">—</span></td>';
+    const p = pctOf(x); return `<td><button class="gb gb-${band(p)}" data-cell="${a.id}|${s.sid || s.id}" title="${esc(s.name)} · ${esc(a.title)}">${p == null ? '✓' : p + '%'}${late ? '<i>late</i>' : ''}</button></td>` };
+  if (!st.length) { $('#gb').innerHTML = '<p class="muted">No students in this class yet.</p>'; return }
+  if (!As.length) { $('#gb').innerHTML = '<p class="muted">No assignments for this class yet. Use “Set an assignment”.</p>'; return }
+  const rowAvg = s => avg(graded.map(a => pctOf(sub(s, a))));
+  const done = a => subs.filter(x => x.assignmentId === a.id).length;
+  $('#gb').innerHTML = `<div class="gb-sum"><div><b>${avg(st.map(rowAvg)) ?? '—'}${avg(st.map(rowAvg)) != null ? '%' : ''}</b>class average</div><div><b>${As.length}</b>assignments</div><div><b>${st.length}</b>students</div><div><b>${subs.length}/${As.length * st.length}</b>submitted</div></div>
+   <div class="scroll gb-wrap"><table class="gb-t"><thead><tr><th class="gb-st">Student</th>${As.map(a => `<th><span class="pill">${typeLabel(a.type)}</span><b>${esc(a.title)}</b><span class="small muted">due ${esc(new Date(a.due).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }))}</span></th>`).join('')}<th>Average</th></tr></thead>
+   <tbody>${st.map(s => `<tr><td class="gb-st">${avatar(s, 30)} ${esc(s.name)}</td>${As.map(a => cell(s, a)).join('')}<td><span class="gb gb-${band(rowAvg(s))}">${rowAvg(s) == null ? '—' : rowAvg(s) + '%'}</span></td></tr>`).join('')}</tbody>
+   <tfoot><tr><td class="gb-st"><b>Class average</b><br><span class="small muted">submitted</span></td>${As.map(a => { const v = avg(st.map(s => pctOf(sub(s, a)))); return `<td><b>${v == null ? '—' : v + '%'}</b><br><span class="small muted">${done(a)}/${st.length}</span></td>` }).join('')}<td></td></tr></tfoot></table></div>
+   <p class="small muted">Green 70% and above · amber 50–69% · red below 50%. Click a score to see the student’s answers and adjust marks.</p><div id="gb-d"></div>`;
+  $('#gb-csv').onclick = () => { const rows = [['Student', ...As.map(a => a.title + ' (' + new Date(a.due).toLocaleDateString() + ')'), 'Average %']];
+    st.forEach(s => rows.push([s.name, ...As.map(a => { const x = sub(s, a); return x ? (x.total ? `${x.score}/${x.total}` : 'done') : '' }), rowAvg(s) ?? '']));
+    const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n'); const url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' }));
+    const l = document.createElement('a'); l.href = url; l.download = (myCs.find(c => c.id === cid).name + ' gradebook.csv').replace(/[\\/:*?"<>|]/g, '-'); document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000) };
+  app().querySelectorAll('[data-cell]').forEach(b => b.onclick = () => { const [aid, sid] = b.dataset.cell.split('|'); showSubmission(As.find(a => a.id === aid), st.find(s => (s.sid || s.id) === sid), subs.find(x => x.assignmentId === aid && x.sid === sid), () => gradebook(body, A, myCs)) });
+}
+async function showSubmission(a, s, x, again) {
+  const box = $('#gb-d'); box.innerHTML = '<p class="muted">Loading answers…</p>'; box.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  const det = x.detail || []; let items = {};
+  if (det.length && a.course === PAGE_COURSE) { await G.loadAll(); G.allPP().forEach(q => items[q.id] = q) }
+  const total = () => det.reduce((p, d) => p + d.s, 0);
+  box.innerHTML = `<div class="card gb-det"><div class="sc-th">${avatar(s, 40)}<b>${esc(s.name)}</b><span class="muted small">${esc(a.title)} · submitted ${esc(fmtDate(x.atIso))}</span><span class="sc-st" id="gbd-s">${x.total ? `${x.score}/${x.total} (${pctOf(x)}%)` : 'Done'}</span></div>
+   ${!det.length ? '<p class="muted">No question details for this submission.</p>' : a.course !== PAGE_COURSE ? `<p class="muted">Open this page in the ${cLabel(a.course)} course to see the questions.</p>` : det.map((dd, k) => { const q = items[dd.id]; if (!q) return '';
+     if (dd.t === 'm') return `<div class="gb-q"><span class="small muted">Q${k + 1} · multiple choice</span> <b>${dd.s ? '✔' : '✘'}</b> answered ${dd.a || 'none'} (correct ${dd.c})</div>`;
+     return `<div class="gb-q"><span class="small muted">Q${k + 1} · ${esc(q.ref || '')}</span><div>${q.stem}</div>${q.parts.map((pt, j) => `<div class="sqp"><p><b>${pt.p}</b> ${pt.q} <span class="muted">[${pt.m}]</span></p><div class="yours"><span class="small muted">Student’s answer</span><div>${esc(dd.ans[j] || '—')}</div></div><div class="msch"><span class="small muted">Mark scheme</span><ul>${pt.ms.map(m => `<li>${m}</li>`).join('')}</ul></div><label class="mk">Marks <select data-k="${k}" data-j="${j}">${Array.from({ length: pt.m + 1 }, (_, v) => `<option ${v === dd.marks[j] ? 'selected' : ''}>${v}</option>`).join('')}</select> / ${pt.m}</label></div>`).join('')}</div>` }).join('')}
+   ${det.some(dd => dd.t === 'w') ? '<button class="btn y" id="gbd-save">Save marks</button> <span id="gbd-ok"></span>' : ''}</div>`;
+  box.querySelectorAll('select[data-k]').forEach(sel => sel.onchange = () => { const dd = det[+sel.dataset.k]; dd.marks[+sel.dataset.j] = +sel.value; dd.s = dd.marks.reduce((p, q) => p + q, 0); $('#gbd-s').textContent = `${total()}/${x.total} (${Math.round(total() / x.total * 100)}%)` });
+  const sv = $('#gbd-save'); if (sv) sv.onclick = async () => { await F.updateDoc(d('submissions', x.id), { detail: det, score: total(), adjustedBy: ME.name }); $('#gbd-ok').innerHTML = '<span class="sc-ok">Saved ✓</span>'; setTimeout(again, 900) };
+}
 
 /* ---- student: my assignments ---- */
 async function myAssignments() {
@@ -363,27 +422,36 @@ async function myAssignments() {
   const subs = await list(F.query(col('submissions'), F.where('sid', '==', S.sid)));
   A.sort((a, b) => (a.due || '').localeCompare(b.due || '')); return { A, subs };
 }
-function statusOf(a, subs) { const s = subs.find(x => x.assignmentId === a.id); const over = new Date() > new Date(a.due); return s ? { k: 'done', t: s.total ? `Done · ${s.score}/${s.total}` : 'Done', s } : over ? { k: 'late', t: 'Overdue' } : (new Date(a.due) - new Date() < 2 * 864e5 ? { k: 'soon', t: 'Due soon' } : { k: 'open', t: 'To do' }) }
+function statusOf(a, subs) { const s = subs.find(x => x.assignmentId === a.id); const over = new Date() > new Date(a.due); return s ? { k: 'done', t: s.total ? `${s.score}/${s.total} · ${pctOf(s)}%` : 'Done', s } : over ? { k: 'late', t: 'Overdue' } : (new Date(a.due) - new Date() < 2 * 864e5 ? { k: 'soon', t: 'Due soon' } : { k: 'open', t: 'To do' }) }
 async function myTasks() {
   const S = G.S;
   if (!S.classId) { app().innerHTML = `<h1>Assignments</h1><div class="card"><p>You have not been placed in a class yet. Your teacher will add you to one.</p></div>`; return }
   const cls = await get('classes', S.classId).catch(() => null); const { A, subs } = await myAssignments();
   const open = A.filter(a => statusOf(a, subs).k !== 'done'), done = A.filter(a => statusOf(a, subs).k === 'done');
-  const card = a => { const st = statusOf(a, subs); return `<a class="card sc-task sc-${st.k}" href="#task-${a.id}"><div class="sc-th"><span class="pill">${typeLabel(a.type)}</span><b>${esc(a.title)}</b><span class="sc-st">${st.t}</span></div><p class="small muted" style="margin:6px 0 0">Due ${esc(fmtDue(a.due))}${a.chapters && a.chapters.length ? ' · Chapters ' + a.chapters.join(', ') : ''}${a.createdByName ? ' · set by ' + esc(a.createdByName) : ''}</p></a>` };
-  app().innerHTML = `<h1>Assignments</h1><p class="muted">${esc(cls ? cls.name : '')}${!navigator.onLine ? ' · offline: showing your saved copy' : ''}</p><h2>To do</h2>${open.map(card).join('') || '<p class="muted">Nothing to do. Well done!</p>'}<h2>Completed</h2>${done.map(card).join('') || '<p class="muted">None yet.</p>'}`;
+  const marked = done.map(a => pctOf(statusOf(a, subs).s)).filter(x => x != null); const av = marked.length ? Math.round(marked.reduce((p, q) => p + q, 0) / marked.length) : null;
+  const card = a => { const st = statusOf(a, subs); return `<a class="card sc-task sc-${st.k}" href="#task-${a.id}"><div class="sc-th"><span class="pill">${typeLabel(a.type)}</span><b>${esc(a.title)}</b><span class="sc-st ${st.s ? 'gb gb-' + band(pctOf(st.s)) : ''}">${st.t}</span></div><p class="small muted" style="margin:6px 0 0">Due ${esc(fmtDue(a.due))}${a.type === 'test' ? ' · ' + esc(paperName(a.course, a.paper)) + (a.mins > 0 ? ` · ${a.mins} min` : a.mins < 0 ? ' · timed' : ' · untimed') : ''}${a.chapters && a.chapters.length ? ' · Chapters ' + a.chapters.join(', ') : ''}${a.createdByName ? ' · set by ' + esc(a.createdByName) : ''}</p></a>` };
+  app().innerHTML = `<h1>Assignments</h1><p class="muted">${esc(cls ? cls.name : '')}${!navigator.onLine ? ' · offline: showing your saved copy' : ''}</p>${av != null ? `<div class="gb-sum"><div><b>${av}%</b>my average</div><div><b>${done.length}</b>completed</div><div><b>${open.length}</b>to do</div></div>` : ''}<h2>To do</h2>${open.map(card).join('') || '<p class="muted">Nothing to do. Well done!</p>'}<h2>Completed</h2>${done.map(card).join('') || '<p class="muted">None yet.</p>'}`;
 }
+function seeded(id) { let seed = 0; for (const ch of id) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0; return () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296 }
 async function doTask(id) {
   const S = G.S; const a = await get('assignments', id); if (!a) { app().innerHTML = '<div class="card"><p>This assignment no longer exists.</p></div>'; return }
   const prev = (await list(F.query(col('submissions'), F.where('sid', '==', S.sid)))).find(x => x.assignmentId === id);
-  const submit = async (score, total) => { const now = new Date().toISOString(); await F.setDoc(d('submissions', id + '_' + S.sid), { assignmentId: id, classId: S.classId, sid: S.sid, uid: S.uid, name: S.u, score: score ?? null, total: total ?? null, atIso: now, at: F.serverTimestamp() }); syncProgress() };
-  const head = `<p><a href="#tasks">← Assignments</a></p><h1>${esc(a.title)}</h1><p class="muted">Due ${esc(fmtDue(a.due))}${a.createdByName ? ' · set by ' + esc(a.createdByName) : ''}</p>${a.instructions ? `<div class="card"><p style="margin:0">${esc(a.instructions)}</p></div>` : ''}${prev ? `<p class="sc-ok">You submitted this on ${esc(fmtDate(prev.atIso))}${prev.total ? ` with ${prev.score}/${prev.total}` : ''}. You can do it again; your latest attempt is kept.</p>` : ''}`;
-  if (a.type === 'quiz' || a.type === 'mock') {
+  const submit = async (score, total, detail) => { const now = new Date().toISOString(); await F.setDoc(d('submissions', id + '_' + S.sid), { assignmentId: id, classId: S.classId, sid: S.sid, uid: S.uid, name: S.u, score: score ?? null, total: total ?? null, detail: detail || null, atIso: now, at: F.serverTimestamp() }); syncProgress() };
+  const head = `<p><a href="#tasks">← Assignments</a></p><h1>${esc(a.title)}</h1><p class="muted">Due ${esc(fmtDue(a.due))}${a.createdByName ? ' · set by ' + esc(a.createdByName) : ''}</p>${a.instructions ? `<div class="card"><p style="margin:0">${esc(a.instructions)}</p></div>` : ''}${prev ? `<p class="sc-ok">You submitted this on ${esc(fmtDate(prev.atIso))}${prev.total ? ` · score ${prev.score}/${prev.total} (${pctOf(prev)}%)` : ''}.</p>` : ''}`;
+  if (a.type === 'quiz' || a.type === 'mock' || a.type === 'test') {
     if (a.course && a.course !== PAGE_COURSE) { location.replace(PAGE_FOR[a.course] + '#task-' + id); return }
-    await G.loadAll(); const pool = G.allPP().filter(x => x.type === 'MCQ' && (!a.chapters || !a.chapters.length || a.chapters.includes(x.chapter)));
-    let seed = 0; for (const ch of id) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
-    const Q = pool.map(x => [rnd(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]).slice(0, a.n || 10).sort((p, q) => p.chapter - q.chapter);
-    app().innerHTML = head + `<div class="card"><p>${Q.length} questions${a.type === 'mock' && a.mins ? ` · ${a.mins} minutes` : ''}. Your score is sent to your teacher when you finish.</p><button class="btn y" id="tk-go">Start</button></div>`;
-    $('#tk-go').onclick = () => G.runMock(Q, (G.PAPERS || [])[0] || { name: 'Quiz', type: 'MCQ' }, a.type === 'mock' ? (a.mins || 0) : 0, async (sc, n) => { await submit(sc, n); const bar = document.querySelector('h1'); if (bar) bar.insertAdjacentHTML('afterend', `<p class="sc-ok">Submitted to your teacher ✓ <a href="#tasks">Back to assignments</a></p>`) });
+    await G.loadAll(); const inCh = x => !a.chapters || !a.chapters.length || a.chapters.includes(x.chapter); const all = G.allPP().filter(inCh);
+    const nM = a.type === 'test' ? a.nMcq : (a.n || 10), nT = a.type === 'test' ? a.nTheory : 0; const rnd = seeded(id);
+    const pick = (pool, k) => pool.map(x => [rnd(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]).slice(0, k);
+    const Q = [...pick(all.filter(x => x.type === 'MCQ'), nM).sort((p, q) => p.chapter - q.chapter), ...pick(all.filter(x => x.type !== 'MCQ'), nT).sort((p, q) => p.chapter - q.chapter)];
+    const st = STD[a.course || PAGE_COURSE] || {}; const marks = Q.filter(x => x.type !== 'MCQ').reduce((p, x) => p + x.parts.reduce((s, q) => s + q.m, 0), 0);
+    let mins = a.type === 'mock' ? (a.mins || 0) : a.type === 'quiz' ? 0 : a.mins;
+    if (mins < 0) mins = Math.max(1, Math.round((st.mcq ? Q.filter(x => x.type === 'MCQ').length * st.mcq[1] / st.mcq[0] : 0) + (st.theory ? marks * st.theory[1] / st.theory[0] : 0)));
+    const canDo = !prev || a.retake !== false;
+    app().innerHTML = head + `<div class="card"><p style="margin-top:0">${Q.filter(x => x.type === 'MCQ').length ? Q.filter(x => x.type === 'MCQ').length + ' multiple-choice' : ''}${Q.filter(x => x.type === 'MCQ').length && nT ? ' and ' : ''}${nT ? Q.length - Q.filter(x => x.type === 'MCQ').length + ' written (theory)' : ''} question${Q.length > 1 ? 's' : ''} · ${mins ? mins + ' minutes' : 'untimed'}. You see your score as soon as you finish, and it goes to your teacher automatically.</p>
+      ${canDo ? `<button class="btn y" id="tk-go">${prev ? 'Try again' : 'Start'}</button>` : '<p class="muted">Your teacher has not allowed retakes for this assignment.</p>'} ${prev && prev.detail ? '<button class="btn alt" id="tk-rev">See my marked answers</button>' : ''}</div><div id="tk-r"></div>`;
+    const go = $('#tk-go'); if (go) go.onclick = () => G.runMock(Q, { name: a.title, type: 'MCQ' }, mins, async (sc, n, det) => { try { await submit(sc, n, det); const el = document.getElementById('sentnote'); if (el) el.textContent = 'Sent to your teacher ✓' } catch (e) { const el = document.getElementById('sentnote'); if (el) el.textContent = 'Saved on this device; it will be sent when you are online.' } }, { title: a.title, sentNote: 'Sending to your teacher…', noRetry: true, lock: true, back: '<a class="btn alt" href="#tasks">Back to assignments</a>' });
+    const rv = $('#tk-rev'); if (rv) rv.onclick = () => { const byId = {}; G.allPP().forEach(q => byId[q.id] = q); $('#tk-r').innerHTML = `<h2>My marked answers</h2>` + prev.detail.map((dd, k) => { const q = byId[dd.id]; if (!q) return ''; return dd.t === 'm' ? `<div class="card gb-q"><span class="small muted">Q${k + 1}</span> ${dd.s ? '✔' : '✘'} your answer ${dd.a || 'none'} · correct answer <b>${dd.c}</b><div>${q.stem}</div><p class="small">${q.exp || ''}</p></div>` : `<div class="card gb-q"><span class="small muted">Q${k + 1} · ${dd.s}/${dd.max}</span><div>${q.stem}</div>${q.parts.map((pt, j) => `<div class="sqp"><p><b>${pt.p}</b> ${pt.q} <span class="muted">[${pt.m}]</span> · <b>${dd.marks[j]}/${pt.m}</b></p><div class="yours"><span class="small muted">Your answer</span><div>${esc(dd.ans[j] || '—')}</div></div><div class="msch"><span class="small muted">Mark scheme</span><ul>${pt.ms.map(m => `<li>${m}</li>`).join('')}</ul></div></div>`).join('')}</div>` }).join('') };
     return;
   }
   if (a.type === 'read') { app().innerHTML = head + `<div class="card"><p>Read and work through these chapters, then mark the assignment as done.</p><ul>${a.chapters.map(n => `<li><a href="${a.course && a.course !== PAGE_COURSE ? PAGE_FOR[a.course] : ''}#ch${String(n).padStart(2, '0')}">Chapter ${n}${G.CH && a.course === PAGE_COURSE ? ': ' + esc(G.CH[n - 1][1]) : ''}</a></li>`).join('')}</ul><button class="btn y" id="tk-done">Mark as done</button></div>` }
@@ -439,7 +507,14 @@ const CSS = `.sc-av{border-radius:50%;object-fit:cover;flex:none;vertical-align:
 .sc-task{display:block;text-decoration:none;color:var(--ink)}.sc-th{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sc-th b{font-size:17px}.sc-st{margin-left:auto;font-weight:700}
 .sc-late{color:#c0392b;font-weight:700}.sc-ok{color:#1c9a6c;font-weight:700}.sc-task.sc-late{border-left:5px solid #c0392b}.sc-task.sc-soon{border-left:5px solid #f2b705}.sc-task.sc-done{border-left:5px solid #1c9a6c}.sc-task.sc-open{border-left:5px solid #1d7fd1}
 .pill.sc-late{background:#fde8e6;color:#c0392b}.pill.sc-soon{background:#fff4cc;color:#7a5a00}.pill.sc-open{background:#e6f0fb;color:#1d5fa0}
-.sc-prog{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px;font-size:14px}.sc-narrow{max-width:520px}.sc-narrow input{width:100%}.sc-up input{max-width:190px}.sc-home{margin-top:18px}.lbl{display:block;font-weight:600;margin-bottom:6px}`;
+.sc-prog{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px;font-size:14px}.sc-narrow{max-width:520px}.sc-narrow input{width:100%}.sc-up input{max-width:190px}.sc-home{margin-top:18px}.sc-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 16px;border-bottom:2px solid var(--line,#dde3ee)}.sc-tabs button{border:0;background:none;padding:10px 14px;font:600 16px Lexend,system-ui,sans-serif;color:var(--muted,#667);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}.sc-tabs button[aria-selected=true]{color:var(--ink);border-color:var(--blue,#1d7fd1)}
+.gb-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:8px 0 14px}.gb-sum>div{background:var(--card,#fff);border:1px solid var(--line,#dde3ee);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;font-size:14px;color:var(--muted)}.gb-sum b{font:700 24px Lexend,system-ui,sans-serif;color:var(--ink)}
+.gb-wrap{border:1px solid var(--line,#dde3ee);border-radius:12px;background:var(--card,#fff)}.gb-t{border-collapse:separate;border-spacing:0;width:100%;font-size:14.5px}.gb-t th,.gb-t td{padding:8px 10px;border-bottom:1px solid var(--line,#dde3ee);text-align:center;vertical-align:middle;white-space:nowrap}
+.gb-t thead th{background:color-mix(in srgb,var(--ink) 4%,var(--card,#fff));position:sticky;top:0;vertical-align:bottom}.gb-t thead th b{display:block;max-width:150px;white-space:normal;line-height:1.2;margin:4px auto 2px;font-size:13.5px}
+.gb-t .gb-st{position:sticky;left:0;background:var(--card,#fff);text-align:left;z-index:1;min-width:170px}.gb-t thead .gb-st{z-index:2}.gb-t tfoot td{background:color-mix(in srgb,var(--ink) 4%,var(--card,#fff))}
+.gb{display:inline-flex;flex-direction:column;align-items:center;min-width:58px;padding:4px 8px;border-radius:8px;border:0;font:700 14px Lexend,system-ui,sans-serif;cursor:pointer}.gb i{font:600 10px system-ui;font-style:normal;opacity:.85}
+.gb-hi{background:#dcf5e8;color:#0f6b43}.gb-mid{background:#fff2c9;color:#7a5a00}.gb-lo{background:#fde3df;color:#a3261a}.gb-na{background:transparent;color:var(--muted);cursor:default}.gb-miss{background:#f1f2f6;color:#8a8fa3;font-weight:600;font-size:12.5px;cursor:default}
+.gb-det{margin-top:16px;border:2px solid var(--blue,#1d7fd1)}.gb-q{padding:10px 0;border-bottom:1px solid var(--line,#dde3ee)}.lbl{display:block;font-weight:600;margin-bottom:6px}`;
 function css() { if (!document.getElementById('sc-css')) { const s = document.createElement('style'); s.id = 'sc-css'; s.textContent = CSS; document.head.appendChild(s) } }
 css();
 
