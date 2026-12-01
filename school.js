@@ -77,7 +77,7 @@ const avatar = (u, sz = 40) => u && u.photo ? `<img class="sc-av" src="${u.photo
 
 /* ---- sign-in hook (called by the site's sign-in form) ---- */
 async function login(u, p, legacy) {
-  const name = u.trim().toLowerCase();
+  let name = u.trim().toLowerCase(); if (name === 'musty') name = ADMIN_USER; // the admin's old username still works
   if (await init()) {
     let rec = null; try { rec = await Promise.race([get('usernames', name), new Promise((_, r) => setTimeout(() => r(new Error('timeout')), 6000))]) } catch (e) { }
     if (rec) {
@@ -86,10 +86,12 @@ async function login(u, p, legacy) {
       await loadMe(); if (!ME) return { err: 'nouser' }; if (ME.disabled) { await F.signOut(auth); return { err: 'blocked' } }
       return { role: ME.role, name: ME.name, extra: sessionExtra(ME) };
     }
+    return { err: 'nouser' };
   }
-  return legacy(u, p);
+  return { err: 'net' };
 }
-function sessionExtra(m) { return { fb: true, uid: m.id, sid: m.sid || m.id, uname: m.username, classId: m.classId || null, classIds: m.classIds || [], course: m.course || null, content: Array.isArray(m.content) ? m.content : null, courses: m.courses || null, photo: m.photo || null } }
+const PW_EPOCH = '2026-12-01T12:45:00Z'; // admin must set a new password after this time
+function sessionExtra(m) { return { mustPw: m.role === 'admin' && !(m.pwSetAt && m.pwSetAt >= PW_EPOCH), fb: true, uid: m.id, sid: m.sid || m.id, uname: m.username, classId: m.classId || null, classIds: m.classIds || [], course: m.course || null, content: Array.isArray(m.content) ? m.content : null, courses: m.courses || null, photo: m.photo || null } }
 async function logout() { try { if (await init()) await F.signOut(auth) } catch (e) { } ME = null }
 
 /* Keep the saved session in step with the latest record (class or course may have changed). */
@@ -97,13 +99,14 @@ async function refresh() {
   const S = G.S; if (!S || !S.fb || !(await init())) return;
   if (!auth.currentUser) return; await loadMe(); if (!ME) return;
   Object.assign(S, sessionExtra(ME), { u: ME.name, r: ME.role }); localStorage.setItem('cy-session', JSON.stringify(S));
-  if (ME.disabled) { localStorage.removeItem('cy-session'); location.reload() }
+  if (ME.disabled) { localStorage.removeItem('cy-session'); location.reload(); return }
+  if (S.mustPw && location.hash !== '#change-password') location.replace('#change-password');
 }
 /* Students and teachers see only the course(s) of their class(es). */
 function allowedCourses() { const S = G.S; if (!S || !S.fb || S.r === 'admin') return null;
   if (Array.isArray(S.content) && S.content.length) return S.content;
   if (S.r === 'student') return S.course ? [S.course] : null; return S.courses && S.courses.length ? S.courses : null }
-function redirect() { const a = allowedCourses(); if (!a) return false;
+function redirect() { const S = G.S; if (S && S.mustPw) return false; const a = allowedCourses(); if (!a) return false;
   const h = (location.hash || '#home').slice(1); if (/^(school|tasks|task-|change-password)/.test(h)) return false;
   if (!a.includes(PAGE_COURSE)) { const c = ['9701', '0620', 'a2'].find(x => a.includes(x)); if (c) { location.replace(PAGE_FOR[c] + '#home'); return true } }
   return false }
@@ -125,6 +128,7 @@ function nav(NAV, S) {
 /* ---- router hook: returns true if it handled the page ---- */
 async function route(h, R) {
   const S = G.S;
+  if (S && S.mustPw && h !== 'change-password') { location.replace('#change-password'); return true }
   if (h === 'change-password') { await changePassword(); return true }
   if (!/^(school|school-tasks|tasks|task-)/.test(h)) { setTimeout(restrictUI, 0); if (h === 'home') setTimeout(homeWidget, 0); return false }
   const el = app();
@@ -160,7 +164,7 @@ async function adminConnect() {
         if (p !== $('#ac-p2').value) return fail('The two passwords do not match.');
         const c = await F.createUserWithEmailAndPassword(auth, emailOf(ADMIN_USER), p);
         const S = G.S;
-        await F.setDoc(d('users', c.user.uid), { name: 'Yusuf Al-mustapha Muhammad', username: ADMIN_USER, role: 'admin', sid: c.user.uid, createdAt: F.serverTimestamp() });
+        await F.setDoc(d('users', c.user.uid), { name: 'Yusuf Al-mustapha Muhammad', username: ADMIN_USER, role: 'admin', sid: c.user.uid, pwSetAt: new Date().toISOString(), createdAt: F.serverTimestamp() });
         await F.setDoc(d('usernames', ADMIN_USER), { email: emailOf(ADMIN_USER), uid: c.user.uid });
       }
       await loadMe(); const S = G.S; Object.assign(S, sessionExtra(ME)); localStorage.setItem('cy-session', JSON.stringify(S)); location.hash = '#school'; G.route();
@@ -175,7 +179,7 @@ async function people(R) {
   if (R === 'admin') return list(F.query(col('users')));
   if (!ME._clsLoaded) { await classes(); ME._clsLoaded = true }
   const mine = ME.classIds || []; const out = {};
-  if (mine.length) for (let i = 0; i < mine.length; i += 10) (await list(F.query(col('users'), F.where('classId', 'in', mine.slice(i, i + 10))))).forEach(u => out[u.id] = u);
+  for (const c of mine) { try { (await list(F.query(col('users'), F.where('classId', '==', c)))).forEach(u => out[u.id] = u) } catch (e) { console.warn('class list', c, e.code || e) } }
   (await list(F.query(col('users'), F.where('createdBy', '==', ME.id)))).forEach(u => out[u.id] = u);
   return Object.values(out);
 }
@@ -378,7 +382,7 @@ async function gradebook(body, A, myCs) {
   $('#gb-c').onchange = () => { sessionStorage.setItem('sc-gbc', $('#gb-c').value); gradebook(body, A, myCs) };
   const As = A.filter(a => a.classId === cid).sort((a, b) => (a.due || '').localeCompare(b.due || ''));
   const st = (await people(ME.role)).filter(p => p.role === 'student' && p.classId === cid && !p.replacedBy).sort((a, b) => a.name.localeCompare(b.name));
-  let subs = []; for (const a of As) subs = subs.concat(await list(F.query(col('submissions'), F.where('assignmentId', '==', a.id))));
+  let subs = []; for (const a of As) subs = subs.concat(await list(F.query(col('submissions'), F.where('assignmentId', '==', a.id), F.where('classId', '==', a.classId))));
   const sub = (s, a) => subs.find(x => x.assignmentId === a.id && x.sid === (s.sid || s.id));
   const avg = arr => { const v = arr.filter(x => x != null); return v.length ? Math.round(v.reduce((p, q) => p + q, 0) / v.length) : null };
   const graded = As.filter(a => a.type === 'test' || a.type === 'quiz' || a.type === 'mock');
@@ -488,9 +492,10 @@ async function adminStats() {
 /* ---- change own password (everyone with a school account) ---- */
 async function changePassword() {
   if (!(await init()) || !auth.currentUser) return;
-  app().innerHTML = `<div class="card sc-narrow"><h1 style="margin-top:0">Change my password</h1><label for="cp-o">Current password</label><input type="password" id="cp-o" autocomplete="current-password"><label for="cp-n">New password (at least 8 characters)</label><input type="password" id="cp-n" autocomplete="new-password"><div id="cp-e" class="err hide" role="alert"></div><button class="btn y" id="cp-go" style="margin-top:12px">Change password</button></div>`;
-  $('#cp-go').onclick = async () => { const er = $('#cp-e'); er.classList.add('hide'); const o = $('#cp-o').value, n = $('#cp-n').value; if (n.length < 8) { er.textContent = 'Use at least 8 characters.'; er.classList.remove('hide'); return }
-    try { await F.reauthenticateWithCredential(auth.currentUser, F.EmailAuthProvider.credential(auth.currentUser.email, o)); await F.updatePassword(auth.currentUser, n); try { await F.deleteDoc(d('secrets', auth.currentUser.uid)) } catch (e) { } try { await F.updateDoc(d('users', auth.currentUser.uid), { pwChanged: true }) } catch (e) { }
+  app().innerHTML = `<div class="card sc-narrow"><h1 style="margin-top:0">Change my password</h1>${G.S && G.S.mustPw ? '<p class="tip">For security, please choose a new password before you continue. Use at least 12 characters, and do not reuse a password from anywhere else.</p>' : ''}<label for="cp-o">Current password</label><input type="password" id="cp-o" autocomplete="current-password"><label for="cp-n">New password (at least 8 characters)</label><input type="password" id="cp-n" autocomplete="new-password"><div id="cp-e" class="err hide" role="alert"></div><button class="btn y" id="cp-go" style="margin-top:12px">Change password</button></div>`;
+  $('#cp-go').onclick = async () => { const er = $('#cp-e'); er.classList.add('hide'); const o = $('#cp-o').value, n = $('#cp-n').value; const minL = G.S && G.S.r === 'admin' ? 12 : 8; if (n.length < minL) { er.textContent = `Use at least ${minL} characters.`; er.classList.remove('hide'); return } if (n === o) { er.textContent = 'Choose a password different from the current one.'; er.classList.remove('hide'); return }
+    try { await F.reauthenticateWithCredential(auth.currentUser, F.EmailAuthProvider.credential(auth.currentUser.email, o)); await F.updatePassword(auth.currentUser, n); try { await F.deleteDoc(d('secrets', auth.currentUser.uid)) } catch (e) { } try { await F.updateDoc(d('users', auth.currentUser.uid), ME && ME.role === 'admin' ? { pwChanged: true, pwSetAt: new Date().toISOString() } : { pwChanged: true }) } catch (e) { }
+      if (G.S && G.S.mustPw) { if (ME && ME.role === 'admin') { delete G.S.mustPw; localStorage.setItem('cy-session', JSON.stringify(G.S)) } }
       app().innerHTML = '<div class="card sc-narrow"><h1 style="margin-top:0">Password changed ✓</h1><p>Use your new password next time you sign in.</p><a class="btn" href="#home">Back to home</a></div>' }
     catch (e) { er.textContent = /wrong-password|invalid-credential/.test(e.code) ? 'Your current password is not right.' : (e.message || 'Could not change the password.'); er.classList.remove('hide') } };
 }

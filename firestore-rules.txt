@@ -9,7 +9,12 @@ service cloud.firestore {
     function isTeacher() { return hasProfile() && me().role == 'teacher' && !(me().get('disabled', false)); }
     function myClasses() { return me().get('classIds', []); }
     function myContent() { return me().get('content', me().get('courses', [])); }
+    function classDoc(c) { return get(/databases/$(database)/documents/classes/$(c)).data; }
+    // a teacher teaches a class if the admin assigned it to them or they created it
+    function teaches(c) { return c != null && (c in myClasses() || (exists(/databases/$(database)/documents/classes/$(c)) && request.auth.uid in classDoc(c).get('teacherIds', []))); }
     function userDoc(uid) { return get(/databases/$(database)/documents/users/$(uid)).data; }
+    // a teacher looks after a student they created, or one in a class they teach
+    function looksAfter(u) { return u.get('createdBy', '') == request.auth.uid || (u.get('classId', null) != null && teaches(u.get('classId', null))); }
 
     // username -> login email. Anyone may look up one username (needed to sign in); nobody may list them.
     match /usernames/{name} {
@@ -21,17 +26,17 @@ service cloud.firestore {
     }
 
     match /users/{uid} {
-      allow read: if signedIn() && (request.auth.uid == uid || isAdmin() || isTeacher());
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin() || (isTeacher() && looksAfter(resource.data)));
       allow create: if isAdmin()
         || (signedIn() && request.auth.uid == uid && request.resource.data.role == 'admin'
             && request.auth.token.email == 'admin@users.chemistrywithyusuf.github.io')
         || (isTeacher() && request.resource.data.role == 'student' && request.resource.data.createdBy == request.auth.uid
-            && (request.resource.data.classId == null || request.resource.data.classId in myClasses())
+            && (request.resource.data.classId == null || teaches(request.resource.data.classId))
             && request.resource.data.get('content', []).hasOnly(myContent()));
       allow update: if isAdmin()
         || (isTeacher() && resource.data.role == 'student' && request.resource.data.role == 'student'
-            && (resource.data.createdBy == request.auth.uid || resource.data.classId in myClasses())
-            && (request.resource.data.classId == null || request.resource.data.classId in myClasses())
+            && (resource.data.createdBy == request.auth.uid || teaches(resource.data.get('classId', null)))
+            && (request.resource.data.classId == null || teaches(request.resource.data.classId))
             && request.resource.data.get('content', []).hasOnly(resource.data.get('content', []).concat(myContent())))
         || (request.auth.uid == uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pwChanged']));
       allow delete: if isAdmin();
@@ -39,7 +44,7 @@ service cloud.firestore {
 
     // first password of each account, so the admin or teacher can hand it out; deleted when the user sets their own
     match /secrets/{uid} {
-      allow read: if isAdmin() || (isTeacher() && (resource.data.createdBy == request.auth.uid || userDoc(uid).classId in myClasses()));
+      allow read: if isAdmin() || (isTeacher() && (resource.data.createdBy == request.auth.uid || teaches(userDoc(uid).get('classId', null))));
       allow create: if isAdmin() || (isTeacher() && request.resource.data.createdBy == request.auth.uid);
       allow update: if isAdmin();
       allow delete: if isAdmin() || request.auth.uid == uid;
@@ -48,22 +53,30 @@ service cloud.firestore {
     match /classes/{cid} {
       allow read: if signedIn();
       allow write: if isAdmin();
+      // teachers may create their own classes (in content the admin gave them), rename and delete them
+      allow create: if isTeacher() && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.teacherIds == [request.auth.uid] && request.resource.data.course in myContent();
+      allow update: if isTeacher() && resource.data.get('createdBy', '') == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name']);
+      allow delete: if isTeacher() && resource.data.get('createdBy', '') == request.auth.uid;
     }
 
     match /assignments/{aid} {
       allow read: if signedIn();
-      allow create: if isAdmin() || (isTeacher() && request.resource.data.classId in myClasses());
-      allow update, delete: if isAdmin() || (isTeacher() && resource.data.classId in myClasses());
+      allow create: if isAdmin() || (isTeacher() && teaches(request.resource.data.classId));
+      allow update, delete: if isAdmin() || (isTeacher() && teaches(resource.data.classId));
     }
 
     match /submissions/{sid} {
-      allow read: if isAdmin() || isTeacher() || (signedIn() && resource.data.sid == request.auth.uid);
+      allow read: if isAdmin() || (isTeacher() && teaches(resource.data.get('classId', null))) || (signedIn() && resource.data.sid == request.auth.uid);
       allow create, update: if hasProfile() && request.resource.data.sid == request.auth.uid && request.resource.data.classId == me().get('classId', null);
+      // teachers may adjust the marks of work from their own classes
+      allow update: if isAdmin() || (isTeacher() && teaches(resource.data.classId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['detail', 'score', 'adjustedBy']));
       allow delete: if isAdmin();
     }
 
     match /progress/{sid} {
-      allow read: if isAdmin() || isTeacher() || (signedIn() && request.auth.uid == sid);
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == sid) || (isTeacher() && exists(/databases/$(database)/documents/users/$(sid)) && looksAfter(userDoc(sid)));
       allow write: if signedIn() && request.auth.uid == sid;
     }
   }
