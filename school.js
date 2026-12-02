@@ -564,7 +564,7 @@ const CSS = `.sc-av{border-radius:50%;object-fit:cover;flex:none;vertical-align:
 function css() { if (!document.getElementById('sc-css')) { const s = document.createElement('style'); s.id = 'sc-css'; s.textContent = CSS; document.head.appendChild(s) } }
 css();
 
-window.CYS = { adminStats, enabled, init, login, logout, refresh, redirect, nav, route, restrictUI, syncProgress, changePassword };
+window.CYS = { allowedCourses, adminStats, enabled, init, login, logout, refresh, redirect, nav, route, restrictUI, syncProgress, changePassword };
 if (G.S && G.S.fb) init().then(ok => { if (ok) refresh() });
 // this file loads after the page's first render: redraw the menu and, if needed, the page
 try { G.applyRole(); if (G.S && (/^#(school|tasks|task-|change-password)/.test(location.hash) || allowedCourses())) G.route() } catch (e) { }

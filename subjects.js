@@ -17,13 +17,17 @@ window.SUBJECT = 'chemistry'; // the subject this page belongs to
 (function () {
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const cur = () => SUBJECTS.find(s => s.id === SUBJECT) || SUBJECTS[0];
+  // courses this person may open (null = all, e.g. admin); comes from the school system
+  const allowed = () => { try { return window.CYS && CYS.allowedCourses ? CYS.allowedCourses() : null } catch (e) { return null } };
+  const visible = s => { const a = allowed(); return s.courses.filter(c => !a || a.includes(c.id)) };
 
   // header: course menu grouped by subject, subject name under the hub name
   function header() {
-    const sel = document.getElementById('coursesel'); if (!sel || sel.dataset.subj) return;
+    const sel = document.getElementById('coursesel'); if (!sel) return; if (sel.dataset.subj) { try { window.CYS && CYS.restrictUI && CYS.restrictUI() } catch (e) { } return; }
     const v = sel.value; sel.dataset.subj = 1;
     sel.innerHTML = SUBJECTS.map(s => `<optgroup label="${esc(s.name)}">${s.courses.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</optgroup>`).join('');
     sel.value = v;
+    try { window.CYS && CYS.restrictUI && CYS.restrictUI() } catch (e) { }
     const sm = document.querySelector('.brand small'); if (sm) sm.textContent = cur().name;
     const b = document.querySelector('a.brand'); if (b) { b.href = '#subjects'; b.title = 'All subjects'; }
   }
@@ -32,15 +36,15 @@ window.SUBJECT = 'chemistry'; // the subject this page belongs to
     const art = s => window.chArt ? chArt(s.art, 1) : '';
     app.innerHTML = `<section class="subj-hero"><h1>Learn with Yusuf</h1>
       <p>Choose a subject, then your course.</p></section>
-      <div class="subj-grid">${SUBJECTS.map(s => `<article class="subj-card" style="--sc:${s.color}">
+      <div class="subj-grid">${SUBJECTS.filter(s => visible(s).length).map(s => `<article class="subj-card" style="--sc:${s.color}">
         <div class="subj-art" aria-hidden="true">${art(s)}</div>
         <div class="subj-body"><h2>${esc(s.name)}</h2><p>${esc(s.blurb)}</p>
-        <div class="subj-courses">${s.courses.map(c => `<a class="subj-course" href="${c.url}"><b>${esc(c.short)}</b><span>${esc(c.name)}</span></a>`).join('')}</div></div>
+        <div class="subj-courses">${visible(s).map(c => `<a class="subj-course" href="${c.url}"><b>${esc(c.short)}</b><span>${esc(c.name)}</span></a>`).join('')}</div></div>
       </article>`).join('')}
       <article class="subj-card subj-soon"><div class="subj-body"><h2>More subjects</h2><p>New subjects will appear here as they are added.</p></div></article></div>`;
   }
 
-  window.CYSUB = { route(h, app) { if (h !== 'subjects') return false; page(app); window.scrollTo(0, 0); return true; }, header };
+  window.CYSUB = { route(h, app) { if (h !== 'subjects') return false; header(); page(app); window.scrollTo(0, 0); return true; }, header };
 
   const css = `.subj-hero{padding:34px 0 8px}.subj-hero h1{font-size:clamp(2rem,5vw,3rem);margin:0 0 6px}.subj-hero p{color:var(--muted,#667);margin:0}
   .subj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:22px;margin:26px 0 40px}
