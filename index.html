@@ -316,7 +316,48 @@ body.noprint .book{filter:none}
  body.printbook .btoc{break-after:page}body.printbook .bchap{break-before:page;margin-top:0}body.printbook .bch-h{-webkit-print-color-adjust:exact;print-color-adjust:exact}
  body.printbook h2,body.printbook h3{break-after:avoid}body.printbook table,body.printbook figure,body.printbook .ex,body.printbook svg{break-inside:avoid}}
 .resulthead{display:flex;gap:20px;align-items:center;margin:6px 0 18px}.ring{--p:0;width:110px;height:110px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--blue,#1d7fd1) calc(var(--p)*1%),color-mix(in srgb,var(--ink) 10%,transparent) 0)}.ring b{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:var(--bg,#fff);font:700 24px Lexend,system-ui,sans-serif}
-.cart{position:absolute;inset:0;display:block}.cart svg{width:100%;height:100%;display:block;transition:transform .35s}.ctile:hover .cart svg{transform:scale(1.04)}.ctop .cnum{z-index:2}.ctop{height:128px!important}.chhead{position:relative;overflow:hidden}.chhead>*:not(.chhead-art){position:relative;z-index:1}.chhead-art{position:absolute;right:2%;top:8%;bottom:8%;width:50%;opacity:.6;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40%);mask-image:linear-gradient(90deg,transparent,#000 40%);pointer-events:none}.chhead-art svg{width:100%;height:100%}@media(max-width:700px){.chhead-art{width:100%;opacity:.18}.ctop{height:104px!important}}@media print{.chhead-art{display:none}}</style>
+.cart{position:absolute;inset:0;display:block}.cart svg{width:100%;height:100%;display:block;transition:transform .35s}.ctile:hover .cart svg{transform:scale(1.04)}.ctop .cnum{z-index:2}.ctop{height:128px!important}.chhead{position:relative;overflow:hidden}.chhead>*:not(.chhead-art){position:relative;z-index:1}.chhead-art{position:absolute;right:2%;top:8%;bottom:8%;width:50%;opacity:.6;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40%);mask-image:linear-gradient(90deg,transparent,#000 40%);pointer-events:none}.chhead-art svg{width:100%;height:100%}@media(max-width:700px){.chhead-art{width:100%;opacity:.18}.ctop{height:104px!important}}@media print{.chhead-art{display:none}}
+/* sign-in redesign 2026-12 */
+html{--si-acc:#3b82f6}html[data-role=teacher]{--si-acc:#10b981}html[data-role=admin]{--si-acc:#8b5cf6}
+section.signin{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);background:#eef2f9}
+html.dark section.signin,[data-theme=dark] section.signin{background:var(--bg)}
+section.signin>.side{display:flex!important;position:relative!important;top:auto!important;overflow:hidden;justify-content:center;min-height:calc(100vh - 62px);padding:clamp(32px,6vw,80px) clamp(24px,5vw,72px);background:radial-gradient(120% 80% at 85% 10%,color-mix(in srgb,var(--si-acc) 38%,transparent),transparent 60%),linear-gradient(160deg,#101a3f 0%,#16245a 55%,#0d1533 100%);color:#fff;transition:background .5s}
+.si-art{position:absolute;width:min(78vh,640px);right:-18%;top:50%;transform:translateY(-50%);color:color-mix(in srgb,var(--si-acc) 55%,#fff);opacity:.5;pointer-events:none}
+.si-orbits{opacity:.55}.si-nuc{fill:color-mix(in srgb,var(--si-acc) 70%,#fff)}.si-glow{fill:var(--si-acc);opacity:.18}
+.si-e{fill:#ffd54a}
+.si-tiles{position:absolute;inset:0;pointer-events:none}
+.si-tile{position:absolute;width:58px;height:62px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);backdrop-filter:blur(3px);display:grid;place-items:center;grid-template-rows:auto 1fr auto;padding:5px 0;color:#fff;animation:si-float 7s ease-in-out infinite}
+.si-tile small{font-size:10px;opacity:.75;line-height:1}.si-tile b{font-size:22px;line-height:1}.si-tile i{font-style:normal;font-size:9px;opacity:.7;line-height:1}
+.si-tile.t0{right:9%;top:10%}.si-tile.t1{right:31%;top:13%;animation-delay:-2s}.si-tile.t2{right:6%;bottom:20%;animation-delay:-4s}.si-tile.t3{right:27%;bottom:6%;animation-delay:-1s}.si-tile.t4{right:4%;top:45%;animation-delay:-5s;opacity:.75}.si-tile.t5{right:19%;top:30%;animation-delay:-3s;opacity:.8}
+@keyframes si-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.si-in{position:relative;z-index:1;max-width:460px}
+.si-brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:18px;margin-bottom:clamp(36px,8vh,80px)}.si-brand .logo{margin:0}
+.si-kicker{display:inline-block;font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;background:color-mix(in srgb,var(--si-acc) 30%,transparent);border:1px solid color-mix(in srgb,var(--si-acc) 60%,transparent);margin-bottom:16px}
+section.signin>.side h1{font-size:clamp(2.2rem,4.4vw,3.4rem);line-height:1.05;margin:0 0 18px;letter-spacing:-.01em}
+section.signin>.side>.si-in>p{color:#c9d5f2;font-size:1.06rem;line-height:1.6;margin:0 0 26px;max-width:40ch}
+section.signin>.side ul{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+section.signin>.side li{display:flex;gap:12px;align-items:center;color:#e8eefc}
+section.signin>.side li::before{display:none}
+section.signin>.side li svg{flex:none;width:26px;height:26px;padding:4px;border-radius:8px;background:color-mix(in srgb,var(--si-acc) 35%,transparent);color:#ffd54a}
+.si-foot{margin-top:clamp(30px,7vh,70px)!important;font-size:13px!important;color:#93a5d6!important;letter-spacing:.02em}
+section.signin>.formside{display:flex;align-items:center;justify-content:center;padding:clamp(24px,5vw,64px)}
+section.signin #si{width:100%;max-width:440px;background:var(--card,#fff);border-radius:24px;padding:clamp(26px,4vw,42px);box-shadow:0 30px 60px -30px rgba(16,26,63,.35),0 0 0 1px rgba(16,26,63,.06)}
+section.signin #si h2{margin:0 0 6px;font-size:1.9rem}
+section.signin .si-sub{margin:0 0 22px}
+section.signin .roles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:5px;border-radius:16px;background:color-mix(in srgb,var(--ink,#123) 6%,transparent);margin-bottom:22px}
+section.signin .roles button{border:0!important;background:transparent;border-radius:12px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:600;color:var(--muted,#556);box-shadow:none;transition:background .2s,color .2s,box-shadow .2s}
+section.signin .roles button svg{width:22px;height:22px;stroke:currentColor}
+section.signin .roles button[aria-pressed=true]{background:var(--card,#fff);color:var(--si-acc);box-shadow:0 6px 16px -8px color-mix(in srgb,var(--si-acc) 70%,transparent),0 0 0 1.5px var(--si-acc)}
+section.signin #si label{font-weight:600;font-size:14px}
+section.signin #si input[type=text],section.signin #si input[type=password]{border-radius:12px;padding:13px 14px;font-size:16px;border:1.5px solid color-mix(in srgb,var(--ink,#123) 14%,transparent);background:var(--card,#fff);transition:border-color .2s,box-shadow .2s}
+section.signin #si input[type=text]:focus,section.signin #si input[type=password]:focus{outline:none;border-color:var(--si-acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--si-acc) 18%,transparent)}
+section.signin .showpw{font-weight:500!important;color:var(--muted,#556);display:flex;gap:8px;align-items:center}
+section.signin #si-go{width:100%;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--si-acc),color-mix(in srgb,var(--si-acc) 65%,#101a3f));box-shadow:0 14px 26px -14px var(--si-acc);transition:transform .15s,box-shadow .2s}
+section.signin #si-go:hover{transform:translateY(-1px);box-shadow:0 18px 30px -14px var(--si-acc)}
+section.signin #si-go:focus-visible{outline:3px solid color-mix(in srgb,var(--si-acc) 45%,transparent);outline-offset:3px}
+@media (max-width:860px){section.signin{grid-template-columns:minmax(0,1fr)}section.signin>.side{min-height:0;padding:30px 22px 36px}.si-brand{margin-bottom:22px}.si-foot{display:none}.si-art{width:340px;right:-150px;opacity:.22}.si-tile:not(.t0){display:none}.si-tile.t0{top:14px;right:14px}.si-in{padding-right:56px}section.signin>.side ul{display:none}section.signin>.formside{padding:20px 14px 40px}}
+@media (prefers-reduced-motion:reduce){.si-e{display:none}.si-tile{animation:none}}
+</style>
 <script src="chapterart.js"></script>
 <script src="subjects.js"></script></head>
 <body>
@@ -382,16 +423,18 @@ function applyRole(){const r=ROLE();const root=document.documentElement;if(r)roo
  $('#userbtn').onclick=e=>{e.stopPropagation();const o=m.classList.toggle('hide');$('#userbtn').setAttribute('aria-expanded',String(!o))};
  document.addEventListener('click',e=>{if(!m.contains(e.target))m.classList.add('hide')})}
 function signin(){let role='student';const H={student:['Learn at your own pace','Your notes, simulations, practice questions and games, with your progress saved on this device.',['Notes and simulations for every chapter','Original practice questions with full solutions','Quizzes, mock exams, games and a study planner']],
- teacher:['Teach with ready-made lessons','Slides, printable notes and practice questions with answers for every chapter, ready for the classroom.',['Lesson slides for all 22 AS chapters','Question bank with a show-all-answers switch','Head-to-Head class game and timed mock exams']],
+ teacher:['Teach with ready-made lessons','Slides, printable notes and practice questions with answers for every chapter, ready for the classroom.',['Lesson slides for every chapter','Question bank with a show-all-answers switch','Head-to-Head class game and timed mock exams']],
  admin:['Manage the portal','Check content status, look up accounts and preview the site as a teacher or student.',['Account lookup and blocking','Content status for every course','Preview teacher and student views']]};
- app.innerHTML=`<section class="signin"><div class="side" id="si-side"></div><div class="formside"><form id="si" novalidate><h2 style="margin-top:0">Sign in</h2><p class="muted" style="margin-top:0">Choose who you are, then enter the username and password you were given.</p>
+ app.innerHTML=`<section class="signin"><div class="side" id="si-side"></div><div class="formside"><form id="si" novalidate><h2>Welcome back</h2><p class="muted si-sub">Choose who you are, then enter the username and password you were given.</p>
  <div class="roles" role="group" aria-label="I am signing in as">${['student','teacher','admin'].map(r=>`<button type="button" data-r="${r}" aria-pressed="${r===role}"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${RICON[r]}</svg>${ROLENAME[r]}</button>`).join('')}</div>
  <label for="si-u">Username</label><input type="text" id="si-u" autocomplete="username" autocapitalize="characters" spellcheck="false" required>
  <label for="si-p">Password</label><input type="password" id="si-p" autocomplete="current-password" required>
  <label class="showpw"><input type="checkbox" id="si-show"> Show password</label>
  <div id="si-err" class="err hide" role="alert"></div><button class="btn submit" id="si-go">Sign in as student</button>
  <p class="small muted" style="margin-top:18px">Forgotten your details? Ask your teacher or the site administrator.</p></form></div></section>`;
- const side=()=>{const [h,p,l]=H[role];$('#si-side').innerHTML=`<span class="logo" style="margin-bottom:22px">LY</span><h1>${h}</h1><p>${p}</p><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul>`;document.documentElement.dataset.role=role;$('#si-go').textContent='Sign in as '+role};
+ const SIART=`<svg class="si-art" viewBox="0 0 600 600" aria-hidden="true"><g class="si-orbits" fill="none" stroke="currentColor" stroke-width="1.4"><ellipse cx="300" cy="300" rx="250" ry="92"/><ellipse cx="300" cy="300" rx="250" ry="92" transform="rotate(60 300 300)"/><ellipse cx="300" cy="300" rx="250" ry="92" transform="rotate(120 300 300)"/></g><g class="si-e"><circle r="7"><animateMotion dur="9s" repeatCount="indefinite" path="M50,300a250,92 0 1,0 500,0a250,92 0 1,0 -500,0"/></circle></g><g class="si-e" transform="rotate(60 300 300)"><circle r="7"><animateMotion dur="13s" begin="-4s" repeatCount="indefinite" path="M50,300a250,92 0 1,0 500,0a250,92 0 1,0 -500,0"/></circle></g><g class="si-e" transform="rotate(120 300 300)"><circle r="7"><animateMotion dur="17s" begin="-9s" repeatCount="indefinite" path="M50,300a250,92 0 1,0 500,0a250,92 0 1,0 -500,0"/></circle></g><circle cx="300" cy="300" r="34" class="si-nuc"/><circle cx="300" cy="300" r="70" class="si-glow"/></svg>
+ <div class="si-tiles" aria-hidden="true">${[['6','C','12.0'],['8','O','16.0'],['1','H','1.0'],['11','Na','23.0'],['17','Cl','35.5'],['26','Fe','55.8']].map((t,i)=>`<span class="si-tile t${i}"><small>${t[0]}</small><b>${t[1]}</b><i>${t[2]}</i></span>`).join('')}</div>`;
+ const side=()=>{const [h,p,l]=H[role];$('#si-side').innerHTML=`${SIART}<div class="si-in"><span class="si-kicker">${ROLENAME[role]} sign-in</span><h1>${h}</h1><p>${p}</p><ul>${l.map(x=>`<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>${x}</li>`).join('')}</ul><p class="si-foot">Cambridge IGCSE · AS Level · A Level</p></div>`;document.documentElement.dataset.role=role;$('#si-go').textContent='Sign in as '+role};
  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{role=b.dataset.r;app.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));side();$('#si-err').classList.add('hide')});
  $('#si-show').onchange=e=>{$('#si-p').type=e.target.checked?'text':'password'};
  $('#si').onsubmit=async e=>{e.preventDefault();const u=$('#si-u').value.trim(),p=$('#si-p').value,er=$('#si-err'),go=$('#si-go');er.classList.add('hide');
