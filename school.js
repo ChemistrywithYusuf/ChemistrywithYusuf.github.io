@@ -1,4 +1,4 @@
-/* Chemistry with Yusuf – school system: classes, teachers, students, assignments.
+/* Learn with Yusuf – school system: classes, teachers, students, assignments.
    Data lives in Firebase (Auth + Firestore). Firestore keeps a local copy, so pages that were opened online keep working offline
    and changes made offline are sent when the device reconnects. Passwords are handled by Firebase Auth, never stored in site files. */
 (function () {
@@ -32,7 +32,12 @@ function init() {
   if (ready) return ready;
   ready = (async () => {
     if (!enabled()) return false;
-    F = window.FBSDK;
+    F = Object.assign({}, window.FBSDK);
+    // every school record is labelled with its subject, ready for a shared academy database later
+    const TAG = ['users', 'classes', 'assignments', 'submissions', 'boards', 'progress'];
+    const tag = (ref, data) => { const c = String((ref && (ref.path || ref.c)) || '').split('/')[0]; return TAG.includes(c) && data && typeof data === 'object' && !('subject' in data) ? { ...data, subject: window.SUBJECT || 'chemistry' } : data };
+    F.addDoc = (ref, data) => window.FBSDK.addDoc(ref, tag(ref, data));
+    F.setDoc = (ref, data, ...o) => window.FBSDK.setDoc(ref, tag(ref, data), ...o);
     const fa = F.initializeApp(FB_CONFIG);
     try { auth = F.initializeAuth(fa, { persistence: [F.indexedDBLocalPersistence, F.browserLocalPersistence] }) } catch (e) { auth = F.getAuth(fa) }
     try { db = F.initializeFirestore(fa, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) }) } catch (e) { db = F.initializeFirestore(fa, {}) }

@@ -1,4 +1,4 @@
-/* Chemistry with Yusuf – Challenge assignments: three tries, a live class leaderboard, music and confetti.
+/* Learn with Yusuf – Challenge assignments: three tries, a live class leaderboard, music and confetti.
    school.js calls window.CYC.run(ctx) with the assignment, its questions and functions to save and read the leaderboard. */
 (function () {
 'use strict';

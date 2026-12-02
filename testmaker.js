@@ -1,4 +1,4 @@
-/* Chemistry with Yusuf – Test maker for admins and teachers.
+/* Learn with Yusuf – Test maker for admins and teachers.
    Builds a practice paper from the question bank of any course the user may use (AS 9701, IGCSE 0620, A Level Paper 4),
    then prints it (Save as PDF) or downloads it as a Word file, with a matching mark scheme. */
 (function () {
@@ -34,7 +34,7 @@ function shuffle(a) { const r = new Uint32Array(a.length); crypto.getRandomValue
 
 /* ---------- state ---------- */
 const DEF = () => ({ course: null, chapters: [], diff: ['Easy', 'Medium', 'Hard'], types: ['MCQ', 'Structured'], nM: 20, nS: 4, avoid: false, items: [],
-  set: { title: '', school: store.get('cy-tm-school', 'Chemistry with Yusuf'), cls: '', date: '', mins: '', instr: '', lines: true, refs: false, cover: true } });
+  set: { title: '', school: store.get('cy-tm-school', 'Learn with Yusuf'), cls: '', date: '', mins: '', instr: '', lines: true, refs: false, cover: true } });
 let ST = store.get('cy-tm-state', null) || DEF();
 const save = () => store.set('cy-tm-state', ST);
 const used = () => new Set(store.get('cy-tm-used', []));
@@ -229,7 +229,7 @@ function cover(model, T, label) {
     ins.forEach(t => model.push({ p: [R('• ' + t)], after: 2, indent: 284 }));
     model.push({ p: [R('INFORMATION', { b: 1 })], before: 10, after: 4 });
     [`The total mark for this paper is ${T.marks}.`, 'The number of marks for each question or part question is shown in brackets [ ].'].forEach(t => model.push({ p: [R('• ' + t)], after: 2, indent: 284 }));
-    model.push({ p: [R('These questions were written by Chemistry with Yusuf for practice, in the style of Cambridge examinations. This is not an official Cambridge International paper.', { i: 1 })], size: 9, before: 18 });
+    model.push({ p: [R('These questions were written by Learn with Yusuf for practice, in the style of Cambridge examinations. This is not an official Cambridge International paper.', { i: 1 })], size: 9, before: 18 });
   }
   model.push({ pb: 1, p: [] });
 }
@@ -360,7 +360,7 @@ async function docx(model, title) {
   const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdSty" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rIdFtr" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>${ctx.media.map(m => `<Relationship Id="${m.id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${m.name}"/>`).join('')}</Relationships>`;
   const ct = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`;
   const root = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>`;
-  const core = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${X(title)}</dc:title><dc:creator>Chemistry with Yusuf</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString().slice(0, 19)}Z</dcterms:created></cp:coreProperties>`;
+  const core = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${X(title)}</dc:title><dc:creator>Learn with Yusuf</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString().slice(0, 19)}Z</dcterms:created></cp:coreProperties>`;
   const enc = s => new TextEncoder().encode(s);
   return zip([['[Content_Types].xml', enc(ct)], ['_rels/.rels', enc(root)], ['docProps/core.xml', enc(core)], ['word/document.xml', enc(doc)], ['word/styles.xml', enc(styles)], ['word/footer1.xml', enc(ftr)], ['word/_rels/document.xml.rels', enc(rels)], ...ctx.media.map(m => ['word/media/' + m.name, m.data])]);
 }

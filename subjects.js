@@ -1,0 +1,55 @@
+/* Learn with Yusuf – subjects.
+   To add a subject later: add one entry to SUBJECTS (id, name, colour, blurb, courses)
+   and its course pages. Everything else (subjects page, header menu) updates itself. */
+window.SUBJECTS = [
+  {
+    id: 'chemistry', name: 'Chemistry', color: '#1d7fd1', art: 'Atomic structure',
+    blurb: 'Notes, simulations, games, quizzes and original practice questions.',
+    courses: [
+      { id: '9701', name: 'AS Level Chemistry 9701', short: 'AS Level · 9701', url: 'index.html#home' },
+      { id: '0620', name: 'IGCSE Chemistry 0620', short: 'IGCSE · 0620', url: 'igcse.html#home' },
+      { id: 'a2', name: 'A Level Chemistry 9701, Paper 4', short: 'A Level · Paper 4', url: 'alevel.html#home' }
+    ]
+  }
+];
+window.SUBJECT = 'chemistry'; // the subject this page belongs to
+
+(function () {
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const cur = () => SUBJECTS.find(s => s.id === SUBJECT) || SUBJECTS[0];
+
+  // header: course menu grouped by subject, subject name under the hub name
+  function header() {
+    const sel = document.getElementById('coursesel'); if (!sel || sel.dataset.subj) return;
+    const v = sel.value; sel.dataset.subj = 1;
+    sel.innerHTML = SUBJECTS.map(s => `<optgroup label="${esc(s.name)}">${s.courses.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</optgroup>`).join('');
+    sel.value = v;
+    const sm = document.querySelector('.brand small'); if (sm) sm.textContent = cur().name;
+    const b = document.querySelector('a.brand'); if (b) { b.href = '#subjects'; b.title = 'All subjects'; }
+  }
+
+  function page(app) {
+    const art = s => window.chArt ? chArt(s.art, 1) : '';
+    app.innerHTML = `<section class="subj-hero"><h1>Learn with Yusuf</h1>
+      <p>Choose a subject, then your course.</p></section>
+      <div class="subj-grid">${SUBJECTS.map(s => `<article class="subj-card" style="--sc:${s.color}">
+        <div class="subj-art" aria-hidden="true">${art(s)}</div>
+        <div class="subj-body"><h2>${esc(s.name)}</h2><p>${esc(s.blurb)}</p>
+        <div class="subj-courses">${s.courses.map(c => `<a class="subj-course" href="${c.url}"><b>${esc(c.short)}</b><span>${esc(c.name)}</span></a>`).join('')}</div></div>
+      </article>`).join('')}
+      <article class="subj-card subj-soon"><div class="subj-body"><h2>More subjects</h2><p>New subjects will appear here as they are added.</p></div></article></div>`;
+  }
+
+  window.CYSUB = { route(h, app) { if (h !== 'subjects') return false; page(app); window.scrollTo(0, 0); return true; }, header };
+
+  const css = `.subj-hero{padding:34px 0 8px}.subj-hero h1{font-size:clamp(2rem,5vw,3rem);margin:0 0 6px}.subj-hero p{color:var(--muted,#667);margin:0}
+  .subj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:22px;margin:26px 0 40px}
+  .subj-card{border-radius:18px;overflow:hidden;background:var(--card,#fff);border:1px solid color-mix(in srgb,var(--ink,#123) 12%,transparent);box-shadow:0 10px 30px -18px var(--sc,#1d7fd1)}
+  .subj-art{height:150px;background:linear-gradient(135deg,var(--sc),color-mix(in srgb,var(--sc) 55%,#14204a));padding:10px}.subj-art svg{width:100%;height:100%;display:block}
+  .subj-body{padding:18px 20px 20px}.subj-body h2{margin:0 0 6px;font-size:1.5rem}.subj-body p{margin:0 0 14px;color:var(--muted,#667)}
+  .subj-courses{display:grid;gap:8px}.subj-course{display:flex;flex-direction:column;padding:11px 14px;border-radius:12px;text-decoration:none;color:inherit;border:1px solid color-mix(in srgb,var(--sc) 35%,transparent);background:color-mix(in srgb,var(--sc) 7%,transparent)}
+  .subj-course:hover,.subj-course:focus-visible{background:color-mix(in srgb,var(--sc) 16%,transparent)}.subj-course b{color:var(--sc)}.subj-course span{font-size:.9em;color:var(--muted,#667)}
+  .subj-soon{display:grid;place-items:center;border-style:dashed;box-shadow:none;min-height:200px;text-align:center}`;
+  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', header); else header();
+})();
