@@ -112,13 +112,13 @@ function allowedCourses() { const S = G.S; if (!S || !S.fb || S.r === 'admin') r
   if (Array.isArray(S.content) && S.content.length) return S.content;
   if (S.r === 'student') return S.course ? [S.course] : null; return S.courses && S.courses.length ? S.courses : null }
 function redirect() { const S = G.S; if (S && S.mustPw) return false; const a = allowedCourses(); if (!a) return false;
-  const h = (location.hash || '#home').slice(1); if (/^(school|tasks|task-|change-password)/.test(h)) return false;
+  const h = (location.hash || '#home').slice(1); if (/^(school|tasks|task-|change-password|subjects)/.test(h)) return false;
   if (!a.includes(PAGE_COURSE)) { const c = ['9701', '0620', 'a2'].find(x => a.includes(x)); if (c) { location.replace(PAGE_FOR[c] + '#home'); return true } }
   return false }
 function restrictUI() {
   const a = allowedCourses(); const cs = document.getElementById('coursesel');
-  if (cs) [...cs.options].forEach(o => { const c = o.value; if (a && !a.includes(c)) o.disabled = o.hidden = true });
-  if (a) document.querySelectorAll('.course-card').forEach(cc => { const h = cc.getAttribute('href') || ''; const c = cc.classList.contains('igcse') ? '0620' : cc.classList.contains('alevel') ? 'a2' : '9701'; if (!a.includes(c)) cc.style.display = 'none' });
+  if (cs) [...cs.options].forEach(o => { const c = o.value; const off = !!(a && !a.includes(c)); o.disabled = off; o.hidden = false; o.textContent = o.textContent.replace(/ \(not assigned\)$/, '') + (off ? ' (not assigned)' : '') });
+  if (a) document.querySelectorAll('.course-card').forEach(cc => { const h = cc.getAttribute('href') || ''; const c = cc.classList.contains('igcse') ? '0620' : cc.classList.contains('alevel') ? 'a2' : '9701'; if (!a.includes(c)) { cc.style.opacity = '.4'; cc.style.pointerEvents = 'none'; cc.setAttribute('aria-disabled', 'true'); cc.tabIndex = -1 } });
 }
 
 /* ---- navigation ---- */

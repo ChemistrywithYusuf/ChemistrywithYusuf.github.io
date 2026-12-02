@@ -321,7 +321,7 @@ body.noprint .book{filter:none}
 <script src="subjects.js"></script></head>
 <body>
 <header class="top">
- <a class="brand" href="#home"><span class="logo">LY</span><span><b>Learn with Yusuf</b><small>Chemistry</small></span></a>
+ <a class="brand" href="#home"><span class="logo">LY</span><span><b>Learn with Yusuf</b></span></a>
  <div class="course"><label for="coursesel">Course</label><select id="coursesel" aria-label="Choose your course"><option value="9701">AS Level Chemistry 9701</option><option value="0620">IGCSE Chemistry 0620</option><option value="a2">A Level Chemistry 9701, Paper 4</option></select></div>
  <div class="srch"><input id="q" type="search" placeholder="Search notes, definitions, questions" aria-label="Search"></div>
  <a class="ytb" href="https://www.youtube.com/@ChemistrywithYusuf?sub_confirmation=1" target="_blank" rel="noopener" aria-label="YouTube channel">▶<span class="mtx"> YouTube</span></a>
@@ -400,7 +400,7 @@ function signin(){let role='student';const H={student:['Learn at your own pace',
   const msg={many:'Too many attempts. Wait a few minutes and try again.',nouser:'No account has that username. Check it and try again.',badpw:'That password is not right for this username. Check it and try again.',blocked:'This account has been switched off. Ask the site administrator.',net:'The account list could not be loaded. Check your internet connection and try again.'};
   if(res.err){er.textContent=msg[res.err];er.classList.remove('hide');return}
   if(res.role!==role){er.textContent=`This is a ${ROLENAME[res.role].toLowerCase()} account. Choose ${ROLENAME[res.role]} above, then sign in again.`;er.classList.remove('hide');return}
-  setSession(res.name||(res.role==='admin'?'Musty':u.toUpperCase()),res.role);if(res.extra){Object.assign(SESSION,res.extra);localStorage.setItem('cy-session',JSON.stringify(SESSION))}applyRole();location.hash='#home';route()};
+  setSession(res.name||(res.role==='admin'?'Musty':u.toUpperCase()),res.role);if(res.extra){Object.assign(SESSION,res.extra);localStorage.setItem('cy-session',JSON.stringify(SESSION))}applyRole();location.hash=res.role==='admin'?'#home':'#subjects';route()};
  side();setTimeout(()=>$('#si-u').focus(),50)}
 window.CYG={get S(){return SESSION},get P(){return P},get CH(){return CHAPTERS},get PAPERS(){return PAPERS},allPP:()=>allPP(),loadAll:()=>loadAll(),runMock:(...a)=>runMock(...a),route:()=>route(),applyRole:()=>applyRole()};
 const IG_READY=22;const A2_READY=15;
