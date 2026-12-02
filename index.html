@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Chem with Yusuf">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Learn with Yusuf: Cambridge Chemistry</title>
+<title>Learn with Yusuf</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
@@ -713,7 +713,7 @@ async function simLab(open){await loadAll();const list=[];for(const n of AVAILAB
  ${[...new Set(list.map(x=>x.n))].map(n=>`<section class="chsec"><h2><i style="background:${col(n)}"></i>Chapter ${n}: ${esc(CHAPTERS[n-1][1])}</h2><div class="chtiles mini labgrid">${list.filter(x=>x.n===n).map(x=>`<a class="ctile mini labt${one&&one.name===x.name?' done':''}" style="--ac:${col(n)}" href="#simlab-${x.name}"><span class="ctop"><span class="cpic">${chIcon(CHAPTERS[n-1][1])}</span><span class="cnum">▶</span></span><span class="cbody"><h3>${esc(x.title)}</h3><span class="small muted">${esc(x.sec)}</span></span></a>`).join('')}</div></section>`).join('')}`;
  if(one){cur=D[one.n];await initSims($('#labopen'));$('#labopen').scrollIntoView({block:'start'})}}
 /* ---------- Coursebook: the whole course as one book (view only; the admin may save a PDF) ---------- */
-async function coursebook(){await loadAll();const admin=ROLE()==='admin'&&!SESSION.view;const course=document.title.includes('IGCSE')?'IGCSE Chemistry 0620':'AS Level Chemistry 9701';uid=0;
+async function coursebook(){await loadAll();const admin=ROLE()==='admin'&&!SESSION.view;const course=/igcse/i.test(location.pathname)?'IGCSE Chemistry 0620':'AS Level Chemistry 9701';uid=0;
  const blockB=b=>b.t==='sim'?`<div class="booknote">▶ Interactive simulation in the app: <b>${esc(b.title)}</b> (Simulation lab)</div>`:['check','reveal','tf','order','match','pp'].includes(b.t)?'':block(b);
  app.innerHTML=`<div class="bookbar no-print"><b>📘 ${course} · Coursebook</b><span class="small muted">${admin?'You can save this book as a PDF.':'View only'}</span>${admin?'<button class="btn y sm" id="bookpdf">Download PDF</button>':''}</div>
  <div class="book" id="book" oncontextmenu="${admin?'':'return false'}">
