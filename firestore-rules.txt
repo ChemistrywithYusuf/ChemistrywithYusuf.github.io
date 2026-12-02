@@ -75,6 +75,14 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // challenge leaderboards: one entry per student per challenge, visible to their class
+    match /boards/{bid} {
+      allow read: if isAdmin() || (isTeacher() && teaches(resource.data.get('classId', null))) || (hasProfile() && resource.data.classId == me().get('classId', null));
+      allow create, update: if hasProfile() && request.resource.data.uid == request.auth.uid && bid == request.resource.data.aid + '_' + request.auth.uid
+        && request.resource.data.classId == me().get('classId', null) && request.resource.data.tries <= 3;
+      allow delete: if isAdmin() || (isTeacher() && teaches(resource.data.get('classId', null)));
+    }
+
     match /progress/{sid} {
       allow read: if isAdmin() || (signedIn() && request.auth.uid == sid) || (isTeacher() && exists(/databases/$(database)/documents/users/$(sid)) && looksAfter(userDoc(sid)));
       allow write: if signedIn() && request.auth.uid == sid;

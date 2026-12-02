@@ -319,7 +319,7 @@ const PAPER_OPTS = {
   'a2': [['theory', 'Paper 4 · structured (theory)']] };
 const STD = { '9701': { mcq: [40, 75], theory: [60, 75] }, '0620': { mcq: [40, 45], theory: [80, 75] }, 'a2': { theory: [100, 120] } };
 const paperName = (c, p) => ((PAPER_OPTS[c] || []).find(x => x[0] === p) || [0, ''])[1].split(' · ')[0];
-const typeLabel = t => ({ test: 'Test', quiz: 'Quiz', mock: 'Mock', read: 'Reading', task: 'Task' }[t] || 'Task');
+const typeLabel = t => ({ test: 'Test', quiz: 'Quiz', mock: 'Mock', read: 'Reading', task: 'Task', challenge: 'Challenge 🏆' }[t] || 'Task');
 const fmtDue = s => { const x = new Date(s); return x.toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) };
 const pctOf = s => s && s.total ? Math.round(s.score / s.total * 100) : null;
 const band = p => p == null ? 'na' : p >= 70 ? 'hi' : p >= 50 ? 'mid' : 'lo';
@@ -340,7 +340,7 @@ async function tasksManage(view) {
 function setForm(body, myCs) {
   body.innerHTML = `<div class="card"><div class="sc-form">
    <div><label for="as-c">Class</label><select id="as-c">${myCs.map(c => `<option value="${c.id}" data-course="${c.course}">${esc(c.name)} · ${cLabel(c.course)}</option>`).join('')}</select></div>
-   <div><label for="as-t">Type</label><select id="as-t"><option value="test">Questions (marked automatically)</option><option value="read">Read chapter notes</option><option value="task">Other task (students tick when done)</option></select></div>
+   <div><label for="as-t">Type</label><select id="as-t"><option value="test">Questions (marked automatically)</option><option value="challenge">Challenge 🏆: 3 tries + leaderboard</option><option value="read">Read chapter notes</option><option value="task">Other task (students tick when done)</option></select></div>
    <div><label for="as-n">Title</label><input id="as-n" placeholder="e.g. Bonding check"></div>
    <div><label for="as-d">Deadline</label><input type="datetime-local" id="as-d"></div></div>
    <div id="as-test"><div class="sc-form">
@@ -349,6 +349,11 @@ function setForm(body, myCs) {
     <div id="as-tw"><label for="as-tq">Theory questions</label><select id="as-tq">${[1, 2, 3, 4, 5, 6, 8].map(v => `<option ${v === 3 ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
     <div><label for="as-time">Time</label><select id="as-time"><option value="0">Untimed</option>${[10, 15, 20, 30, 40, 45, 60, 75, 90, 120].map(v => `<option value="${v}">${v} minutes</option>`).join('')}<option value="-1" selected>Scaled exam time</option></select><span class="small muted" id="as-tn"></span></div>
     <div><label class="sc-chip" style="margin-top:28px"><input type="checkbox" id="as-rt" checked> Allow students to retake</label></div></div></div>
+   <div id="as-chal" style="display:none"><div class="sc-form">
+    <div><label for="as-cq">Questions from the bank</label><select id="as-cq">${[0, 5, 10, 15, 20, 25, 30].map(v => `<option value="${v}" ${v === 10 ? 'selected' : ''}>${v ? v + ' multiple-choice' : 'None (only my own)'}</option>`).join('')}</select></div>
+    <div><label for="as-ct">Time limit</label><select id="as-ct"><option value="0">No limit (fastest time wins ties)</option>${[3, 5, 8, 10, 15, 20, 30].map(v => `<option value="${v}" ${v === 10 ? 'selected' : ''}>${v} minutes</option>`).join('')}</select></div></div>
+    <p class="small muted" style="margin:6px 0">Every student gets the same questions, up to 3 tries. The best score goes to the gradebook and the class sees a top-3 leaderboard.</p>
+    <div id="as-own"></div><button class="btn alt sm" type="button" id="as-addq">+ Write my own question</button></div>
    <label for="as-i">Instructions (optional)</label><textarea id="as-i" rows="2" class="sqa"></textarea>
    <p class="small muted" id="as-chl">Chapters (leave all unticked to use every chapter)</p><div class="sc-chips" id="as-ch"></div>
    <div id="as-e" class="err hide" role="alert"></div><button class="btn y" id="as-go" style="margin-top:10px">Set assignment</button><span id="as-ok"></span></div>`;
@@ -357,9 +362,12 @@ function setForm(body, myCs) {
     const L22 = titles ? titles.map(x => [x[0], x[1]]) : Array.from({ length: c === 'a2' ? 15 : 22 }, (_, i) => [i + 1, 'Chapter ' + (i + 1) + (c === 'a2' ? ' (topic ' + (23 + i) + ')' : '')]);
     $('#as-ch').innerHTML = L22.map(([n, t]) => `<label class="sc-chip"><input type="checkbox" value="${n}"> ${n}. ${esc(t)}</label>`).join('');
     $('#as-p').innerHTML = (PAPER_OPTS[c] || []).map(([k, t]) => `<option value="${k}">${t}</option>`).join(''); syncT() };
-  const syncT = () => { const t = $('#as-t').value, p = $('#as-p').value; $('#as-test').style.display = t === 'test' ? '' : 'none'; $('#as-mw').style.display = p === 'mcq' || p === 'both' ? '' : 'none'; $('#as-tw').style.display = p === 'theory' || p === 'both' ? '' : 'none';
+  const syncT = () => { const t = $('#as-t').value, p = $('#as-p').value; $('#as-test').style.display = t === 'test' ? '' : 'none'; $('#as-chal').style.display = t === 'challenge' ? '' : 'none'; $('#as-mw').style.display = p === 'mcq' || p === 'both' ? '' : 'none'; $('#as-tw').style.display = p === 'theory' || p === 'both' ? '' : 'none';
     const st = STD[course()] || {}; let m = 0; if ((p === 'mcq' || p === 'both') && st.mcq) m += +$('#as-mq').value * st.mcq[1] / st.mcq[0]; if ((p === 'theory' || p === 'both') && st.theory) m += +$('#as-tq').value * 9 * st.theory[1] / st.theory[0];
     $('#as-tn').textContent = $('#as-time').value === '-1' ? `about ${Math.max(1, Math.round(m))} min, scaled from the real exam` : '' };
+  $('#as-addq').onclick = () => { const k = app().querySelectorAll('.as-oq').length; const el = document.createElement('div'); el.className = 'as-oq card'; el.style.cssText = 'margin:8px 0;padding:10px 12px';
+    el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b>My question ${k + 1}</b><button type="button" class="btn alt sm as-oqx" aria-label="Remove this question">✕</button></div><label>Question</label><textarea rows="2" class="sqa as-oqs" placeholder="Type the question"></textarea><div class="sc-form">${'ABCD'.split('').map(L => `<div><label>Option ${L}</label><input class="as-oqo" data-l="${L}"></div>`).join('')}<div><label>Correct answer</label><select class="as-oqa">${'ABCD'.split('').map(L => `<option>${L}</option>`).join('')}</select></div></div>`;
+    el.querySelector('.as-oqx').onclick = () => el.remove(); $('#as-own').appendChild(el) };
   $('#as-c').onchange = drawCh; $('#as-t').onchange = syncT; ['#as-p', '#as-mq', '#as-tq', '#as-time'].forEach(k => $(k).onchange = syncT); drawCh();
   const dd = new Date(Date.now() + 7 * 864e5); dd.setHours(18, 0, 0, 0); $('#as-d').value = new Date(dd - dd.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
   $('#as-go').onclick = async () => {
@@ -370,7 +378,18 @@ function setForm(body, myCs) {
     const title = $('#as-n').value.trim() || (t === 'test' ? paperName(c.course, p) + ' questions' : t === 'read' ? 'Read notes' : 'Task') + (ch.length ? ' · Ch ' + ch.join(', ') : '');
     const rec = { classId: c.id, course: c.course, type: t, title, chapters: ch, instructions: $('#as-i').value.trim(), due: new Date($('#as-d').value).toISOString(), createdBy: ME.id, createdByName: ME.name, createdAt: F.serverTimestamp() };
     if (t === 'test') Object.assign(rec, { paper: p, nMcq: p === 'theory' ? 0 : +$('#as-mq').value, nTheory: p === 'mcq' ? 0 : +$('#as-tq').value, mins: +$('#as-time').value, retake: $('#as-rt').checked });
-    $('#as-go').disabled = true; await F.addDoc(col('assignments'), rec); $('#as-go').disabled = false; $('#as-ok').innerHTML = ` <span class="sc-ok">Set ✓ ${esc(title)} for ${esc(c.name)}</span>`; $('#as-n').value = '';
+    if (t === 'challenge') {
+      const own = [...app().querySelectorAll('.as-oq')].map(el => ({ stem: el.querySelector('.as-oqs').value.trim(), opts: [...el.querySelectorAll('.as-oqo')].map(i => i.value.trim()), a: el.querySelector('.as-oqa').value }));
+      const bad = own.findIndex(q => !q.stem || q.opts.some(o => !o)); if (bad >= 0) return fail(`Fill in the question and all four options for your question ${bad + 1}.`);
+      const n = +$('#as-cq').value; let qids = [];
+      if (n) { let bank = []; try { if (c.course === PAGE_COURSE) { await G.loadAll(); bank = G.allPP() } else if (window.CYT && window.CYT.loadCourse) bank = (await window.CYT.loadCourse(c.course)).items } catch (e) { }
+        bank = bank.filter(x => x.type === 'MCQ' && (!ch.length || ch.includes(x.chapter))); if (!bank.length) return fail('No multiple-choice questions were found for these chapters.');
+        const r = new Uint32Array(bank.length); crypto.getRandomValues(r); qids = bank.map((x, i) => [r[i], x]).sort((a, b) => a[0] - b[0]).slice(0, n).sort((a, b) => a[1].chapter - b[1].chapter).map(x => x[1].id) }
+      if (!qids.length && !own.length) return fail('Choose some questions from the bank or write your own.');
+      Object.assign(rec, { qids, custom: own, mins: +$('#as-ct').value, tries: 3, retake: true });
+      if (!$('#as-n').value.trim()) rec.title = 'Challenge' + (ch.length ? ' · Ch ' + ch.join(', ') : '');
+    }
+    $('#as-go').disabled = true; await F.addDoc(col('assignments'), rec); $('#as-go').disabled = false; $('#as-ok').innerHTML = ` <span class="sc-ok">Set ✓ ${esc(rec.title)} for ${esc(c.name)}</span>`; $('#as-n').value = ''; $('#as-own').innerHTML = '';
   };
 }
 function listView(body, A, cs) {
@@ -386,7 +405,7 @@ async function gradebook(body, A, myCs) {
   let subs = []; for (const a of As) subs = subs.concat(await list(F.query(col('submissions'), F.where('assignmentId', '==', a.id), F.where('classId', '==', a.classId))));
   const sub = (s, a) => subs.find(x => x.assignmentId === a.id && x.sid === (s.sid || s.id));
   const avg = arr => { const v = arr.filter(x => x != null); return v.length ? Math.round(v.reduce((p, q) => p + q, 0) / v.length) : null };
-  const graded = As.filter(a => a.type === 'test' || a.type === 'quiz' || a.type === 'mock');
+  const graded = As.filter(a => a.type === 'test' || a.type === 'quiz' || a.type === 'mock' || a.type === 'challenge');
   const cell = (s, a) => { const x = sub(s, a); const late = x && new Date(x.atIso) > new Date(a.due); if (!x) return new Date() > new Date(a.due) ? '<td><span class="gb gb-miss">Missing</span></td>' : '<td><span class="gb gb-na">—</span></td>';
     const p = pctOf(x); return `<td><button class="gb gb-${band(p)}" data-cell="${a.id}|${s.sid || s.id}" title="${esc(s.name)} · ${esc(a.title)}">${p == null ? '✓' : p + '%'}${late ? '<i>late</i>' : ''}</button></td>` };
   if (!st.length) { $('#gb').innerHTML = '<p class="muted">No students in this class yet.</p>'; return }
@@ -441,6 +460,23 @@ async function doTask(id) {
   const prev = (await list(F.query(col('submissions'), F.where('sid', '==', S.sid)))).find(x => x.assignmentId === id);
   const submit = async (score, total, detail) => { const now = new Date().toISOString(); await F.setDoc(d('submissions', id + '_' + S.sid), { assignmentId: id, classId: S.classId, sid: S.sid, uid: S.uid, name: S.u, score: score ?? null, total: total ?? null, detail: detail || null, atIso: now, at: F.serverTimestamp() }); syncProgress() };
   const head = `<p><a href="#tasks">← Assignments</a></p><h1>${esc(a.title)}</h1><p class="muted">Due ${esc(fmtDue(a.due))}${a.createdByName ? ' · set by ' + esc(a.createdByName) : ''}</p>${a.instructions ? `<div class="card"><p style="margin:0">${esc(a.instructions)}</p></div>` : ''}${prev ? `<p class="sc-ok">You submitted this on ${esc(fmtDate(prev.atIso))}${prev.total ? ` · score ${prev.score}/${prev.total} (${pctOf(prev)}%)` : ''}.</p>` : ''}`;
+  if (a.type === 'challenge') {
+    if (a.course && a.course !== PAGE_COURSE) { location.replace(PAGE_FOR[a.course] + '#task-' + id); return }
+    app().innerHTML = head + '<p class="muted">Loading the challenge…</p>';
+    await G.loadAll(); const byId = {}; G.allPP().forEach(q => byId[q.id] = q);
+    const Q = [...(a.qids || []).map(q => byId[q]).filter(x => x && x.type === 'MCQ'), ...(a.custom || []).map((c, k) => ({ id: 'own' + k, type: 'MCQ', stem: esc(c.stem), opts: c.opts.map(esc), a: c.a }))];
+    let mine = prev ? Object.assign({}, prev) : null; const dispName = (ME && ME.name) || S.u;
+    const ctx = { a, Q, head: `<p><a href="#tasks">← Assignments</a> <span class="muted small">· due ${esc(fmtDue(a.due))}${a.createdByName ? ' · set by ' + esc(a.createdByName) : ''}</span></p>${a.instructions ? `<div class="card"><p style="margin:0">${esc(a.instructions)}</p></div>` : ''}`, prev: mine, me: { uid: S.uid, name: dispName },
+      board: () => list(F.query(col('boards'), F.where('aid', '==', id), F.where('classId', '==', a.classId))),
+      save: async ({ correct, total, time, detail }) => { const p = ctx.prev; const tries = Math.min(3, (p ? (p.tries || 1) : 0) + 1);
+        const better = !p || correct > p.score || (correct === p.score && time < (p.bestTime || 1e9)); const now = new Date().toISOString();
+        const rec = better ? { assignmentId: id, classId: S.classId, sid: S.sid, uid: S.uid, name: S.u, score: correct, total, detail, bestTime: time, tries, atIso: now, at: F.serverTimestamp() } : Object.assign({}, p, { tries, lastIso: now });
+        delete rec.id; await F.setDoc(d('submissions', id + '_' + S.sid), rec);
+        try { await F.setDoc(d('boards', id + '_' + S.uid), { aid: id, classId: a.classId, uid: S.uid, name: dispName, best: rec.score, total: rec.total, bestTime: rec.bestTime || time, tries, at: F.serverTimestamp() }) } catch (e) { console.warn('board', e) }
+        syncProgress(); return { better, prev: rec } } };
+    if (!window.CYC) { app().innerHTML = head + '<div class="card"><p>The challenge could not load. Refresh the page.</p></div>'; return }
+    await window.CYC.run(ctx); return;
+  }
   if (a.type === 'quiz' || a.type === 'mock' || a.type === 'test') {
     if (a.course && a.course !== PAGE_COURSE) { location.replace(PAGE_FOR[a.course] + '#task-' + id); return }
     await G.loadAll(); const inCh = x => !a.chapters || !a.chapters.length || a.chapters.includes(x.chapter); const all = G.allPP().filter(inCh);

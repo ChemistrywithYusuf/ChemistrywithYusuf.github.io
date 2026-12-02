@@ -177,9 +177,11 @@ function wire() {
     let cs = []; try { cs = (await API.classes()).filter(c => c.course === ST.course) } catch (e) { box.innerHTML = '<span class="err">Could not load classes. Check your connection.</span>'; return }
     if (!cs.length) { box.innerHTML = `<span class="muted small">You have no ${esc(COURSES[ST.course].name)} class to assign this to.</span>`; return }
     const dd = new Date(Date.now() + 7 * 864e5); dd.setHours(18, 0, 0, 0);
-    box.innerHTML = `<select id="tm-ac">${cs.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select> <input type="datetime-local" id="tm-ad" value="${new Date(dd - dd.getTimezoneOffset() * 6e4).toISOString().slice(0, 16)}" aria-label="Deadline"> <label class="small"><input type="checkbox" id="tm-art" checked> allow retakes</label> <button class="btn y" id="tm-ago">Set assignment</button> <span id="tm-aok"></span>`;
+    box.innerHTML = `<select id="tm-ac">${cs.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select> <input type="datetime-local" id="tm-ad" value="${new Date(dd - dd.getTimezoneOffset() * 6e4).toISOString().slice(0, 16)}" aria-label="Deadline"> <select id="tm-aty" aria-label="Assignment type"><option value="test">Test</option><option value="challenge">Challenge 🏆 (3 tries + leaderboard, multiple choice only)</option></select> <label class="small"><input type="checkbox" id="tm-art" checked> allow retakes</label> <button class="btn y" id="tm-ago">Set assignment</button> <span id="tm-aok"></span>`;
     $('#tm-ago').onclick = async () => { const T = totals(chosen()); const title = ST.set.title.trim() || 'Practice test'; $('#tm-ago').disabled = true;
-      try { await API.assign({ classId: $('#tm-ac').value, course: ST.course, type: 'test', paper: 'custom', title, chapters: [...new Set(chosen().map(x => x.chapter))], instructions: ST.set.instr || '', due: new Date($('#tm-ad').value).toISOString(), qids: ST.items.slice(), nMcq: T.M.length, nTheory: T.S.length, mins: +ST.set.mins || T.mins, retake: $('#tm-art').checked });
+      const chal = $('#tm-aty').value === 'challenge'; if (chal && !T.M.length) { $('#tm-aok').innerHTML = '<span class="err">A challenge needs multiple-choice questions.</span>'; $('#tm-ago').disabled = false; return }
+      try { await API.assign(chal ? { classId: $('#tm-ac').value, course: ST.course, type: 'challenge', title, chapters: [...new Set(T.M.map(x => x.chapter))], instructions: ST.set.instr || '', due: new Date($('#tm-ad').value).toISOString(), qids: T.M.map(x => x.id), custom: [], mins: +ST.set.mins || Math.max(3, Math.round(T.M.length * COURSES[ST.course].mcqMin)), tries: 3, retake: true }
+        : { classId: $('#tm-ac').value, course: ST.course, type: 'test', paper: 'custom', title, chapters: [...new Set(chosen().map(x => x.chapter))], instructions: ST.set.instr || '', due: new Date($('#tm-ad').value).toISOString(), qids: ST.items.slice(), nMcq: T.M.length, nTheory: T.S.length, mins: +ST.set.mins || T.mins, retake: $('#tm-art').checked });
         markUsed(); $('#tm-aok').innerHTML = '<span class="sc-ok">Set ✓</span>' } catch (e) { $('#tm-aok').innerHTML = `<span class="err">${esc(e.message || 'Could not set it')}</span>` } $('#tm-ago').disabled = false };
   };
 }
@@ -407,5 +409,5 @@ const CSS = `.tm-chips{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:cent
 #tmprint .tmp-fig{text-align:center;margin:4pt 0}#tmprint .tmp-fig svg{max-width:100%;height:auto;max-height:80mm;color:#000}
 @page{size:A4;margin:16mm 18mm}}`;
 const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
-window.CYT = { open, _model: { qpModel, msModel, docx, chosen, ST: () => ST } };
+window.CYT = { open, loadCourse, _model: { qpModel, msModel, docx, chosen, ST: () => ST } };
 })();
