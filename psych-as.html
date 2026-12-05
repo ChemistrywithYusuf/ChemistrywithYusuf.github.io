@@ -505,7 +505,7 @@ let P={};try{P=JSON.parse(localStorage.getItem('cy9990')||'{}')}catch(e){P={}}
 const save=()=>{try{localStorage.setItem('cy9990',JSON.stringify(P))}catch(e){}};
 P.done=P.done||{};P.att=P.att||{};P.quiz=P.quiz||[];P.known=P.known||{};
 let ELD=null;async function initSims(root){const hs=root.querySelectorAll('.simbox');if(!hs.length)return;if(!ELD){ELD=(typeof EMBEL!=='undefined')?EMBEL:await (await fetch('data/elements.json')).json()}hs.forEach(b=>{const host=b.querySelector('.simhost');if(host.dataset.on)return;host.dataset.on=1;try{SIMS[b.dataset.sim](host,ELD)}catch(e){host.textContent='Simulation could not load.'}})}
-async function load(n){if(D[n])return D[n];const r=await fetch('data/9990/ch'+pad(n)+'.json');D[n]=await r.json();return D[n]}
+async function load(n){if(D[n])return D[n];const r=await fetch('data/psy-ch'+pad(n)+'.json');D[n]=await r.json();return D[n]}
 async function loadAll(){for(const n of AVAILABLE)await load(n);return AVAILABLE.map(n=>D[n])}
 const allPP=()=>Object.values(D).flatMap(c=>c.pp.map(x=>({...x,chTitle:c.title})));
 /* ---------- renderers ---------- */
