@@ -1,5 +1,6 @@
 /* Chemistry with Yusuf: game arcade (Beat the Clock, Chemistry Millionaire, Match-Up, Head-to-Head) + XP, levels, badges.
    Uses the site's own question data through window.CY (exposed by index.html). */
+const SUBJ_NAME = window.SUBJECT === 'psychology' ? 'Psychology' : 'Chemistry';
 (function () {
 'use strict';
 const CSS = `
@@ -78,7 +79,7 @@ const BADGES = [
   ['first', '🎮', 'First game', 'Finish any game'],
   ['streak5', '🔥', 'On fire', 'Get 5 right in a row'],
   ['streak10', '☄️', 'Unstoppable', 'Get 10 right in a row'],
-  ['clock15', '⏱️', 'Speed chemist', 'Score 15+ correct in Beat the Clock'],
+  ['clock15', '⏱️', (window.SUBJECT==='psychology'?'Speed thinker':'Speed chemist'), 'Score 15+ correct in Beat the Clock'],
   ['ladder5', '🪜', 'Halfway up', 'Reach rung 5 in Millionaire'],
   ['ladder10', '🏆', 'Millionaire', 'Win all 10 rungs'],
   ['match0', '🧩', 'Perfect match', 'Finish Match-Up with no mistakes'],
@@ -221,12 +222,12 @@ function hub() {
   const g = G(), L = level(g.xp);
   const cards = [
     ['#game-clock', '⏱️', 'Beat the Clock', '60 seconds of rapid-fire questions. Build a streak for up to ×4 points, but a wrong answer costs 3 seconds.', g.best.clock != null ? `Best: ${g.best.clock} points` : 'Not played yet'],
-    ['#game-ladder', '🪜', 'Chemistry Millionaire', 'Climb 10 rungs of harder and harder questions. Three lifelines: 50:50, hint and swap.', g.best.ladder != null ? `Best: rung ${g.best.ladder} of 10` : 'Not played yet'],
+    ['#game-ladder', '🪜', SUBJ_NAME+' Millionaire', 'Climb 10 rungs of harder and harder questions. Three lifelines: 50:50, hint and swap.', g.best.ladder != null ? `Best: rung ${g.best.ladder} of 10` : 'Not played yet'],
     ['#game-match', '🧩', 'Match-Up', 'Pair each key term with its meaning as fast as you can. Three rounds, against the clock.', g.best.match != null ? `Best: ${g.best.match} points` : 'Not played yet'],
     ['#game-cert', '🎓', 'Chapter certificates', 'Pass a 10-question chapter test with 7 or more to earn a certificate with your name. Download or print it.', Object.keys(G().certs || {}).length ? `${Object.keys(G().certs).length} certificate${Object.keys(G().certs).length > 1 ? 's' : ''} earned` : 'None yet'],
     ['#game-duel', '⚔️', 'Head-to-Head', 'Two players, one screen. First to tap the right answer wins the point. Great for class.', g.played.duel ? `Played ${g.played.duel} time${g.played.duel > 1 ? 's' : ''}` : 'Not played yet'],
   ];
-  app.innerHTML = `<div class="gm-hero"><div><span class="pill" style="background:#1b3478;color:#bfefff">${chList()} · ${POOL.length} questions · ${FLASH.length} key terms</span><h1>Chemistry games</h1><p>Learn by playing. Every correct answer earns XP, and XP raises your level.</p><div class="gm-bar" style="margin:8px 0 0">${soundBtn()}</div></div>
+  app.innerHTML = `<div class="gm-hero"><div><span class="pill" style="background:#1b3478;color:#bfefff">${chList()} · ${POOL.length} questions · ${FLASH.length} key terms</span><h1>${SUBJ_NAME} games</h1><p>Learn by playing. Every correct answer earns XP, and XP raises your level.</p><div class="gm-bar" style="margin:8px 0 0">${soundBtn()}</div></div>
     <div class="gm-lvl" aria-label="Your level"><div class="small" style="color:#cfe2ff">Level</div><b>${L.l}</b> <span style="font-weight:700">${L.title}</span><div class="gm-xpbar"><i style="width:${L.pct}%"></i></div><div class="small" style="color:#cfe2ff;margin-top:6px">${g.xp} XP · ${L.next > 0 ? L.next + ' XP to next level' : 'Top level!'}</div></div></div>
     <div class="gm-cards">${dailyCard()}${cards.map(([h, ic, t, d, b]) => `<a class="card gm-card" href="${h}"><span class="ic" aria-hidden="true">${ic}</span><h3>${t}</h3><p class="muted small" style="margin:0">${d}</p><span class="best">${b}</span></a>`).join('')}</div>
     <h2>Badges <span class="muted" style="font-size:18px">${g.badges.length} / ${BADGES.length}</span></h2>
@@ -290,7 +291,7 @@ function ladder() {
   const PRIZES = [100, 200, 300, 500, 1000, 2000, 4000, 8000, 16000, 32000], SAFE = [2, 5];
   const intro = () => {
     app.innerHTML = `<div class="gm-bar">${back}${chapterPicker()}${soundBtn()}</div>
-      <div class="card" style="text-align:center;max-width:680px;margin:0 auto"><div style="font-size:56px">🪜</div><h1>Chemistry Millionaire</h1>
+      <div class="card" style="text-align:center;max-width:680px;margin:0 auto"><div style="font-size:56px">🪜</div><h1>${SUBJ_NAME} Millionaire</h1>
       <p class="muted">Answer 10 questions, getting harder as you climb. Rungs 3 and 6 are <b>safe levels</b>: if you get a question wrong, you drop back to the last safe level you passed. You can walk away with your points at any time.</p>
       <p>Lifelines (one use each): <b>50:50</b> removes two wrong answers · <b>Hint</b> shows the skill being tested · <b>Swap</b> gives you a different question.</p>
       <button class="btn y" id="go" style="font-size:20px;padding:14px 32px">Start climbing</button>${G().best.ladder != null ? `<p class="small muted">Your best: rung ${G().best.ladder}</p>` : ''}</div>`;
@@ -337,7 +338,7 @@ function ladder() {
       const xp = Object.values(xpCh).reduce((a, b) => a + b, 0) + 5; Object.entries(xpCh).forEach(([c, v]) => addXP(v, +c)); addXP(5); played('ladder');
       if (how === 'won') { sfx('win'); confetti() }
       app.innerHTML = `<div class="card" style="text-align:center;max-width:640px;margin:0 auto"><div style="font-size:54px">${how === 'won' ? '🏆' : how === 'walked' ? '🚶' : '🪜'}</div>
-        <h1>${how === 'won' ? 'Chemistry Millionaire!' : how === 'walked' ? 'You walked away' : 'Game over'}</h1><div class="gm-big">${pts.toLocaleString()}</div><p class="muted">points · reached rung ${rung} of 10</p><p><b>+${xp} XP</b></p>
+        <h1>${how === 'won' ? SUBJ_NAME+' Millionaire!' : how === 'walked' ? 'You walked away' : 'Game over'}</h1><div class="gm-big">${pts.toLocaleString()}</div><p class="muted">points · reached rung ${rung} of 10</p><p><b>+${xp} XP</b></p>
         <div class="row" style="justify-content:center"><button class="btn y" id="again">Play again</button>${back}</div></div>`;
       $('#again').onclick = run;
     };

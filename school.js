@@ -15,11 +15,11 @@ const FB_CONFIG = {
 const DOMAIN = 'users.chemistrywithyusuf.github.io';           // login emails are username@DOMAIN (no real mailbox needed)
 const ADMIN_USER = 'admin';
 const DEFAULT_CLASS = { name: '26/27 AS LEVEL CHEMISTS', course: '9701' };
-const COURSE_NAME = { '9701': 'AS Level Chemistry (9701)', '0620': 'IGCSE Chemistry (0620)', 'a2': 'A Level Chemistry (9701)' };
-const CONTENT = [['0620', 'IGCSE'], ['9701', 'AS Level'], ['a2', 'A Level']];
+const COURSE_NAME = { '9701': 'AS Level Chemistry (9701)', '0620': 'IGCSE Chemistry (0620)', 'a2': 'A Level Chemistry (9701)', '9990': 'AS Level Psychology (9990)' };
+const CONTENT = [['0620', 'IGCSE Chemistry'], ['9701', 'AS Chemistry'], ['a2', 'A Level Chemistry'], ['9990', 'AS Psychology']];
 const cLabel = c => (CONTENT.find(x => x[0] === c) || [0, c])[1];
-const PAGE_COURSE = /igcse\.html/i.test(location.pathname) ? '0620' : /alevel\.html/i.test(location.pathname) ? 'a2' : '9701';
-const PAGE_FOR = { '9701': 'index.html', '0620': 'igcse.html', 'a2': 'alevel.html' };
+const PAGE_COURSE = /igcse\.html/i.test(location.pathname) ? '0620' : /alevel\.html/i.test(location.pathname) ? 'a2' : /psych-as\.html/i.test(location.pathname) ? '9990' : '9701';
+const PAGE_FOR = { '9701': 'index.html', '0620': 'igcse.html', 'a2': 'alevel.html', '9990': 'psych-as.html' };
 
 const $ = s => document.querySelector(s);
 const G = new Proxy({}, { get: (_, k) => window.CYG ? window.CYG[k] : undefined });
@@ -113,12 +113,12 @@ function allowedCourses() { const S = G.S; if (!S || !S.fb || S.r === 'admin') r
   if (S.r === 'student') return S.course ? [S.course] : null; return S.courses && S.courses.length ? S.courses : null }
 function redirect() { const S = G.S; if (S && S.mustPw) return false; const a = allowedCourses(); if (!a) return false;
   const h = (location.hash || '#home').slice(1); if (/^(school|tasks|task-|change-password|subjects)/.test(h)) return false;
-  if (!a.includes(PAGE_COURSE)) { const c = ['9701', '0620', 'a2'].find(x => a.includes(x)); if (c) { location.replace(PAGE_FOR[c] + '#home'); return true } }
+  if (!a.includes(PAGE_COURSE)) { const c = ['9701', '0620', 'a2', '9990'].find(x => a.includes(x)); if (c) { location.replace(PAGE_FOR[c] + '#home'); return true } }
   return false }
 function restrictUI() {
   const a = allowedCourses(); const cs = document.getElementById('coursesel');
-  if (cs) [...cs.options].forEach(o => { const c = o.value; const off = !!(a && !a.includes(c)); o.disabled = off; o.hidden = false; o.textContent = o.textContent.replace(/ \(not assigned\)$/, '') + (off ? ' (not assigned)' : '') });
-  if (a) document.querySelectorAll('.course-card').forEach(cc => { const h = cc.getAttribute('href') || ''; const c = cc.classList.contains('igcse') ? '0620' : cc.classList.contains('alevel') ? 'a2' : '9701'; if (!a.includes(c)) { cc.style.opacity = '.4'; cc.style.pointerEvents = 'none'; cc.setAttribute('aria-disabled', 'true'); cc.tabIndex = -1 } });
+  if (cs) [...cs.options].forEach(o => { const c = o.value; const off = !!(a && !a.includes(c)); o.disabled = off || o.dataset.soon === '1'; o.hidden = false; o.textContent = o.textContent.replace(/ \(not assigned\)$/, '') + (off ? ' (not assigned)' : '') });
+  if (a) document.querySelectorAll('.course-card').forEach(cc => { const h = cc.getAttribute('href') || ''; const c = cc.dataset.course || (cc.classList.contains('igcse') ? '0620' : cc.classList.contains('alevel') ? 'a2' : '9701'); if (!a.includes(c)) { cc.style.opacity = '.4'; cc.style.pointerEvents = 'none'; cc.setAttribute('aria-disabled', 'true'); cc.tabIndex = -1 } });
 }
 
 /* ---- navigation ---- */
@@ -247,7 +247,7 @@ async function adminSchool(card) {
   const T = ps.filter(p => p.role === 'teacher' && !p.replacedBy), St = ps.filter(p => p.role === 'student' && !p.replacedBy);
   const tName = id => id === ME.id ? 'You' : ((T.find(t => t.id === id) || {}).name || '—');
   app().innerHTML = `<h1>School</h1><div class="sc-stats"><div><b>${cs.length}</b>classes</div><div><b>${T.length}</b>teachers</div><div><b>${St.length}</b>students</div><div><b>${St.filter(s => !s.classId).length}</b>students without a class</div></div>
-  <div class="card"><h2 style="margin-top:0">Classes</h2><div class="sc-form"><div><label for="nc-n">New class name</label><input id="nc-n" placeholder="e.g. 26/27 IGCSE Year 10"></div><div><label for="nc-c">Course</label><select id="nc-c"><option value="9701">AS Level Chemistry (9701)</option><option value="0620">IGCSE Chemistry (0620)</option><option value="a2">A Level Chemistry (9701)</option></select></div><div style="align-self:end"><button class="btn" id="nc-go">Create class</button></div></div>
+  <div class="card"><h2 style="margin-top:0">Classes</h2><div class="sc-form"><div><label for="nc-n">New class name</label><input id="nc-n" placeholder="e.g. 26/27 IGCSE Year 10"></div><div><label for="nc-c">Course</label><select id="nc-c"><option value="9701">AS Level Chemistry (9701)</option><option value="0620">IGCSE Chemistry (0620)</option><option value="a2">A Level Chemistry (9701)</option><option value="9990">AS Level Psychology (9990)</option></select></div><div style="align-self:end"><button class="btn" id="nc-go">Create class</button></div></div>
    <div class="scroll"><table class="t sc-t"><thead><tr><th>Class</th><th>Course</th><th>Teachers</th><th>Students</th><th>I teach it</th><th></th></tr></thead><tbody>${cs.map(c => `<tr><td><b>${esc(c.name)}</b>${c.createdByName ? `<br><span class="small muted">created by ${esc(c.createdByName)}</span>` : ''}</td><td>${cLabel(c.course)}</td><td>${(c.teacherIds || []).map(tName).map(esc).join(', ') || '<span class="muted">None</span>'}</td><td>${St.filter(s => s.classId === c.id).length}</td><td><input type="checkbox" data-iteach="${c.id}" aria-label="I teach ${esc(c.name)}" ${(c.teacherIds || []).includes(ME.id) ? 'checked' : ''}></td><td><button class="btn alt sm" data-cdel="${c.id}" ${St.some(s => s.classId === c.id) ? 'disabled title="Move its students first"' : ''}>Delete</button></td></tr>`).join('')}</tbody></table></div></div>
   <div class="card"><h2 style="margin-top:0">Teachers</h2>${T.length ? `<div class="sc-people">${T.map(t => `<div class="sc-person">${avatar(t, 48)}<div class="sc-pi"><b>${esc(t.name)}</b><span class="small muted">${esc(t.username)}${t.disabled ? ' · switched off' : ''}</span>
      ${contentChips(t, CONTENT.map(c => c[0]), 'data-tct')}
@@ -321,8 +321,9 @@ async function teacherSchool(card) {
 const PAPER_OPTS = {
   '9701': [['mcq', 'Paper 1 · multiple choice'], ['theory', 'Paper 2 · structured (theory)'], ['both', 'Papers 1 and 2 · both']],
   '0620': [['mcq', 'Paper 2 · multiple choice'], ['theory', 'Paper 4 · theory'], ['both', 'Papers 2 and 4 · both']],
-  'a2': [['theory', 'Paper 4 · structured (theory)']] };
-const STD = { '9701': { mcq: [40, 75], theory: [60, 75] }, '0620': { mcq: [40, 45], theory: [80, 75] }, 'a2': { theory: [100, 120] } };
+  'a2': [['theory', 'Paper 4 · structured (theory)']],
+  '9990': [['mcq', 'Knowledge check · multiple choice'], ['theory', 'Papers 1 and 2 · exam-style'], ['both', 'Knowledge check and exam-style · both']] };
+const STD = { '9701': { mcq: [40, 75], theory: [60, 75] }, '0620': { mcq: [40, 45], theory: [80, 75] }, 'a2': { theory: [100, 120] }, '9990': { mcq: [20, 20], theory: [60, 90] } };
 const paperName = (c, p) => ((PAPER_OPTS[c] || []).find(x => x[0] === p) || [0, ''])[1].split(' · ')[0];
 const typeLabel = t => ({ test: 'Test', quiz: 'Quiz', mock: 'Mock', read: 'Reading', task: 'Task', challenge: 'Challenge 🏆' }[t] || 'Task');
 const fmtDue = s => { const x = new Date(s); return x.toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) };
@@ -364,7 +365,7 @@ function setForm(body, myCs) {
    <div id="as-e" class="err hide" role="alert"></div><button class="btn y" id="as-go" style="margin-top:10px">Set assignment</button><span id="as-ok"></span></div>`;
   const course = () => $('#as-c').selectedOptions[0].dataset.course;
   const drawCh = () => { const c = course(); const titles = c === PAGE_COURSE ? (G.CH || []) : null;
-    const L22 = titles ? titles.map(x => [x[0], x[1]]) : Array.from({ length: c === 'a2' ? 15 : 22 }, (_, i) => [i + 1, 'Chapter ' + (i + 1) + (c === 'a2' ? ' (topic ' + (23 + i) + ')' : '')]);
+    const L22 = titles ? titles.map(x => [x[0], x[1]]) : Array.from({ length: c === 'a2' ? 15 : c === '9990' ? 21 : 22 }, (_, i) => [i + 1, 'Chapter ' + (i + 1) + (c === 'a2' ? ' (topic ' + (23 + i) + ')' : '')]);
     $('#as-ch').innerHTML = L22.map(([n, t]) => `<label class="sc-chip"><input type="checkbox" value="${n}"> ${n}. ${esc(t)}</label>`).join('');
     $('#as-p').innerHTML = (PAPER_OPTS[c] || []).map(([k, t]) => `<option value="${k}">${t}</option>`).join(''); syncT() };
   const syncT = () => { const t = $('#as-t').value, p = $('#as-p').value; $('#as-test').style.display = t === 'test' ? '' : 'none'; $('#as-chal').style.display = t === 'challenge' ? '' : 'none'; $('#as-mw').style.display = p === 'mcq' || p === 'both' ? '' : 'none'; $('#as-tw').style.display = p === 'theory' || p === 'both' ? '' : 'none';

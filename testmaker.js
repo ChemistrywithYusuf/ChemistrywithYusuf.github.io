@@ -10,7 +10,8 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 const COURSES = {
   '9701': { name: 'AS Level Chemistry 9701', dir: 'data/', n: 22, mcqMin: 75 / 40, markMin: 75 / 60, booklet: true },
   '0620': { name: 'IGCSE Chemistry 0620', dir: 'data/0620/', n: 22, mcqMin: 45 / 40, markMin: 75 / 80, booklet: false },
-  'a2': { name: 'A Level Chemistry 9701 (Paper 4)', dir: 'data/a2/', n: 15, mcqMin: 0, markMin: 120 / 100, booklet: true }
+  'a2': { name: 'A Level Chemistry 9701 (Paper 4)', dir: 'data/a2/', n: 15, mcqMin: 0, markMin: 120 / 100, booklet: true },
+  '9990': { name: 'AS Level Psychology 9990', dir: 'data/9990/', n: 21, mcqMin: 1, markMin: 90 / 60, booklet: true }
 };
 const DIFFS = ['Easy', 'Medium', 'Hard'];
 const DATA = {};

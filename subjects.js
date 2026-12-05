@@ -10,23 +10,33 @@ window.SUBJECTS = [
       { id: '0620', name: 'IGCSE Chemistry 0620', short: 'IGCSE · 0620', url: 'igcse.html#home' },
       { id: 'a2', name: 'A Level Chemistry 9701, Paper 4', short: 'A Level · Paper 4', url: 'alevel.html#home' }
     ]
+  },
+  {
+    id: 'psychology', name: 'Psychology', color: '#0f766e', art: 'Psychology',
+    blurb: 'The four approaches, all 12 core studies, research methods labs and exam-style practice.',
+    courses: [
+      { id: '9990', name: 'AS Level Psychology 9990', short: 'AS Level · 9990', url: 'psych-as.html#home' },
+      { id: 'psy-ig', name: 'IGCSE Psychology 0266', short: 'IGCSE · 0266', url: '', soon: true },
+      { id: 'psy-a2', name: 'A Level Psychology 9990', short: 'A Level · 9990', url: '', soon: true }
+    ]
   }
 ];
-window.SUBJECT = 'chemistry'; // the subject this page belongs to
+window.SUBJECT = /psych/i.test(location.pathname) ? 'psychology' : 'chemistry'; // the subject this page belongs to
 
 (function () {
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const cur = () => SUBJECTS.find(s => s.id === SUBJECT) || SUBJECTS[0];
   // courses this person may open (null = all, e.g. admin); comes from the school system
   const allowed = () => { try { return window.CYS && CYS.allowedCourses ? CYS.allowedCourses() : null } catch (e) { return null } };
-  const ok = c => { const a = allowed(); return !a || a.includes(c.id) };
+  const ok = c => { if (c.soon) return false; const a = allowed(); return !a || a.includes(c.id) };
 
   // header: course menu grouped by subject, subject name under the hub name
   function header() {
     const sel = document.getElementById('coursesel'); if (!sel) return; if (sel.dataset.subj) { try { window.CYS && CYS.restrictUI && CYS.restrictUI() } catch (e) { } return; }
     const v = sel.value; sel.dataset.subj = 1;
-    sel.innerHTML = SUBJECTS.map(s => `<optgroup label="${esc(s.name)}">${s.courses.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</optgroup>`).join('');
+    sel.innerHTML = SUBJECTS.map(s => `<optgroup label="${esc(s.name)}">${s.courses.map(c => `<option value="${c.id}"${c.soon ? ' disabled data-soon="1"' : ''}>${esc(c.name)}${c.soon ? ' (coming soon)' : ''}</option>`).join('')}</optgroup>`).join('');
     sel.value = v;
+    sel.onchange = e => { const c = SUBJECTS.flatMap(x => x.courses).find(x => x.id === e.target.value); if (c && c.url) { const [pg, h] = c.url.split('#'); if (location.pathname.endsWith('/' + pg) || (pg === 'index.html' && /\/$/.test(location.pathname))) location.hash = '#' + (h || 'home'); else location.href = c.url } };
     try { window.CYS && CYS.restrictUI && CYS.restrictUI() } catch (e) { }
     const b = document.querySelector('a.brand'); if (b) { b.href = '#subjects'; b.title = 'All subjects'; }
   }
@@ -38,7 +48,7 @@ window.SUBJECT = 'chemistry'; // the subject this page belongs to
       <div class="subj-grid">${SUBJECTS.map(s => `<article class="subj-card${s.courses.some(ok) ? '' : ' off'}" style="--sc:${s.color}"${s.courses.some(ok) ? '' : ' aria-disabled="true"'}>
         <div class="subj-art" aria-hidden="true">${art(s)}</div>
         <div class="subj-body"><h2>${esc(s.name)}</h2><p>${esc(s.blurb)}</p>
-        <div class="subj-courses">${s.courses.map(c => ok(c) ? `<a class="subj-course" href="${c.url}"><b>${esc(c.short)}</b><span>${esc(c.name)}</span></a>` : `<span class="subj-course off" aria-disabled="true" title="Not assigned to you"><b>${esc(c.short)}</b><span>${esc(c.name)} · not assigned</span></span>`).join('')}</div></div>
+        <div class="subj-courses">${s.courses.map(c => ok(c) ? `<a class="subj-course" href="${c.url}"><b>${esc(c.short)}</b><span>${esc(c.name)}</span></a>` : `<span class="subj-course off" aria-disabled="true" title="${c.soon ? 'Coming soon' : 'Not assigned to you'}"><b>${esc(c.short)}</b><span>${esc(c.name)} · ${c.soon ? 'coming soon' : 'not assigned'}</span></span>`).join('')}</div></div>
       </article>`).join('')}
       <article class="subj-card subj-soon"><div class="subj-body"><h2>More subjects</h2><p>New subjects will appear here as they are added.</p></div></article></div>`;
   }
