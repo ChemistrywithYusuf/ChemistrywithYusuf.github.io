@@ -11,7 +11,8 @@ const COURSES = {
   '9701': { name: 'AS Level Chemistry 9701', dir: 'data/', n: 22, mcqMin: 75 / 40, markMin: 75 / 60, booklet: true },
   '0620': { name: 'IGCSE Chemistry 0620', dir: 'data/0620/', n: 22, mcqMin: 45 / 40, markMin: 75 / 80, booklet: false },
   'a2': { name: 'A Level Chemistry 9701 (Paper 4)', dir: 'data/a2/', n: 15, mcqMin: 0, markMin: 120 / 100, booklet: true },
-  '9990': { name: 'AS Level Psychology 9990', dir: 'data/psy-', n: 21, mcqMin: 1, markMin: 90 / 60, booklet: true }
+  '9990': { name: 'AS Level Psychology 9990', dir: 'data/psy-', n: 21, mcqMin: 1, markMin: 90 / 60, booklet: true },
+  '9709': { name: 'AS Level Mathematics 9709', dir: 'm9709-', n: 24, mcqMin: 1, markMin: 75 / 50, booklet: true }
 };
 const DIFFS = ['Easy', 'Medium', 'Hard'];
 const DATA = {};
@@ -193,9 +194,38 @@ function markUsed() { const u = used(); ST.items.forEach(id => u.add(ST.course +
 // block: {p:[runs], align, size, bold, after, before, keep, pb, indent, right (right-aligned mark at end), line(bool answer line), shade}
 //        {table:{rows:[[cell]], head:bool, widths:[fractions]}}  cell = [blocks]   ·   {svg:'<svg…>'}
 const R = (t, f) => Object.assign({ t: String(t) }, f || {});
+/* LaTeX ($…$) to simple HTML with superscripts and subscripts, so maths questions print and export to Word cleanly */
+const TEXSYM = { pi: 'π', theta: 'θ', alpha: 'α', beta: 'β', mu: 'μ', sigma: 'σ', Sigma: 'Σ', sum: 'Σ', lambda: 'λ', phi: 'φ', omega: 'ω', Delta: 'Δ', delta: 'δ', le: '≤', leq: '≤', ge: '≥', geq: '≥', lt: '<', gt: '>', ne: '≠', neq: '≠', times: '×', div: '÷', pm: '±', mp: '∓', cdot: '·', circ: '°', infty: '∞', int: '∫', in: '∈', equiv: '≡', approx: '≈', Rightarrow: '⇒', Leftrightarrow: '⇔', to: '→', mapsto: '↦', mid: '|', prime: '′', ldots: '…', dots: '…', cup: '∪', cap: '∩', quad: ' ', qquad: '  ' };
+function texGroup(s, i) { if (s[i] === '\\') { const m = /^\\([a-zA-Z]+|.)/.exec(s.slice(i)); if (m) return [m[0], i + m[0].length] } if (s[i] !== '{') return [s[i] || '', i + 1]; let d = 0, j = i; for (; j < s.length; j++) { if (s[j] === '{') d++; else if (s[j] === '}' && --d === 0) break } return [s.slice(i + 1, j), j + 1] }
+function texHTML(t) {
+  let o = '', i = 0;
+  while (i < t.length) {
+    const c = t[i];
+    if (c === '\\') {
+      const m = /^\\([a-zA-Z]+|[^a-zA-Z])/.exec(t.slice(i)); if (!m) { i++; continue } const w = m[1]; i += m[0].length;
+      if (w === 'frac' || w === 'tfrac' || w === 'dfrac') { const [a, j] = texGroup(t, i); const [b, k] = texGroup(t, j); i = k; const A = texHTML(a), B = texHTML(b); o += (a.length > 1 && /[+\-−]/.test(a) ? '(' + A + ')' : A) + '/' + (b.length > 1 && /[+\-−\s]/.test(b) ? '(' + B + ')' : B) }
+      else if (w === 'sqrt') { let n = ''; if (t[i] === '[') { const e = t.indexOf(']', i); n = t.slice(i + 1, e); i = e + 1 } const [a, j] = texGroup(t, i); i = j; o += (n ? '<sup>' + n + '</sup>' : '') + '√' + (a.length > 1 ? '(' + texHTML(a) + ')' : texHTML(a)) }
+      else if (w === 'binom') { const [a, j] = texGroup(t, i); const [b, k] = texGroup(t, j); i = k; o += '<sup>' + texHTML(a) + '</sup>C<sub>' + texHTML(b) + '</sub>' }
+      else if (w === 'mathbb') { const [a, j] = texGroup(t, i); i = j; o += ({ R: 'ℝ', N: 'ℕ', Z: 'ℤ' })[a] || a }
+      else if (w === 'text' || w === 'mathrm' || w === 'textbf' || w === 'operatorname') { const [a, j] = texGroup(t, i); i = j; o += texHTML(a) }
+      else if (w === 'begin' || w === 'end') { const [a, j] = texGroup(t, i); i = j; o += a === 'pmatrix' ? (w === 'begin' ? '(' : ')') : '' }
+      else if (w === 'left' || w === 'right' || w === 'displaystyle' || w === ',' || w === ';' || w === '!' || w === ' ') { if (w === ',' || w === ';' || w === ' ') o += ' ' }
+      else if (w === '\\') o += ', ';
+      else if (TEXSYM[w]) o += TEXSYM[w];
+      else if (/^[a-zA-Z]+$/.test(w)) o += w + (/[A-Za-z0-9(]/.test(t[i] || '') || t[i] === ' ' ? ' ' : ''); else o += w;
+    } else if (c === '^' || c === '_') { const [a, j] = texGroup(t, i + 1); i = j; const tag = c === '^' ? 'sup' : 'sub'; o += `<${tag}>${texHTML(a)}</${tag}>` }
+    else if (c === '{' || c === '}') i++;
+    else if (c === '&') { o += ' '; i++ }
+    else if (c === '-') { o += '−'; i++ }
+    else { o += c === '<' ? '&lt;' : c === '>' ? '&gt;' : c; i++ }
+  }
+  return o;
+}
+function texToHTML(h) { return String(h || '').indexOf('$') < 0 ? h : String(h).replace(/\$\$([\s\S]+?)\$\$|\$([^$]+)\$/g, (m, a, b) => texHTML(a || b)) }
+window.texToHTML = texToHTML;
 function htmlBlocks(html, base) {
   const out = []; let cur = [];
-  const doc = new DOMParser().parseFromString('<div>' + (html || '') + '</div>', 'text/html');
+  const doc = new DOMParser().parseFromString('<div>' + texToHTML(html || '') + '</div>', 'text/html');
   const flush = () => { if (cur.length) out.push(Object.assign({ p: cur }, base || {})); cur = [] };
   const walk = (n, f) => {
     if (n.nodeType === 3) { const t = n.nodeValue.replace(/\s+/g, ' '); if (t) cur.push(R(t, f)); return }

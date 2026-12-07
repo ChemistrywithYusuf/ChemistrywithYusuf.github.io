@@ -1,6 +1,6 @@
 /* Chemistry with Yusuf: game arcade (Beat the Clock, Chemistry Millionaire, Match-Up, Head-to-Head) + XP, levels, badges.
    Uses the site's own question data through window.CY (exposed by index.html). */
-const SUBJ_NAME = window.SUBJECT === 'psychology' ? 'Psychology' : 'Chemistry';
+const SUBJ_NAME = window.SUBJECT === 'psychology' ? 'Psychology' : window.SUBJECT === 'mathematics' ? 'Mathematics' : 'Chemistry';
 (function () {
 'use strict';
 const CSS = `
@@ -79,7 +79,7 @@ const BADGES = [
   ['first', '🎮', 'First game', 'Finish any game'],
   ['streak5', '🔥', 'On fire', 'Get 5 right in a row'],
   ['streak10', '☄️', 'Unstoppable', 'Get 10 right in a row'],
-  ['clock15', '⏱️', (window.SUBJECT==='psychology'?'Speed thinker':'Speed chemist'), 'Score 15+ correct in Beat the Clock'],
+  ['clock15', '⏱️', (window.SUBJECT==='psychology'?'Speed thinker':window.SUBJECT==='mathematics'?'Speed mathematician':'Speed chemist'), 'Score 15+ correct in Beat the Clock'],
   ['ladder5', '🪜', 'Halfway up', 'Reach rung 5 in Millionaire'],
   ['ladder10', '🏆', 'Millionaire', 'Win all 10 rungs'],
   ['match0', '🧩', 'Perfect match', 'Finish Match-Up with no mistakes'],

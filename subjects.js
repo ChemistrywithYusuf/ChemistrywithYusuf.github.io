@@ -19,9 +19,18 @@ window.SUBJECTS = [
       { id: 'psy-ig', name: 'IGCSE Psychology 0266', short: 'IGCSE · 0266', url: '', soon: true },
       { id: 'psy-a2', name: 'A Level Psychology 9990', short: 'A Level · 9990', url: '', soon: true }
     ]
+  },
+  {
+    id: 'mathematics', name: 'Mathematics', color: '#1d4ed8', art: 'Mathematics',
+    blurb: 'Pure Mathematics 1 and 2, Mechanics and Statistics, organised paper by paper, with interactive graphs and exam-style practice.',
+    courses: [
+      { id: '9709', name: 'AS Level Mathematics 9709', short: 'AS Level · 9709', url: 'maths-as.html#home' },
+      { id: 'm-ig', name: 'IGCSE Mathematics 0580', short: 'IGCSE · 0580', url: '', soon: true },
+      { id: 'm-a2', name: 'A Level Mathematics 9709', short: 'A Level · 9709', url: '', soon: true }
+    ]
   }
 ];
-window.SUBJECT = /psych/i.test(location.pathname) ? 'psychology' : 'chemistry'; // the subject this page belongs to
+window.SUBJECT = /psych/i.test(location.pathname) ? 'psychology' : /maths/i.test(location.pathname) ? 'mathematics' : 'chemistry'; // the subject this page belongs to
 
 (function () {
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
