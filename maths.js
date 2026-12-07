@@ -3,7 +3,8 @@ window.EMBEL = window.EMBEL || [];
 (function () {
 'use strict';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const PAPER = { p1: ['Paper 1 · Pure Mathematics 1', '#1d4ed8', 1, 8], p2: ['Paper 2 · Pure Mathematics 2', '#7c3aed', 9, 14], p4: ['Paper 4 · Mechanics', '#c2410c', 15, 19], p5: ['Paper 5 · Probability & Statistics 1', '#047857', 20, 24] };
+const CFG = window.MATHS_CFG || { key: 'cy9709', areas: [['p1', 'Paper 1 · Pure Mathematics 1', '#1d4ed8'], ['p2', 'Paper 2 · Pure Mathematics 2', '#7c3aed'], ['p4', 'Paper 4 · Mechanics', '#c2410c']], papers: [['p1', 1, 8], ['p2', 9, 14], ['p4', 15, 19]] };
+const PAPER = {}; CFG.areas.forEach(([k, name, col]) => { const p = CFG.papers.find(x => x[0] === k) || [k, 1, 0]; PAPER[k] = [name, col, p[1], p[2]] });
 
 /* ---------- KaTeX: render $…$ and $$…$$ wherever new content appears ---------- */
 let busy = false, queued = false;
@@ -34,7 +35,7 @@ const css = `.katex{font-size:1.06em}.katex-display{margin:.6em 0;overflow-x:aut
 const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
 function cards() {
-  let P = {}; try { P = JSON.parse(localStorage.getItem('cy9709') || '{}') } catch (e) { }
+  let P = {}; try { P = JSON.parse(localStorage.getItem(CFG.key) || '{}') } catch (e) { }
   const done = n => !!(P.done || {})[n];
   return `<section class="m-cards">${Object.entries(PAPER).map(([k, [name, col, a, b]]) => {
     const tot = b - a + 1; let d = 0; for (let n = a; n <= b; n++) if (done(n)) d++;
@@ -298,4 +299,66 @@ SIMS.normal = el => { const B = box(el); const V = sliders(B.ctl, [['mu', 'μ', 
     B.pic.innerHTML = F.svg(`<path d="${shade}" fill="#1d4ed8" fill-opacity=".3"/>` + F.curve(f, '#1d4ed8'));
     const za = (a - mu) / s, zb = (b - mu) / s;
     B.out.innerHTML = `$X\\sim N(${mu},${f3(s * s)})$ · $z_a=\\frac{${a}-${mu}}{${s}}$ = <b>${f3(za)}</b>, $z_b$ = <b>${f3(zb)}</b><br>$P(${a}\\lt X\\lt ${b})=\\Phi(${f3(zb)})-\\Phi(${f3(za)})$ = <b>${(Phi(zb) - Phi(za)).toFixed(4)}</b> · $P(X>${b})$ = <b>${(1 - Phi(zb)).toFixed(4)}</b>` } draw() };
+
+/* 23. Vector explorer */
+SIMS.vectors = el => { const B = box(el); const V = sliders(B.ctl, [['a1', 'a: x', -5, 5, 1, 3], ['a2', 'a: y', -5, 5, 1, 1], ['b1', 'b: x', -5, 5, 1, 1], ['b2', 'b: y', -5, 5, 1, 4]], draw);
+  function draw() { const { a1, a2, b1, b2 } = V; const F = frame(-8, 8, -8, 8); const ar = (x, y, c) => `<line x1="${F.X(0)}" y1="${F.Y(0)}" x2="${F.X(x)}" y2="${F.Y(y)}" stroke="${c}" stroke-width="3"/>` + F.dot(x, y, c, 4);
+    const dot = a1 * b1 + a2 * b2, ma = Math.hypot(a1, a2), mb = Math.hypot(b1, b2), ang = ma && mb ? Math.acos(Math.max(-1, Math.min(1, dot / (ma * mb)))) * 180 / Math.PI : NaN;
+    B.pic.innerHTML = F.svg(ar(a1, a2, '#1d4ed8') + ar(b1, b2, '#c2410c') + ar(a1 + b1, a2 + b2, '#047857') + `<line x1="${F.X(a1)}" y1="${F.Y(a2)}" x2="${F.X(a1 + b1)}" y2="${F.Y(a2 + b2)}" stroke="#c2410c" stroke-dasharray="5 4"/>`);
+    B.out.innerHTML = `Blue $\\mathbf a$ = (${a1}, ${a2}), orange $\\mathbf b$ = (${b1}, ${b2}), green $\\mathbf a+\\mathbf b$ = (${a1 + b1}, ${a2 + b2})<br>$|\\mathbf a|$ = <b>${f3(ma)}</b> · $|\\mathbf b|$ = <b>${f3(mb)}</b> · $\\mathbf a\\cdot\\mathbf b$ = <b>${dot}</b> · angle = <b>${isFinite(ang) ? f3(ang) + '°' : '—'}</b>${dot === 0 && ma && mb ? ' (perpendicular)' : ''}` } draw() };
+
+/* 24. Slope field */
+SIMS.slope = el => { const B = box(el); const des = { "dy/dx = 0.5y": [(x, y) => .5 * y, (x0, y0) => x => y0 * Math.exp(.5 * (x - x0))], 'dy/dx = x/y': [(x, y) => x / y, (x0, y0) => x => Math.sign(y0) * Math.sqrt(Math.max(0, y0 * y0 + x * x - x0 * x0))], 'dy/dx = y/x²': [(x, y) => y / (x * x), (x0, y0) => x => x > 0 ? y0 * Math.exp(1 / x0 - 1 / x) : NaN] };
+  const sel = document.createElement('div'); sel.className = 'row'; sel.innerHTML = `<label>Equation <select>${Object.keys(des).map((k, i) => `<option value="${i}">${k.split('  ')[0]}</option>`).join('')}</select></label>`; B.ctl.appendChild(sel); sel.querySelector('select').onchange = draw;
+  const V = sliders(B.ctl, [['x0', 'start x₀', .5, 3, .5, 1], ['y0', 'start y₀', -3, 3, .5, 1]], draw);
+  function draw() { const [f, sol] = Object.values(des)[+sel.querySelector('select').value]; const F = frame(0, 4, -4, 4); let seg = '';
+    for (let x = .25; x < 4; x += .35) for (let y = -3.75; y < 4; y += .5) { const m = f(x, y); if (!isFinite(m)) continue; const d = .14 / Math.sqrt(1 + m * m); seg += `<line x1="${F.X(x - d)}" y1="${F.Y(y - m * d)}" x2="${F.X(x + d)}" y2="${F.Y(y + m * d)}" stroke="#94a3b8" stroke-width="1.4"/>` }
+    const y0 = V.y0 || .5; B.pic.innerHTML = F.svg(seg + F.curve(sol(V.x0, y0), '#c2410c', 2.5, .05, 4) + F.dot(V.x0, y0, '#1d4ed8'));
+    B.out.innerHTML = `Grey segments show the gradient $\\frac{dy}{dx}$ at each point. The orange curve is the particular solution through (${V.x0}, ${y0}).` } draw() };
+
+/* 25. Argand diagram */
+SIMS.argand = el => { const B = box(el); const V = sliders(B.ctl, [['a', 'z₁ real', -4, 4, .5, 2], ['b', 'z₁ imag', -4, 4, .5, 1], ['c', 'z₂ real', -4, 4, .5, -1], ['d', 'z₂ imag', -4, 4, .5, 2]], draw);
+  function draw() { const { a, b, c, d } = V; const pr = [a * c - b * d, a * d + b * c], m2 = c * c + d * d, q = m2 ? [(a * c + b * d) / m2, (b * c - a * d) / m2] : [NaN, NaN]; const F = frame(-8, 8, -8, 8);
+    const pt = (x, y, col, l) => isFinite(x) ? F.dot(x, y, col, 5) + `<text x="${F.X(x) + 7}" y="${F.Y(y) - 7}" font-size="12" fill="${col}">${l}</text>` : '';
+    const mod = (x, y) => f3(Math.hypot(x, y)), arg = (x, y) => f3(Math.atan2(y, x));
+    B.pic.innerHTML = F.svg(pt(a, b, '#1d4ed8', 'z₁') + pt(c, d, '#c2410c', 'z₂') + pt(a + c, b + d, '#047857', 'z₁+z₂') + pt(pr[0], pr[1], '#7c3aed', 'z₁z₂') + pt(q[0], q[1], '#b45309', 'z₁/z₂'));
+    B.out.innerHTML = `$|z_1|$ = <b>${mod(a, b)}</b>, $\\arg z_1$ = <b>${arg(a, b)}</b> · $|z_2|$ = <b>${mod(c, d)}</b>, $\\arg z_2$ = <b>${arg(c, d)}</b> (radians)<br>$z_1z_2$ = <b>${f3(pr[0])} ${pr[1] < 0 ? '−' : '+'} ${f3(Math.abs(pr[1]))}i</b>: modulus ${mod(pr[0], pr[1])}, argument ${arg(pr[0], pr[1])} — moduli multiply, arguments add.` } draw() };
+
+/* 26. Poisson distribution */
+SIMS.poisson = el => { const B = box(el); const V = sliders(B.ctl, [['l', 'λ', .5, 25, .5, 3], ['k', 'shade X ≤', 0, 40, 1, 2]], draw);
+  function draw() { const { l } = V, N = Math.max(12, Math.ceil(l + 4 * Math.sqrt(l))), k = Math.min(V.k, N); const P = [Math.exp(-l)]; for (let r = 1; r <= N; r++) P[r] = P[r - 1] * l / r; const F = frame(-1, N + 1, 0, Math.max(...P) * 1.15);
+    B.pic.innerHTML = F.svg(P.map((v, r) => `<rect x="${F.X(r) - 4}" y="${F.Y(v)}" width="8" height="${F.Y(0) - F.Y(v)}" fill="${r <= k ? '#c2410c' : '#1d4ed8'}" fill-opacity=".75"/>`).join(''));
+    const cum = P.slice(0, k + 1).reduce((s, v) => s + v, 0);
+    B.out.innerHTML = `$X\\sim\\mathrm{Po}(${l})$: mean = variance = <b>${l}</b><br>$P(X=${k})$ = <b>${P[k].toFixed(4)}</b> · $P(X\\le${k})$ = <b>${cum.toFixed(4)}</b> · $P(X\\ge${k + 1})$ = <b>${(1 - cum).toFixed(4)}</b>${l > 15 ? '<br>λ > 15: a normal approximation N(λ, λ) would be reasonable.' : ''}` } draw() };
+
+/* 27. Probability density explorer */
+SIMS.pdf = el => { const B = box(el); const fs = { 'f(x) = x²/9, 0 ≤ x ≤ 3': [x => x * x / 9, 0, 3], 'f(x) = 3(4 − x²)/16, 0 ≤ x ≤ 2': [x => 3 * (4 - x * x) / 16, 0, 2], 'f(x) = x/2, 0 ≤ x ≤ 2': [x => x / 2, 0, 2], 'f(x) = 3/x⁴, x ≥ 1': [x => 3 / x ** 4, 1, 6] };
+  const sel = document.createElement('div'); sel.className = 'row'; sel.innerHTML = `<label>Density <select>${Object.keys(fs).map((k, i) => `<option value="${i}">${k}</option>`).join('')}</select></label>`; B.ctl.appendChild(sel); sel.querySelector('select').onchange = draw;
+  const V = sliders(B.ctl, [['p', 'shade from a (fraction of range)', 0, 1, .05, .3], ['q', 'to b (fraction of range)', 0, 1, .05, .7]], draw);
+  const integ = (f, a, b, n = 4000) => { let s = 0; const h = (b - a) / n; for (let i = 0; i < n; i++) s += f(a + (i + .5) * h) * h; return s };
+  function draw() { const [f, lo, hi] = Object.values(fs)[+sel.querySelector('select').value]; const a = lo + (hi - lo) * Math.min(V.p, V.q), b = lo + (hi - lo) * Math.max(V.p, V.q); const top = Math.max(...[...Array(50)].map((_, i) => f(lo + (hi - lo) * i / 49)));
+    const F = frame(lo - .2, hi + .2, 0, top * 1.2); let sh = `M${F.X(a)} ${F.Y(0)}`; for (let i = 0; i <= 80; i++) { const x = a + (b - a) * i / 80; sh += `L${F.X(x)} ${F.Y(f(x))}` } sh += `L${F.X(b)} ${F.Y(0)}Z`;
+    const H = hi === 6 ? 400 : hi; const mean = integ(x => x * f(x), lo, H, 20000); let m = lo, acc = 0; const h = (H - lo) / 20000; while (acc < .5 && m < H) { acc += f(m + h / 2) * h; m += h }
+    B.pic.innerHTML = F.svg(`<path d="${sh}" fill="#1d4ed8" fill-opacity=".3"/>` + F.curve(f, '#1d4ed8', 2.5, lo, hi) + `<line x1="${F.X(m)}" y1="${F.Y(0)}" x2="${F.X(m)}" y2="${F.Y(f(m))}" stroke="#c2410c" stroke-width="2" stroke-dasharray="5 4"/>`);
+    B.out.innerHTML = `$P(${f2(a)}\\lt X\\lt ${f2(b)})$ = <b>${integ(f, a, b).toFixed(4)}</b> · mean $E(X)$ = <b>${f3(mean)}</b> · median (dashed) = <b>${f3(m)}</b>` } draw() };
+
+/* 28. Central Limit Theorem */
+SIMS.clt = el => { const B = box(el); const V = sliders(B.ctl, [['n', 'sample size n', 1, 50, 1, 2]], draw); const row = document.createElement('div'); row.className = 'row'; row.innerHTML = '<button class="btn sm" type="button">Draw 2000 new samples</button>'; B.ctl.appendChild(row); row.querySelector('button').onclick = draw;
+  function draw() { const n = V.n, draw1 = () => -Math.log(1 - Math.random()) * 2; const means = [...Array(2000)].map(() => { let s = 0; for (let i = 0; i < n; i++) s += draw1(); return s / n });
+    const bins = Array(30).fill(0), lo = 0, hi = 6; means.forEach(m => { const k = Math.floor((m - lo) / (hi - lo) * 30); if (k >= 0 && k < 30) bins[k]++ }); const F = frame(lo, hi, 0, Math.max(...bins) / 2000 / .2 * 1.15);
+    const sd = 2 / Math.sqrt(n), nd = x => Math.exp(-((x - 2) ** 2) / (2 * sd * sd)) / (sd * Math.sqrt(2 * Math.PI));
+    B.pic.innerHTML = F.svg(bins.map((c, i) => `<rect x="${F.X(lo + i * .2)}" y="${F.Y(c / 2000 / .2)}" width="${F.X(.2) - F.X(0)}" height="${F.Y(0) - F.Y(c / 2000 / .2)}" fill="#1d4ed8" fill-opacity=".35" stroke="#1d4ed8" stroke-width=".5"/>`).join('') + F.curve(nd, '#c2410c', 2.5));
+    const mu = means.reduce((a, b) => a + b, 0) / 2000; B.out.innerHTML = `Population: skewed (exponential), mean 2, s.d. 2. Histogram: 2000 sample means with n = ${n}. Orange: $N\\!\\left(2,\\frac{4}{${n}}\\right)$.<br>Mean of the sample means <b>${f3(mu)}</b> · predicted s.d. $\\frac{\\sigma}{\\sqrt{n}}$ = <b>${f3(sd)}</b>` } draw() };
+
+/* 29. Hypothesis test visualiser */
+SIMS.htest = el => { const B = box(el); const V = sliders(B.ctl, [['mu', 'μ₀ (null mean)', 480, 520, 1, 500], ['s', 'σ', 1, 20, 1, 6], ['n', 'n', 4, 100, 1, 36], ['x', 'observed x̄', 480, 520, .1, 498.1], ['a', 'significance level %', 1, 10, 1, 5]], draw);
+  const tail = document.createElement('div'); tail.className = 'row chips'; tail.innerHTML = '<button class="on" data-t="2">two-tailed</button><button data-t="l">H₁: μ < μ₀</button><button data-t="u">H₁: μ > μ₀</button>'; B.ctl.appendChild(tail); let T = '2';
+  tail.querySelectorAll('button').forEach(b => b.onclick = () => { T = b.dataset.t; tail.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); draw() });
+  const zinv = p => { let lo = -6, hi = 6; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; (Phi(m) < p ? lo = m : hi = m) } return (lo + hi) / 2 };
+  function draw() { const { mu, s, n, x, a } = V, se = s / Math.sqrt(n), z = (x - mu) / se, al = a / 100; const zc = T === '2' ? zinv(1 - al / 2) : zinv(1 - al);
+    const rej = T === '2' ? Math.abs(z) > zc : T === 'l' ? z < -zc : z > zc; const F = frame(-4, 4, 0, .45); const nd = t => Math.exp(-t * t / 2) / Math.sqrt(2 * Math.PI);
+    const shade = (a0, b0) => { let d = `M${F.X(a0)} ${F.Y(0)}`; for (let i = 0; i <= 60; i++) { const t = a0 + (b0 - a0) * i / 60; d += `L${F.X(t)} ${F.Y(nd(t))}` } return `<path d="${d}L${F.X(b0)} ${F.Y(0)}Z" fill="#c2410c" fill-opacity=".4"/>` };
+    const regs = (T !== 'u' ? shade(-4, T === '2' ? -zc : -zc) : '') + (T !== 'l' ? shade(zc, 4) : '');
+    B.pic.innerHTML = F.svg(regs + F.curve(nd, '#1d4ed8') + `<line x1="${F.X(Math.max(-4, Math.min(4, z)))}" y1="${F.Y(0)}" x2="${F.X(Math.max(-4, Math.min(4, z)))}" y2="${F.Y(.42)}" stroke="#047857" stroke-width="3"/>`);
+    B.out.innerHTML = `Test statistic $z=\\frac{\\bar x-\\mu_0}{\\sigma/\\sqrt{n}}$ = <b>${f3(z)}</b> (green) · critical value${T === '2' ? 's' : ''} <b>${T === '2' ? '±' : T === 'l' ? '−' : ''}${f3(zc)}</b> (orange region)<br>${rej ? '<b>Reject H₀</b>: there is sufficient evidence at the ' + a + '% level.' : '<b>Do not reject H₀</b>: there is insufficient evidence at the ' + a + '% level.'}` } draw() };
 })();

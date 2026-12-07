@@ -22,11 +22,11 @@ window.SUBJECTS = [
   },
   {
     id: 'mathematics', name: 'Mathematics', color: '#1d4ed8', art: 'Mathematics',
-    blurb: 'Pure Mathematics 1 and 2, Mechanics and Statistics, organised paper by paper, with interactive graphs and exam-style practice.',
+    blurb: 'AS Level (Papers 1, 2 and 4) and A Level (Papers 3, 5 and 6), organised paper by paper, with interactive graphs and exam-style practice.',
     courses: [
       { id: '9709', name: 'AS Level Mathematics 9709', short: 'AS Level · 9709', url: 'maths-as.html#home' },
       { id: 'm-ig', name: 'IGCSE Mathematics 0580', short: 'IGCSE · 0580', url: '', soon: true },
-      { id: 'm-a2', name: 'A Level Mathematics 9709', short: 'A Level · 9709', url: '', soon: true }
+      { id: '9709a', name: 'A Level Mathematics 9709', short: 'A Level · 9709', url: 'maths-a2.html#home' }
     ]
   }
 ];
