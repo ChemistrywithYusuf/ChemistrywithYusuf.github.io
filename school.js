@@ -362,19 +362,31 @@ function setForm(body, myCs) {
     <div id="as-own"></div><button class="btn alt sm" type="button" id="as-addq">+ Write my own question</button></div>
    <label for="as-i">Instructions (optional)</label><textarea id="as-i" rows="2" class="sqa"></textarea>
    <p class="small muted" id="as-chl">Chapters (leave all unticked to use every chapter)</p><div class="sc-chips" id="as-ch"></div>
+   <div id="as-pv"><button class="btn alt" type="button" id="as-prev" style="margin-top:10px">Preview and edit the questions</button><span class="small muted"> See exactly what students will get, and replace, remove or add questions.</span><div id="as-qs"></div></div>
    <div id="as-e" class="err hide" role="alert"></div><button class="btn y" id="as-go" style="margin-top:10px">Set assignment</button><span id="as-ok"></span></div>`;
+  let ED = null; const edReset = () => { ED = null; const q = $('#as-qs'); if (q) q.innerHTML = '' };
   const course = () => $('#as-c').selectedOptions[0].dataset.course;
   const drawCh = () => { const c = course(); const titles = c === PAGE_COURSE ? (G.CH || []) : null;
     const L22 = titles ? titles.map(x => [x[0], x[1]]) : Array.from({ length: c === 'a2' ? 15 : c === '9990' ? 21 : 22 }, (_, i) => [i + 1, 'Chapter ' + (i + 1) + (c === 'a2' ? ' (topic ' + (23 + i) + ')' : '')]);
     $('#as-ch').innerHTML = L22.map(([n, t]) => `<label class="sc-chip"><input type="checkbox" value="${n}"> ${n}. ${esc(t)}</label>`).join('');
     $('#as-p').innerHTML = (PAPER_OPTS[c] || []).map(([k, t]) => `<option value="${k}">${t}</option>`).join(''); syncT() };
-  const syncT = () => { const t = $('#as-t').value, p = $('#as-p').value; $('#as-test').style.display = t === 'test' ? '' : 'none'; $('#as-chal').style.display = t === 'challenge' ? '' : 'none'; $('#as-mw').style.display = p === 'mcq' || p === 'both' ? '' : 'none'; $('#as-tw').style.display = p === 'theory' || p === 'both' ? '' : 'none';
+  const syncT = () => { const t = $('#as-t').value, p = $('#as-p').value; edReset(); $('#as-pv').style.display = t === 'test' || t === 'challenge' ? '' : 'none'; $('#as-test').style.display = t === 'test' ? '' : 'none'; $('#as-chal').style.display = t === 'challenge' ? '' : 'none'; $('#as-mw').style.display = p === 'mcq' || p === 'both' ? '' : 'none'; $('#as-tw').style.display = p === 'theory' || p === 'both' ? '' : 'none';
     const st = STD[course()] || {}; let m = 0; if ((p === 'mcq' || p === 'both') && st.mcq) m += +$('#as-mq').value * st.mcq[1] / st.mcq[0]; if ((p === 'theory' || p === 'both') && st.theory) m += +$('#as-tq').value * 9 * st.theory[1] / st.theory[0];
     $('#as-tn').textContent = $('#as-time').value === '-1' ? `about ${Math.max(1, Math.round(m))} min, scaled from the real exam` : '' };
   $('#as-addq').onclick = () => { const k = app().querySelectorAll('.as-oq').length; const el = document.createElement('div'); el.className = 'as-oq card'; el.style.cssText = 'margin:8px 0;padding:10px 12px';
     el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b>My question ${k + 1}</b><button type="button" class="btn alt sm as-oqx" aria-label="Remove this question">✕</button></div><label>Question</label><textarea rows="2" class="sqa as-oqs" placeholder="Type the question"></textarea><div class="sc-form">${'ABCD'.split('').map(L => `<div><label>Option ${L}</label><input class="as-oqo" data-l="${L}"></div>`).join('')}<div><label>Correct answer</label><select class="as-oqa">${'ABCD'.split('').map(L => `<option>${L}</option>`).join('')}</select></div></div>`;
     el.querySelector('.as-oqx').onclick = () => el.remove(); $('#as-own').appendChild(el) };
-  $('#as-c').onchange = drawCh; $('#as-t').onchange = syncT; ['#as-p', '#as-mq', '#as-tq', '#as-time'].forEach(k => $(k).onchange = syncT); drawCh();
+  $('#as-c').onchange = drawCh; $('#as-t').onchange = syncT; ['#as-p', '#as-mq', '#as-tq', '#as-cq'].forEach(k => $(k).onchange = syncT); $('#as-time').onchange = () => { const k = ED; syncT(); if (k) { ED = k; drawEd() } }; drawCh();
+  $('#as-ch').onchange = edReset;
+  const startItems = (bank, c, t, p, ch) => { const pool = bank.filter(x => !ch.length || ch.includes(x.chapter)); const r = () => Math.random();
+    const pick = (L, k) => L.map(x => [r(), x]).sort((a, b) => a[0] - b[0]).slice(0, k).map(x => x[1]).sort((a, b) => a.chapter - b.chapter);
+    if (t === 'challenge') return pick(pool.filter(x => x.type === 'MCQ'), +$('#as-cq').value);
+    return [...pick(pool.filter(x => x.type === 'MCQ'), p === 'theory' ? 0 : +$('#as-mq').value), ...pick(pool.filter(x => x.type !== 'MCQ'), p === 'mcq' ? 0 : +$('#as-tq').value)] };
+  const drawEd = () => qEditor($('#as-qs'), ED.st, { bank: ED.bank, chapters: ED.ch, titles: titlesFor(ED.course, ED.bank), mcqOnly: ED.t === 'challenge' });
+  $('#as-prev').onclick = async () => { const c = myCs.find(x => x.id === $('#as-c').value), t = $('#as-t').value, p = $('#as-p').value, ch = [...app().querySelectorAll('#as-ch input:checked')].map(x => +x.value);
+    $('#as-qs').innerHTML = '<p class="muted">Loading questions…</p>'; let bank = []; try { bank = await bankFor(c.course) } catch (e) { }
+    if (!bank.length) { $('#as-qs').innerHTML = '<p class="muted">The question bank could not be loaded. Check your connection and try again.</p>'; return }
+    ED = { bank, ch, t, course: c.course, st: { items: startItems(bank, c, t, p, ch) } }; drawEd() };
   const dd = new Date(Date.now() + 7 * 864e5); dd.setHours(18, 0, 0, 0); $('#as-d').value = new Date(dd - dd.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
   $('#as-go').onclick = async () => {
     const er = $('#as-e'); er.classList.add('hide'); const t = $('#as-t').value, p = $('#as-p').value; const ch = [...app().querySelectorAll('#as-ch input:checked')].map(x => +x.value);
@@ -383,24 +395,101 @@ function setForm(body, myCs) {
     const c = myCs.find(x => x.id === $('#as-c').value);
     const title = $('#as-n').value.trim() || (t === 'test' ? paperName(c.course, p) + ' questions' : t === 'read' ? 'Read notes' : 'Task') + (ch.length ? ' · Ch ' + ch.join(', ') : '');
     const rec = { classId: c.id, course: c.course, type: t, title, chapters: ch, instructions: $('#as-i').value.trim(), due: new Date($('#as-d').value).toISOString(), createdBy: ME.id, createdByName: ME.name, createdAt: F.serverTimestamp() };
-    if (t === 'test') Object.assign(rec, { paper: p, nMcq: p === 'theory' ? 0 : +$('#as-mq').value, nTheory: p === 'mcq' ? 0 : +$('#as-tq').value, mins: +$('#as-time').value, retake: $('#as-rt').checked });
+    if (t === 'test') { Object.assign(rec, { paper: p, nMcq: p === 'theory' ? 0 : +$('#as-mq').value, nTheory: p === 'mcq' ? 0 : +$('#as-tq').value, mins: +$('#as-time').value, retake: $('#as-rt').checked });
+      let items = ED && ED.t === 'test' ? ED.st.items : null;
+      if (!items) { let bank = []; try { bank = await bankFor(c.course) } catch (e) { } if (bank.length) items = startItems(bank, c, t, p, ch) }
+      if (items) { if (!items.length) return fail('There are no questions for these chapters. Choose other chapters or another paper.'); Object.assign(rec, edOut(items)) } }
     if (t === 'challenge') {
       const own = [...app().querySelectorAll('.as-oq')].map(el => ({ stem: el.querySelector('.as-oqs').value.trim(), opts: [...el.querySelectorAll('.as-oqo')].map(i => i.value.trim()), a: el.querySelector('.as-oqa').value }));
       const bad = own.findIndex(q => !q.stem || q.opts.some(o => !o)); if (bad >= 0) return fail(`Fill in the question and all four options for your question ${bad + 1}.`);
       const n = +$('#as-cq').value; let qids = [];
-      if (n) { let bank = []; try { if (c.course === PAGE_COURSE) { await G.loadAll(); bank = G.allPP() } else if (window.CYT && window.CYT.loadCourse) bank = (await window.CYT.loadCourse(c.course)).items } catch (e) { }
+      if (ED && ED.t === 'challenge') { const o = edOut(ED.st.items); qids = o.qids; own.unshift(...o.custom) }
+      else if (n) { let bank = []; try { if (c.course === PAGE_COURSE) { await G.loadAll(); bank = G.allPP() } else if (window.CYT && window.CYT.loadCourse) bank = (await window.CYT.loadCourse(c.course)).items } catch (e) { }
         bank = bank.filter(x => x.type === 'MCQ' && (!ch.length || ch.includes(x.chapter))); if (!bank.length) return fail('No multiple-choice questions were found for these chapters.');
         const r = new Uint32Array(bank.length); crypto.getRandomValues(r); qids = bank.map((x, i) => [r[i], x]).sort((a, b) => a[0] - b[0]).slice(0, n).sort((a, b) => a[1].chapter - b[1].chapter).map(x => x[1].id) }
       if (!qids.length && !own.length) return fail('Choose some questions from the bank or write your own.');
       Object.assign(rec, { qids, custom: own, mins: +$('#as-ct').value, tries: 3, retake: true });
       if (!$('#as-n').value.trim()) rec.title = 'Challenge' + (ch.length ? ' · Ch ' + ch.join(', ') : '');
     }
-    $('#as-go').disabled = true; await F.addDoc(col('assignments'), rec); $('#as-go').disabled = false; $('#as-ok').innerHTML = ` <span class="sc-ok">Set ✓ ${esc(rec.title)} for ${esc(c.name)}</span>`; $('#as-n').value = ''; $('#as-own').innerHTML = '';
+    $('#as-go').disabled = true; await F.addDoc(col('assignments'), rec); $('#as-go').disabled = false; $('#as-ok').innerHTML = ` <span class="sc-ok">Set ✓ ${esc(rec.title)} for ${esc(c.name)}</span>`; $('#as-n').value = ''; $('#as-own').innerHTML = ''; edReset();
   };
 }
+
+/* ---- the questions in an assignment: the same list the students get, for teachers to see and edit ---- */
+async function bankFor(course) { if (course === PAGE_COURSE) { await G.loadAll(); return G.allPP() } if (window.CYT && window.CYT.loadCourse) return (await window.CYT.loadCourse(course)).items; return [] }
+function ownQ(c, k) { return { id: 'own' + k, type: 'MCQ', own: true, src: c, stem: esc(c.stem), opts: c.opts.map(esc), a: c.a, chapter: 0, lo: '', exp: '' } }
+function pickTestQs(id, bank, a) {
+  const inCh = x => !a.chapters || !a.chapters.length || a.chapters.includes(x.chapter); const all = bank.filter(inCh);
+  const nM = a.type === 'test' ? a.nMcq : (a.n || 10), nT = a.type === 'test' ? a.nTheory : 0; const rnd = seeded(id);
+  const pick = (pool, k) => pool.map(x => [rnd(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]).slice(0, k);
+  return [...pick(all.filter(x => x.type === 'MCQ'), nM).sort((p, q) => p.chapter - q.chapter), ...pick(all.filter(x => x.type !== 'MCQ'), nT).sort((p, q) => p.chapter - q.chapter)];
+}
+function questionsOf(a, bank) {
+  const byId = {}; bank.forEach(q => byId[q.id] = q);
+  let base = Array.isArray(a.qids) && a.qids.length ? a.qids.map(q => byId[q]).filter(Boolean) : (a.type === 'test' || a.type === 'quiz' || a.type === 'mock') ? pickTestQs(a.id, bank, a) : [];
+  if (a.type === 'challenge') base = base.filter(x => x.type === 'MCQ');
+  return [...base, ...(a.custom || []).map(ownQ)];
+}
+const qMarks = q => q.type === 'MCQ' ? 1 : (q.parts || []).reduce((s, p) => s + (p.m || 0), 0);
+const plainStem = q => String(q.stem || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+function qHTML(q, k) {
+  const tag = q.own ? 'written by the teacher' : [q.chapter ? 'Chapter ' + q.chapter : '', q.diff || '', q.ref && q.ref !== 'Knowledge check' ? q.ref : ''].filter(Boolean).join(' · ');
+  const mcq = () => (q.table ? `<div class="scroll"><table class="t"><thead><tr><th></th>${q.table.head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${q.table.rows.map((r, i) => `<tr${'ABCD'[i] === q.a ? ' class="aq-ok"' : ''}><td><b>${'ABCD'[i]}</b></td>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+    : `<ol type="A" class="aq-opts">${(q.opts || []).map((o, i) => `<li${'ABCD'[i] === q.a ? ' class="aq-ok"' : ''}>${o}</li>`).join('')}</ol>`) + `<p class="small" style="margin:4px 0 0"><b>Correct answer: ${q.a}</b>${q.exp ? ' · ' + q.exp : ''}</p>`;
+  return `<p class="small muted" style="margin:0 0 4px"><b>Q${k + 1}</b> · ${q.type === 'MCQ' ? 'multiple choice · 1 mark' : 'written answer · ' + qMarks(q) + ' marks'}${tag ? ' · ' + esc(tag) : ''}</p><div>${q.stem}</div>` +
+    (q.type === 'MCQ' ? mcq() : (q.parts || []).map(p => `<div class="sqp"><p><b>${p.p}</b> ${p.q} <span class="muted">[${p.m}]</span></p><div class="msch"><span class="small muted">Mark scheme</span><ul>${p.ms.map(m => `<li>${m}</li>`).join('')}</ul></div></div>`).join(''));
+}
+/* the editor: items are bank questions or the teacher's own multiple-choice questions */
+function qEditor(box, st, ctx) {
+  const inList = q => st.items.some(x => x.id === q.id);
+  const chOk = q => !ctx.chapters.length || ctx.chapters.includes(q.chapter);
+  const typeOk = q => ctx.mcqOnly ? q.type === 'MCQ' : true;
+  const draw = () => {
+    const marks = st.items.reduce((s, q) => s + qMarks(q), 0);
+    box.innerHTML = `<div class="card aq-ed"><div class="sc-th"><b>Questions students will get</b><span class="muted small">${st.items.length} question${st.items.length === 1 ? '' : 's'} · ${marks} mark${marks === 1 ? '' : 's'}</span></div>
+      ${st.items.length ? '' : '<p class="muted">No questions yet. Add some below.</p>'}
+      ${st.items.map((q, k) => `<div class="gb-q aq-row">${qHTML(q, k)}<div class="aq-acts"><button type="button" class="btn alt sm" data-up="${k}" ${k ? '' : 'disabled'} aria-label="Move question ${k + 1} up">↑</button><button type="button" class="btn alt sm" data-dn="${k}" ${k < st.items.length - 1 ? '' : 'disabled'} aria-label="Move question ${k + 1} down">↓</button>${q.own ? '' : `<button type="button" class="btn alt sm" data-rp="${k}">Replace</button>`}<button type="button" class="btn alt sm" data-rm="${k}">Remove</button></div></div>`).join('')}
+      <h3>Add questions</h3><div class="sc-form" style="align-items:end"><div><label for="aq-ch">Chapter</label><select id="aq-ch"><option value="">${ctx.chapters.length ? 'Chosen chapters' : 'All chapters'}</option>${ctx.titles.map(([n, t]) => `<option value="${n}">${n}. ${esc(t)}</option>`).join('')}</select></div>
+      ${ctx.mcqOnly ? '' : '<div><label for="aq-ty">Type</label><select id="aq-ty"><option value="">Any</option><option value="MCQ">Multiple choice</option><option value="W">Written</option></select></div>'}
+      <div><label for="aq-s">Search</label><input id="aq-s" placeholder="Words in the question"></div><div><button type="button" class="btn alt sm" id="aq-find">Show questions</button> <button type="button" class="btn alt sm" id="aq-rand">Add one at random</button></div></div>
+      <div id="aq-res"></div><button type="button" class="btn alt sm" id="aq-own">+ Write my own multiple-choice question</button><div id="aq-ownf"></div><p class="err hide" id="aq-e" role="alert"></p></div>`;
+    const P = () => { const ch = +$('#aq-ch').value, ty = $('#aq-ty') ? $('#aq-ty').value : '', s = $('#aq-s').value.trim().toLowerCase();
+      return ctx.bank.filter(q => !inList(q) && typeOk(q) && (ch ? q.chapter === ch : chOk(q)) && (!ty || (ty === 'MCQ' ? q.type === 'MCQ' : q.type !== 'MCQ')) && (!s || plainStem(q).toLowerCase().includes(s) || (q.parts || []).some(p => String(p.q).toLowerCase().includes(s)))) };
+    const err = m => { const e = $('#aq-e'); e.textContent = m; e.classList.toggle('hide', !m) };
+    const rnd = a => a[Math.floor(Math.random() * a.length)];
+    box.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const k = +b.dataset.up; [st.items[k - 1], st.items[k]] = [st.items[k], st.items[k - 1]]; draw() });
+    box.querySelectorAll('[data-dn]').forEach(b => b.onclick = () => { const k = +b.dataset.dn; [st.items[k + 1], st.items[k]] = [st.items[k], st.items[k + 1]]; draw() });
+    box.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { st.items.splice(+b.dataset.rm, 1); draw() });
+    box.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => { const k = +b.dataset.rp, q = st.items[k];
+      let pool = ctx.bank.filter(x => !inList(x) && typeOk(x) && x.type === q.type && x.chapter === q.chapter); if (!pool.length) pool = ctx.bank.filter(x => !inList(x) && typeOk(x) && x.type === q.type && chOk(x));
+      if (!pool.length) return err('There is no other question of this type to swap in.'); st.items[k] = rnd(pool); draw() });
+    $('#aq-find').onclick = () => { const L = P(); $('#aq-res').innerHTML = L.length ? `<p class="small muted">${L.length} found${L.length > 30 ? ', showing the first 30' : ''}</p>` + L.slice(0, 30).map(q => `<div class="aq-hit"><div><span class="small muted">Ch ${q.chapter} · ${q.type === 'MCQ' ? 'multiple choice' : 'written, ' + qMarks(q) + ' marks'}${q.diff ? ' · ' + esc(q.diff) : ''}</span><div>${esc(plainStem(q).slice(0, 220))}${plainStem(q).length > 220 ? '…' : ''}</div></div><button type="button" class="btn sm" data-add="${esc(q.id)}">Add</button></div>`).join('') : '<p class="muted">No questions match.</p>';
+      $('#aq-res').querySelectorAll('[data-add]').forEach(b => b.onclick = () => { const q = ctx.bank.find(x => x.id === b.dataset.add); if (q && !inList(q)) st.items.push(q); b.textContent = 'Added ✓'; b.disabled = true; setTimeout(draw, 350) }) };
+    $('#aq-rand').onclick = () => { const L = P(); if (!L.length) return err('No more questions match.'); st.items.push(rnd(L)); draw() };
+    $('#aq-own').onclick = () => { $('#aq-ownf').innerHTML = `<div class="card" style="margin:8px 0;padding:10px 12px"><label for="aq-os">Question</label><textarea id="aq-os" rows="2" class="sqa"></textarea><div class="sc-form">${'ABCD'.split('').map(L => `<div><label for="aq-o${L}">Option ${L}</label><input id="aq-o${L}" class="aq-oo"></div>`).join('')}<div><label for="aq-oa">Correct answer</label><select id="aq-oa">${'ABCD'.split('').map(L => `<option>${L}</option>`).join('')}</select></div></div><button type="button" class="btn sm" id="aq-oadd">Add this question</button></div>`;
+      $('#aq-oadd').onclick = () => { const c = { stem: $('#aq-os').value.trim(), opts: [...box.querySelectorAll('.aq-oo')].map(i => i.value.trim()), a: $('#aq-oa').value }; if (!c.stem || c.opts.some(o => !o)) return err('Fill in the question and all four options.');
+        st.items.push(ownQ(c, st.items.filter(x => x.own).length)); draw() } };
+  };
+  draw();
+}
+const edOut = items => { const own = items.filter(q => q.own); return { qids: items.filter(q => !q.own).map(q => q.id), custom: own.map(q => q.src), nMcq: items.filter(q => q.type === 'MCQ').length, nTheory: items.filter(q => q.type !== 'MCQ').length } };
+const titlesFor = (course, bank) => { if (course === PAGE_COURSE && G.CH) return G.CH.map(x => [x[0], x[1]]); const m = {}; bank.forEach(q => { m[q.chapter] = m[q.chapter] || ('Chapter ' + q.chapter) }); return Object.keys(m).map(Number).sort((a, b) => a - b).map(n => [n, m[n]]) };
 function listView(body, A, cs) {
-  body.innerHTML = A.length ? A.map(a => `<div class="card sc-task"><div class="sc-th"><span class="pill">${typeLabel(a.type)}</span><b>${esc(a.title)}</b><span class="muted small">${esc((cs.find(c => c.id === a.classId) || {}).name || '')} · ${a.type === 'test' ? esc(paperName(a.course, a.paper)) + ' · ' + (a.nMcq ? a.nMcq + ' MCQ ' : '') + (a.nTheory ? a.nTheory + ' theory ' : '') + '· ' + (a.mins > 0 ? a.mins + ' min' : a.mins < 0 ? 'scaled time' : 'untimed') + ' · ' : ''}due ${esc(fmtDue(a.due))}</span><button class="btn alt sm" data-adel="${a.id}">Delete</button></div></div>`).join('') : '<p class="muted">No assignments yet.</p>';
+  body.innerHTML = A.length ? A.map(a => `<div class="card sc-task"><div class="sc-th"><span class="pill">${typeLabel(a.type)}</span><b>${esc(a.title)}</b><span class="muted small">${esc((cs.find(c => c.id === a.classId) || {}).name || '')} · ${a.type === 'test' ? esc(paperName(a.course, a.paper)) + ' · ' + (a.nMcq ? a.nMcq + ' MCQ ' : '') + (a.nTheory ? a.nTheory + ' theory ' : '') + '· ' + (a.mins > 0 ? a.mins + ' min' : a.mins < 0 ? 'scaled time' : 'untimed') + ' · ' : ''}due ${esc(fmtDue(a.due))}</span>${['test', 'quiz', 'mock', 'challenge'].includes(a.type) ? `<button class="btn alt sm" data-aq="${a.id}">Questions</button>` : ''}<button class="btn alt sm" data-adel="${a.id}">Delete</button></div><div class="aq-box" id="aq-${a.id}"></div></div>`).join('') : '<p class="muted">No assignments yet.</p>';
   body.querySelectorAll('[data-adel]').forEach(b => b.onclick = async () => { if (b.dataset.conf) { await F.deleteDoc(d('assignments', b.dataset.adel)); tasksManage('list') } else { b.dataset.conf = 1; b.textContent = 'Press again to delete' } });
+  body.querySelectorAll('[data-aq]').forEach(b => b.onclick = () => { const box = document.getElementById('aq-' + b.dataset.aq); if (box.innerHTML) { box.innerHTML = ''; return } assignmentQuestions(box, A.find(a => a.id === b.dataset.aq)) });
+}
+async function assignmentQuestions(box, a) {
+  box.innerHTML = '<p class="muted">Loading the questions…</p>';
+  let bank = []; try { bank = await bankFor(a.course) } catch (e) { }
+  if (!bank.length) { box.innerHTML = '<p class="muted">The questions could not be loaded. Check your connection and try again.</p>'; return }
+  const st = { items: questionsOf(a, bank) };
+  let n = 0; try { n = (await list(F.query(col('submissions'), F.where('assignmentId', '==', a.id), F.where('classId', '==', a.classId)))).length } catch (e) { }
+  box.innerHTML = `${n ? `<p class="small muted" style="margin:10px 0">${n} student${n === 1 ? ' has' : 's have'} already done this. Their scores stay as they are. Anyone who starts it after you save gets the edited questions${a.type === 'challenge' ? ', so the leaderboard may no longer compare like with like' : ''}.</p>` : ''}<div class="aq-wrap"></div><button class="btn y" type="button" id="aq-save-${a.id}">Save questions</button> <span id="aq-ok-${a.id}"></span>`;
+  qEditor(box.querySelector('.aq-wrap'), st, { bank, chapters: a.chapters || [], titles: titlesFor(a.course, bank), mcqOnly: a.type === 'challenge' });
+  $('#aq-save-' + a.id).onclick = async () => { if (!st.items.length) { $('#aq-ok-' + a.id).innerHTML = '<span class="err">Add at least one question.</span>'; return }
+    const o = edOut(st.items); const up = a.type === 'challenge' ? { qids: o.qids, custom: o.custom } : o;
+    try { await F.updateDoc(d('assignments', a.id), up); Object.assign(a, up); $('#aq-ok-' + a.id).innerHTML = '<span class="sc-ok">Saved ✓</span>' } catch (e) { $('#aq-ok-' + a.id).innerHTML = '<span class="err">' + esc(e.message || 'Could not save.') + '</span>' } };
 }
 async function gradebook(body, A, myCs) {
   const cid = sessionStorage.getItem('sc-gbc') && myCs.some(c => c.id === sessionStorage.getItem('sc-gbc')) ? sessionStorage.getItem('sc-gbc') : myCs[0].id;
@@ -432,11 +521,11 @@ async function gradebook(body, A, myCs) {
 async function showSubmission(a, s, x, again) {
   const box = $('#gb-d'); box.innerHTML = '<p class="muted">Loading answers…</p>'; box.scrollIntoView({ block: 'start', behavior: 'smooth' });
   const det = x.detail || []; let items = {};
-  if (det.length && a.course === PAGE_COURSE) { await G.loadAll(); G.allPP().forEach(q => items[q.id] = q) }
+  if (det.length) { let bank = []; try { bank = await bankFor(a.course) } catch (e) { } bank.forEach(q => items[q.id] = q); (a.custom || []).forEach((c, k) => items['own' + k] = ownQ(c, k)) }
   const total = () => det.reduce((p, d) => p + d.s, 0);
   box.innerHTML = `<div class="card gb-det"><div class="sc-th">${avatar(s, 40)}<b>${esc(s.name)}</b><span class="muted small">${esc(a.title)} · submitted ${esc(fmtDate(x.atIso))}</span><span class="sc-st" id="gbd-s">${x.total ? `${x.score}/${x.total} (${pctOf(x)}%)` : 'Done'}</span></div>
-   ${!det.length ? '<p class="muted">No question details for this submission.</p>' : a.course !== PAGE_COURSE ? `<p class="muted">Open this page in the ${cLabel(a.course)} course to see the questions.</p>` : det.map((dd, k) => { const q = items[dd.id]; if (!q) return '';
-     if (dd.t === 'm') return `<div class="gb-q"><span class="small muted">Q${k + 1} · multiple choice</span> <b>${dd.s ? '✔' : '✘'}</b> answered ${dd.a || 'none'} (correct ${dd.c})</div>`;
+   ${!det.length ? '<p class="muted">No question details for this submission.</p>' : !Object.keys(items).length ? '<p class="muted">The questions could not be loaded. Check your connection and try again.</p>' : det.map((dd, k) => { const q = items[dd.id]; if (!q) return `<div class="gb-q"><span class="small muted">Q${k + 1}</span> ${dd.t === 'm' ? `<b>${dd.s ? '✔' : '✘'}</b> answered ${dd.a || 'none'} (correct ${dd.c})` : dd.s + '/' + dd.max} <span class="muted small">(this question is no longer in the bank)</span></div>`;
+     if (dd.t === 'm') return `<div class="gb-q"><span class="small muted">Q${k + 1} · multiple choice</span> <b>${dd.s ? '✔ correct' : '✘ wrong'}</b> · student answered <b>${dd.a || 'nothing'}</b> · correct answer <b>${dd.c}</b><div>${q.stem}</div>${q.table ? '' : `<ol type="A" class="aq-opts">${(q.opts || []).map((o, i) => `<li class="${'ABCD'[i] === dd.c ? 'aq-ok' : ''}${'ABCD'[i] === dd.a && dd.a !== dd.c ? ' aq-bad' : ''}">${o}</li>`).join('')}</ol>`}</div>`;
      return `<div class="gb-q"><span class="small muted">Q${k + 1} · ${esc(q.ref || '')}</span><div>${q.stem}</div>${q.parts.map((pt, j) => `<div class="sqp"><p><b>${pt.p}</b> ${pt.q} <span class="muted">[${pt.m}]</span></p><div class="yours"><span class="small muted">Student’s answer</span><div>${esc(dd.ans[j] || '—')}</div></div><div class="msch"><span class="small muted">Mark scheme</span><ul>${pt.ms.map(m => `<li>${m}</li>`).join('')}</ul></div><label class="mk">Marks <select data-k="${k}" data-j="${j}">${Array.from({ length: pt.m + 1 }, (_, v) => `<option ${v === dd.marks[j] ? 'selected' : ''}>${v}</option>`).join('')}</select> / ${pt.m}</label></div>`).join('')}</div>` }).join('')}
    ${det.some(dd => dd.t === 'w') ? '<button class="btn y" id="gbd-save">Save marks</button> <span id="gbd-ok"></span>' : ''}</div>`;
   box.querySelectorAll('select[data-k]').forEach(sel => sel.onchange = () => { const dd = det[+sel.dataset.k]; dd.marks[+sel.dataset.j] = +sel.value; dd.s = dd.marks.reduce((p, q) => p + q, 0); $('#gbd-s').textContent = `${total()}/${x.total} (${Math.round(total() / x.total * 100)}%)` });
@@ -469,8 +558,7 @@ async function doTask(id) {
   if (a.type === 'challenge') {
     if (a.course && a.course !== PAGE_COURSE) { location.replace(PAGE_FOR[a.course] + '#task-' + id); return }
     app().innerHTML = head + '<p class="muted">Loading the challenge…</p>';
-    await G.loadAll(); const byId = {}; G.allPP().forEach(q => byId[q.id] = q);
-    const Q = [...(a.qids || []).map(q => byId[q]).filter(x => x && x.type === 'MCQ'), ...(a.custom || []).map((c, k) => ({ id: 'own' + k, type: 'MCQ', stem: esc(c.stem), opts: c.opts.map(esc), a: c.a }))];
+    await G.loadAll(); const Q = questionsOf(a, G.allPP());
     let mine = prev ? Object.assign({}, prev) : null; const dispName = (ME && ME.name) || S.u;
     const ctx = { a, Q, head: `<p><a href="#tasks">← Assignments</a> <span class="muted small">· due ${esc(fmtDue(a.due))}${a.createdByName ? ' · set by ' + esc(a.createdByName) : ''}</span></p>${a.instructions ? `<div class="card"><p style="margin:0">${esc(a.instructions)}</p></div>` : ''}`, prev: mine, me: { uid: S.uid, name: dispName },
       board: () => list(F.query(col('boards'), F.where('aid', '==', id), F.where('classId', '==', a.classId))),
@@ -485,11 +573,7 @@ async function doTask(id) {
   }
   if (a.type === 'quiz' || a.type === 'mock' || a.type === 'test') {
     if (a.course && a.course !== PAGE_COURSE) { location.replace(PAGE_FOR[a.course] + '#task-' + id); return }
-    await G.loadAll(); const inCh = x => !a.chapters || !a.chapters.length || a.chapters.includes(x.chapter); const all = G.allPP().filter(inCh);
-    const nM = a.type === 'test' ? a.nMcq : (a.n || 10), nT = a.type === 'test' ? a.nTheory : 0; const rnd = seeded(id);
-    const pick = (pool, k) => pool.map(x => [rnd(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]).slice(0, k);
-    const byId = {}; G.allPP().forEach(q => byId[q.id] = q);
-    const Q = Array.isArray(a.qids) && a.qids.length ? a.qids.map(q => byId[q]).filter(Boolean) : [...pick(all.filter(x => x.type === 'MCQ'), nM).sort((p, q) => p.chapter - q.chapter), ...pick(all.filter(x => x.type !== 'MCQ'), nT).sort((p, q) => p.chapter - q.chapter)];
+    await G.loadAll(); const Q = questionsOf(a, G.allPP()); const nT = Q.filter(x => x.type !== 'MCQ').length;
     const st = STD[a.course || PAGE_COURSE] || {}; const marks = Q.filter(x => x.type !== 'MCQ').reduce((p, x) => p + x.parts.reduce((s, q) => s + q.m, 0), 0);
     let mins = a.type === 'mock' ? (a.mins || 0) : a.type === 'quiz' ? 0 : a.mins;
     if (mins < 0) mins = Math.max(1, Math.round((st.mcq ? Q.filter(x => x.type === 'MCQ').length * st.mcq[1] / st.mcq[0] : 0) + (st.theory ? marks * st.theory[1] / st.theory[0] : 0)));
@@ -497,7 +581,7 @@ async function doTask(id) {
     app().innerHTML = head + `<div class="card"><p style="margin-top:0">${Q.filter(x => x.type === 'MCQ').length ? Q.filter(x => x.type === 'MCQ').length + ' multiple-choice' : ''}${Q.filter(x => x.type === 'MCQ').length && nT ? ' and ' : ''}${nT ? Q.length - Q.filter(x => x.type === 'MCQ').length + ' written (theory)' : ''} question${Q.length > 1 ? 's' : ''} · ${mins ? mins + ' minutes' : 'untimed'}. You see your score as soon as you finish, and it goes to your teacher automatically.</p>
       ${canDo ? `<button class="btn y" id="tk-go">${prev ? 'Try again' : 'Start'}</button>` : '<p class="muted">Your teacher has not allowed retakes for this assignment.</p>'} ${prev && prev.detail ? '<button class="btn alt" id="tk-rev">See my marked answers</button>' : ''}</div><div id="tk-r"></div>`;
     const go = $('#tk-go'); if (go) go.onclick = () => G.runMock(Q, { name: a.title, type: 'MCQ' }, mins, async (sc, n, det) => { try { await submit(sc, n, det); const el = document.getElementById('sentnote'); if (el) el.textContent = 'Sent to your teacher ✓' } catch (e) { const el = document.getElementById('sentnote'); if (el) el.textContent = 'Saved on this device; it will be sent when you are online.' } }, { title: a.title, sentNote: 'Sending to your teacher…', noRetry: true, lock: true, back: '<a class="btn alt" href="#tasks">Back to assignments</a>' });
-    const rv = $('#tk-rev'); if (rv) rv.onclick = () => { const byId = {}; G.allPP().forEach(q => byId[q.id] = q); $('#tk-r').innerHTML = `<h2>My marked answers</h2>` + prev.detail.map((dd, k) => { const q = byId[dd.id]; if (!q) return ''; return dd.t === 'm' ? `<div class="card gb-q"><span class="small muted">Q${k + 1}</span> ${dd.s ? '✔' : '✘'} your answer ${dd.a || 'none'} · correct answer <b>${dd.c}</b><div>${q.stem}</div><p class="small">${q.exp || ''}</p></div>` : `<div class="card gb-q"><span class="small muted">Q${k + 1} · ${dd.s}/${dd.max}</span><div>${q.stem}</div>${q.parts.map((pt, j) => `<div class="sqp"><p><b>${pt.p}</b> ${pt.q} <span class="muted">[${pt.m}]</span> · <b>${dd.marks[j]}/${pt.m}</b></p><div class="yours"><span class="small muted">Your answer</span><div>${esc(dd.ans[j] || '—')}</div></div><div class="msch"><span class="small muted">Mark scheme</span><ul>${pt.ms.map(m => `<li>${m}</li>`).join('')}</ul></div></div>`).join('')}</div>` }).join('') };
+    const rv = $('#tk-rev'); if (rv) rv.onclick = () => { const byId = {}; G.allPP().forEach(q => byId[q.id] = q); Q.forEach(q => byId[q.id] = q); $('#tk-r').innerHTML = `<h2>My marked answers</h2>` + prev.detail.map((dd, k) => { const q = byId[dd.id]; if (!q) return ''; return dd.t === 'm' ? `<div class="card gb-q"><span class="small muted">Q${k + 1}</span> ${dd.s ? '✔' : '✘'} your answer ${dd.a || 'none'} · correct answer <b>${dd.c}</b><div>${q.stem}</div><p class="small">${q.exp || ''}</p></div>` : `<div class="card gb-q"><span class="small muted">Q${k + 1} · ${dd.s}/${dd.max}</span><div>${q.stem}</div>${q.parts.map((pt, j) => `<div class="sqp"><p><b>${pt.p}</b> ${pt.q} <span class="muted">[${pt.m}]</span> · <b>${dd.marks[j]}/${pt.m}</b></p><div class="yours"><span class="small muted">Your answer</span><div>${esc(dd.ans[j] || '—')}</div></div><div class="msch"><span class="small muted">Mark scheme</span><ul>${pt.ms.map(m => `<li>${m}</li>`).join('')}</ul></div></div>`).join('')}</div>` }).join('') };
     return;
   }
   if (a.type === 'read') { app().innerHTML = head + `<div class="card"><p>Read and work through these chapters, then mark the assignment as done.</p><ul>${a.chapters.map(n => `<li><a href="${a.course && a.course !== PAGE_COURSE ? PAGE_FOR[a.course] : ''}#ch${String(n).padStart(2, '0')}">Chapter ${n}${G.CH && a.course === PAGE_COURSE ? ': ' + esc(G.CH[n - 1][1]) : ''}</a></li>`).join('')}</ul><button class="btn y" id="tk-done">Mark as done</button></div>` }
@@ -561,7 +645,7 @@ const CSS = `.sc-av{border-radius:50%;object-fit:cover;flex:none;vertical-align:
 .gb-t .gb-st{position:sticky;left:0;background:var(--card,#fff);text-align:left;z-index:1;min-width:170px}.gb-t thead .gb-st{z-index:2}.gb-t tfoot td{background:color-mix(in srgb,var(--ink) 4%,var(--card,#fff))}
 .gb{display:inline-flex;flex-direction:column;align-items:center;min-width:58px;padding:4px 8px;border-radius:8px;border:0;font:700 14px Lexend,system-ui,sans-serif;cursor:pointer}.gb i{font:600 10px system-ui;font-style:normal;opacity:.85}
 .gb-hi{background:#dcf5e8;color:#0f6b43}.gb-mid{background:#fff2c9;color:#7a5a00}.gb-lo{background:#fde3df;color:#a3261a}.gb-na{background:transparent;color:var(--muted);cursor:default}.gb-miss{background:#f1f2f6;color:#8a8fa3;font-weight:600;font-size:12.5px;cursor:default}
-.gb-det{margin-top:16px;border:2px solid var(--blue,#1d7fd1)}.gb-q{padding:10px 0;border-bottom:1px solid var(--line,#dde3ee)}.lbl{display:block;font-weight:600;margin-bottom:6px}`;
+.gb-det{margin-top:16px;border:2px solid var(--blue,#1d7fd1)}.gb-q{padding:10px 0;border-bottom:1px solid var(--line,#dde3ee)}.aq-opts{margin:6px 0 0;padding-left:28px}.aq-opts li{padding:2px 6px;border-radius:6px}.aq-ok{background:var(--okbg,#eafaf0);color:var(--ok,#15803d);font-weight:600}.aq-bad{background:var(--badbg,#fdeeee);color:var(--bad,#b91c1c)}.aq-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.aq-hit{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line,#dde3ee)}.aq-box:empty{display:none}.aq-box{margin-top:10px}.lbl{display:block;font-weight:600;margin-bottom:6px}`;
 function css() { if (!document.getElementById('sc-css')) { const s = document.createElement('style'); s.id = 'sc-css'; s.textContent = CSS; document.head.appendChild(s) } }
 css();
 
