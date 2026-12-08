@@ -22,10 +22,10 @@ window.SUBJECTS = [
   },
   {
     id: 'mathematics', name: 'Mathematics', color: '#1d4ed8', art: 'Mathematics',
-    blurb: 'AS Level (Papers 1, 2 and 4) and A Level (Papers 3, 5 and 6), organised paper by paper, with interactive graphs and exam-style practice.',
+    blurb: 'IGCSE (Extended, Papers 2 and 4), AS Level (Papers 1, 2 and 4) and A Level (Papers 3, 5 and 6), with interactive graphs and exam-style practice.',
     courses: [
       { id: '9709', name: 'AS Level Mathematics 9709', short: 'AS Level · 9709', url: 'maths-as.html#home' },
-      { id: 'm-ig', name: 'IGCSE Mathematics 0580', short: 'IGCSE · 0580', url: '', soon: true },
+      { id: '0580', name: 'IGCSE Mathematics 0580', short: 'IGCSE · 0580', url: 'maths-igcse.html#home' },
       { id: '9709a', name: 'A Level Mathematics 9709', short: 'A Level · 9709', url: 'maths-a2.html#home' }
     ]
   }

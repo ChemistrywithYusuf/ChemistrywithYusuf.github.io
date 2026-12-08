@@ -114,6 +114,10 @@ const SC = {
   chiral() { return `${L(200, 22, 200, 130, 2, 'rgba(255,255,255,.6)')}${ball(140, 78, 14, COL.C)}${[[110, 56, COL.H], [170, 56, COL.Cl], [124, 108, COL.O], [160, 110, COL.N]].map(([x, y, c]) => stick(140, 78, x, y) + ball(x, y, 10, c)).join('')}${ball(260, 78, 14, COL.C)}${[[290, 56, COL.H], [230, 56, COL.Cl], [276, 108, COL.O], [240, 110, COL.N]].map(([x, y, c]) => stick(260, 78, x, y) + ball(x, y, 10, c)).join('')}${T(200, 146, 'mirror images · chirality', 11)}`; },
 };
 const MAP = [
+  [/^number, sets/, 'mMaths'], [/^powers, indices/, 'mLog'], [/^estimation, bounds/, 'mNum'], [/^percentages and exponential/, 'mSeries'], [/^algebraic manipulation/, 'mAlg'],
+  [/^equations and changing/, 'mQuad'], [/^inequalities$/, 'mCoord'], [/^sequences$/, 'mSeries'], [/^proportion and graphs/, 'mKin'], [/^graphs of functions/, 'mQuad'],
+  [/^geometrical terms/, 'mCirc'], [/^similarity and symmetry/, 'mFunc'], [/^angles and circle/, 'mCirc'], [/^mensuration$/, 'mInt'], [/^pythagoras/, 'mTrig'], [/^trigonometric graphs/, 'mTrig'],
+  [/^transformations$/, 'mFunc'], [/^averages, charts/, 'mData'], [/^scatter diagrams/, 'mNormal'],
   [/^mathematics$/, 'mMaths'], [/^quadratics$/, 'mQuad'], [/^functions$/, 'mFunc'], [/^coordinate geometry$/, 'mCoord'], [/^circular measure$/, 'mCirc'], [/^trigonometry$/, 'mTrig'], [/^series$/, 'mSeries'],
   [/^differentiation$/, 'mDiff'], [/^integration$/, 'mInt'], [/^algebra$/, 'mAlg'], [/^logarithmic and exponential/, 'mLog'], [/^numerical solution/, 'mNum'],
   [/^forces and equilibrium$/, 'mForce'], [/^kinematics of motion/, 'mKin'], [/^momentum$/, 'mMom'], [/^newton’s laws/, 'mNewton'], [/^energy, work and power$/, 'mEnergy'],

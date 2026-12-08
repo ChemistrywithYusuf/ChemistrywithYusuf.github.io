@@ -374,7 +374,7 @@ section.signin #si-go:focus-visible{outline:3px solid color-mix(in srgb,var(--si
 <main id="app" tabindex="-1"><p class="muted">Loading…</p></main>
 <footer class="site"><div>
  <div><h4>Learn with Yusuf</h4><p>Notes, interactive simulations and original practice questions for Cambridge International subjects, starting with chemistry and psychology, written by a teacher.</p><p><a href="#subjects">All subjects</a></p><p><a href="https://www.youtube.com/@ChemistrywithYusuf?sub_confirmation=1" target="_blank" rel="noopener">Subscribe on YouTube</a></p></div>
- <div><h4>Courses</h4><ul><li><a href="index.html#home">AS Level Chemistry (9701)</a>: syllabus for 2025–2027</li><li><a href="igcse.html#home">IGCSE Chemistry (0620)</a>: syllabus for 2026–2028</li><li><a href="alevel.html#home">A Level Chemistry (9701, Paper 4)</a>: topics 23–37</li><li><a href="psych-as.html#home">AS Level Psychology (9990)</a>: syllabus for 2024–2026</li><li><a href="#home">AS Level Mathematics (9709)</a>: Papers 1, 2 and 4</li><li><a href="maths-a2.html#home">A Level Mathematics (9709)</a>: Papers 3, 5 and 6</li></ul></div>
+ <div><h4>Courses</h4><ul><li><a href="index.html#home">AS Level Chemistry (9701)</a>: syllabus for 2025–2027</li><li><a href="igcse.html#home">IGCSE Chemistry (0620)</a>: syllabus for 2026–2028</li><li><a href="alevel.html#home">A Level Chemistry (9701, Paper 4)</a>: topics 23–37</li><li><a href="psych-as.html#home">AS Level Psychology (9990)</a>: syllabus for 2024–2026</li><li><a href="#home">AS Level Mathematics (9709)</a>: Papers 1, 2 and 4</li><li><a href="maths-a2.html#home">A Level Mathematics (9709)</a>: Papers 3, 5 and 6</li><li><a href="maths-igcse.html#home">IGCSE Mathematics (0580)</a>: Extended, Papers 2 and 4</li></ul></div>
  <div><h4>About the practice questions</h4><p>Every practice question is an original question written to test the same skill as the Cambridge past-paper question it references (for example 9709/12/M/J/25 Q3). They are not Cambridge questions; use the reference to find the official paper.</p><p>This site is not produced or endorsed by Cambridge University Press &amp; Assessment.</p></div>
 </div></footer>
 <script src="sims.js"></script>
@@ -383,7 +383,7 @@ section.signin #si-go:focus-visible{outline:3px solid color-mix(in srgb,var(--si
 <link rel="stylesheet" href="katex.min.css">
 <script defer src="katex.min.js"></script>
 <script defer src="katex-auto-render.min.js"></script>
-<script>window.MATHS_CFG={"key": "cy9709", "areas": [["p1", "Paper 1 · Pure Mathematics 1", "#1d4ed8"], ["p2", "Paper 2 · Pure Mathematics 2", "#7c3aed"], ["p4", "Paper 4 · Mechanics", "#c2410c"]], "papers": [["p1", 1, 8], ["p2", 9, 14], ["p4", 15, 19]]}</script>
+<script>window.MATHS_CFG={"key": "cy9709", "areas": [["p1", "Paper 1 · Pure Mathematics 1", "#1d4ed8"], ["p2", "Paper 2 · Pure Mathematics 2", "#7c3aed"], ["p4", "Paper 4 · Mechanics", "#c2410c"]], "papers": [["p1", 1, 8], ["p2", 9, 14], ["p4", 15, 19]], "short": null, "group": "paper"}</script>
 <script src="maths.js"></script>
 <script>
 {
@@ -745,7 +745,7 @@ async function mock(){await loadAll();const all=allPP();let pk=PAPERS[0];
  <h3>3. Length and timing</h3><div class="filters"><div><label for="mn">Number of questions</label><select id="mn"></select></div><div><label for="mt2">Timing</label><select id="mt2"><option value="1">Timed (scaled exam time)</option><option value="0">Untimed (practice)</option></select></div></div>
  <p id="msum" class="sum"></p><button class="btn y" id="mgo">Start the mock</button></div>
  <h2>Previous mocks</h2><ul class="res">${(P.mocks||[]).slice(-6).reverse().map(r=>`<li>${esc(r.d)}: ${r.p?esc(r.p)+' · ':''}<b>${r.s}/${r.n}</b> (${Math.round(r.s/r.n*100)}%)${r.t!=null?` in ${r.t} min`:''}</li>`).join('')||'<li class="muted">None yet.</li>'}</ul>`;
- const pool=()=>{const ch=chPicked('mch');return all.filter(x=>x.type===pk.type&&(!pk.ch||pk.ch.includes(x.chapter))&&(!ch.length||ch.includes(x.chapter)))};
+ const pool=()=>{const ch=chPicked('mch');return all.filter(x=>x.type===pk.type&&(!pk.ch||pk.ch.includes(x.chapter))&&(!pk.byPaper||x.paper===pk.paper)&&(!ch.length||ch.includes(x.chapter)))};
  const sizes=()=>pk.type==='MCQ'?[10,20,30,40]:[2,3,4,6,8];
  const fillN=()=>{const p=pool().length;const s=sizes().filter(v=>v<=p);const opts=s.length?s:[p];$('#mn').innerHTML=opts.map(v=>`<option value="${v}" ${v===(pk.type==='MCQ'?20:4)?'selected':''}>${v}</option>`).join('');if(!$('#mn').value&&opts.length)$('#mn').value=opts[opts.length-1];summ()};
  const summ=()=>{const p=pool();const n=Math.min(+$('#mn').value||0,p.length);const timed=$('#mt2').value==='1';
@@ -754,7 +754,7 @@ async function mock(){await loadAll();const all=allPP();let pk=PAPERS[0];
   $('#msum').innerHTML=`${pk.name} · <b>${n} ${pk.type==='MCQ'?'questions':'structured questions'}</b> from ${p.length} available · ${timed?`<b>${fmt(t)}</b> (scaled from the real ${fmt(pk.mins)})`:'<b>untimed</b>'}`};
  const avgM=p=>p.reduce((a,x)=>a+x.parts.reduce((b,q)=>b+q.m,0),0)/p.length;
  app.querySelectorAll('.papt').forEach(b=>b.onclick=()=>{app.querySelectorAll('.papt').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');pk=PAPERS[+b.dataset.p];
-  app.querySelectorAll('#mch .chtile').forEach(t=>{const c=t.querySelector('.cq');if(c)c.textContent=(pk.ch&&!pk.ch.includes(+t.dataset.n)?0:all.filter(x=>x.chapter===+t.dataset.n&&x.type===pk.type).length)+' questions'});fillN()});
+  app.querySelectorAll('#mch .chtile').forEach(t=>{const c=t.querySelector('.cq');if(c)c.textContent=(pk.ch&&!pk.ch.includes(+t.dataset.n)?0:all.filter(x=>x.chapter===+t.dataset.n&&x.type===pk.type&&(!pk.byPaper||x.paper===pk.paper)).length)+' questions'});fillN()});
  chWire('mch',()=>fillN());$('#mn').onchange=summ;$('#mt2').onchange=summ;fillN();
  $('#mgo').onclick=()=>{const p=pool();const n=Math.min(+$('#mn').value,p.length);const timed=$('#mt2').value==='1';
   const Q=[...p].sort(()=>Math.random()-.5).slice(0,n).sort((a,b)=>a.chapter-b.chapter||a.lo.localeCompare(b.lo));

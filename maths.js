@@ -1,4 +1,4 @@
-/* Learn with Yusuf – AS Level Mathematics (9709): maths rendering, course cards, formula sheet and interactive simulations. */
+/* Learn with Yusuf – Mathematics (9709, 0580): maths rendering, course cards, formula sheet and interactive simulations. */
 window.EMBEL = window.EMBEL || [];
 (function () {
 'use strict';
@@ -39,7 +39,7 @@ function cards() {
   const done = n => !!(P.done || {})[n];
   return `<section class="m-cards">${Object.entries(PAPER).map(([k, [name, col, a, b]]) => {
     const tot = b - a + 1; let d = 0; for (let n = a; n <= b; n++) if (done(n)) d++;
-    return `<a class="course-card" href="#chapters" data-paper="${k}" style="border-top-color:${col}"><span class="code" style="color:${col}">${k.toUpperCase()}</span><span><b>${esc(name)}</b><br><span class="small muted">Chapters ${a}–${b} · ${d} of ${tot} completed</span><div class="bar"><i style="width:${d / tot * 100}%;background:${col}"></i></div></span></a>`;
+    return `<a class="course-card" href="#chapters" data-paper="${k}" style="border-top-color:${col}"><span class="code" style="color:${col}">${esc((CFG.short && CFG.short[k]) || k.toUpperCase())}</span><span><b>${esc(name)}</b><br><span class="small muted">Chapters ${a}–${b} · ${d} of ${tot} completed</span><div class="bar"><i style="width:${d / tot * 100}%;background:${col}"></i></div></span></a>`;
   }).join('')}</section>`;
 }
 
@@ -51,8 +51,8 @@ async function formulas(ctx) {
       ${CHAPTERS.filter(c => c[0] >= a && c[0] <= b).map(c => { const ch = D[c[0]]; if (!ch) return ''; return `<div class="fs-ch"><h3>${c[0]}. ${esc(c[1])}</h3><div class="fs-grid">${(ch.flash || []).map(f => `<div class="fs-item"><b>${f.q}</b><span>${f.a}</span></div>`).join('')}</div></div>` }).join('')}</section>`).join('');
     app.querySelectorAll('.fs-filter button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === filt)));
   };
-  app.innerHTML = `<h1>Key formulas and facts</h1><p class="muted" style="max-width:66ch">Every formula, rule and key fact from the course on one page, grouped by paper. Check the formula booklet you are allowed in the exam, and learn the rest by heart.</p>
-  <div class="fs-filter"><button data-f="">All papers</button>${Object.entries(PAPER).map(([k, [n]]) => `<button data-f="${k}">${esc(n.split(' · ')[0])}</button>`).join('')}</div><div id="fs" class="fs-wrap"></div>`;
+  app.innerHTML = `<h1>Key formulas and facts</h1><p class="muted" style="max-width:66ch">Every formula, rule and key fact from the course on one page, grouped by ${CFG.group || 'paper'}. Check the formula booklet you are allowed in the exam, and learn the rest by heart.</p>
+  <div class="fs-filter"><button data-f="">All ${CFG.group === 'topic' ? 'topics' : 'papers'}</button>${Object.entries(PAPER).map(([k, [n]]) => `<button data-f="${k}">${esc(n.split(' · ')[0])}</button>`).join('')}</div><div id="fs" class="fs-wrap"></div>`;
   app.querySelectorAll('.fs-filter button').forEach(b => b.onclick = () => { filt = b.dataset.f; draw() });
   draw();
 }
@@ -66,7 +66,7 @@ window.SIMS = window.SIMS || {};
 const st = document.createElement('style');
 st.textContent = `.ms{display:grid;gap:10px}.ms .row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}.ms label{display:flex;gap:8px;align-items:center;font-size:15px}
 .ms input[type=range]{width:150px}.ms select,.ms input[type=number],.ms input[type=text]{padding:7px 9px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
-.ms svg{width:100%;max-width:560px;height:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;touch-action:none}
+.ms .pic>svg{width:100%;max-width:560px;height:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;touch-action:none}
 .ms .out{background:color-mix(in srgb,#1d4ed8 8%,transparent);border-radius:12px;padding:10px 14px;line-height:1.6}.ms .out b{font-variant-numeric:tabular-nums}
 .ms .chips button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-weight:600;cursor:pointer;color:var(--ink)}.ms .chips button.on{background:var(--ink);color:var(--card)}
 .ms table{border-collapse:collapse;font-size:14px}.ms td,.ms th{border:1px solid var(--line);padding:4px 8px;text-align:center}`;
@@ -361,4 +361,196 @@ SIMS.htest = el => { const B = box(el); const V = sliders(B.ctl, [['mu', 'μ₀ 
     const regs = (T !== 'u' ? shade(-4, T === '2' ? -zc : -zc) : '') + (T !== 'l' ? shade(zc, 4) : '');
     B.pic.innerHTML = F.svg(regs + F.curve(nd, '#1d4ed8') + `<line x1="${F.X(Math.max(-4, Math.min(4, z)))}" y1="${F.Y(0)}" x2="${F.X(Math.max(-4, Math.min(4, z)))}" y2="${F.Y(.42)}" stroke="#047857" stroke-width="3"/>`);
     B.out.innerHTML = `Test statistic $z=\\frac{\\bar x-\\mu_0}{\\sigma/\\sqrt{n}}$ = <b>${f3(z)}</b> (green) · critical value${T === '2' ? 's' : ''} <b>${T === '2' ? '±' : T === 'l' ? '−' : ''}${f3(zc)}</b> (orange region)<br>${rej ? '<b>Reject H₀</b>: there is sufficient evidence at the ' + a + '% level.' : '<b>Do not reject H₀</b>: there is insufficient evidence at the ' + a + '% level.'}` } draw() };
+/* ===== IGCSE 0580 simulations ===== */
+const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
+const frac = (n, d) => { if (!d) return '—'; const g = gcd(n, d) || 1; return d / g === 1 ? `${n / g}` : `\\frac{${n / g}}{${d / g}}` };
+const chips = (host, opts, on) => { const r = document.createElement('div'); r.className = 'row chips'; r.innerHTML = opts.map((o, i) => `<button type="button" class="${i ? '' : 'on'}" data-i="${i}">${o}</button>`).join(''); host.appendChild(r); let cur = 0;
+  r.querySelectorAll('button').forEach(b => b.onclick = () => { cur = +b.dataset.i; r.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); on(cur) }); return () => cur };
+const world = (ev, svg, x0, x1, y0, y1, W = 520, H = 340) => { const r = svg.getBoundingClientRect(); const px = (ev.clientX - r.left) / r.width * W, py = (ev.clientY - r.top) / r.height * H; return [x0 + (px - 40) / (W - 60) * (x1 - x0), y0 + (H - 30 - py) / (H - 50) * (y1 - y0)] };
+const sgn = (v, first) => v < 0 ? `-${f3(-v)}` : (first ? f3(v) : `+${f3(v)}`);
+const lin = (m, c) => `${m === 0 ? '' : m === 1 ? 'x' : m === -1 ? '-x' : f3(m) + 'x'}${m === 0 ? f3(c) : c ? sgn(c) : ''}`;
+const T = (x, y, s, o = '') => `<text x="${x}" y="${y}" font-size="13" fill="currentColor" ${o}>${s}</text>`;
+const Ln = (x1, y1, x2, y2, c = 'currentColor', w = 1.5, d = '') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${d ? `stroke-dasharray="${d}"` : ''}/>`;
+
+/* Venn diagram */
+SIMS.venn = el => { const B = box(el); const V = sliders(B.ctl, [['a', 'A only', 0, 20, 1, 7], ['ab', 'A ∩ B', 0, 20, 1, 4], ['b', 'B only', 0, 20, 1, 6], ['n', 'neither', 0, 20, 1, 3]], draw);
+  function draw() { const { a, ab, b, n } = V, U = a + ab + b + n;
+    B.pic.innerHTML = `<svg viewBox="0 0 520 280"><rect x="10" y="10" width="500" height="260" rx="10" fill="none" stroke="currentColor"/>${T(22, 32, 'ℰ')}<circle cx="205" cy="140" r="100" fill="#1d4ed8" fill-opacity=".15" stroke="#1d4ed8" stroke-width="2"/><circle cx="315" cy="140" r="100" fill="#c2410c" fill-opacity=".15" stroke="#c2410c" stroke-width="2"/>${T(120, 52, 'A', 'font-weight="700"')}${T(392, 52, 'B', 'font-weight="700"')}${T(150, 146, a, 'font-size="20"')}${T(252, 146, ab, 'font-size="20"')}${T(352, 146, b, 'font-size="20"')}${T(470, 250, n, 'font-size="20"')}</svg>`;
+    B.out.innerHTML = `$n(\\mathscr E)$ = <b>${U}</b> · $n(A)$ = <b>${a + ab}</b> · $n(B)$ = <b>${ab + b}</b> · $n(A\\cup B)$ = <b>${a + ab + b}</b> · $n(A\\cap B)$ = <b>${ab}</b> · $n(A')$ = <b>${b + n}</b> · $n(A\\cap B')$ = <b>${a}</b><br>$P(A)=${frac(a + ab, U)}$ · $P(A\\cup B)=${frac(a + ab + b, U)}$ · $P(A\\mid B)=${frac(ab, ab + b)}$` } draw() };
+
+/* Laws of indices */
+SIMS.indices = el => { const B = box(el); const V = sliders(B.ctl, [['a', 'base a', 2, 10, 1, 2], ['m', 'm', -4, 6, 1, 3], ['n', 'n', -4, 6, 1, 2]], draw);
+  function draw() { const { a, m, n } = V, v = k => { const x = a ** k; return k < 0 ? `\\frac{1}{${a ** -k}}` : `${x}` };
+    B.pic.innerHTML = '';
+    B.out.innerHTML = `$${a}^{${m}}\\times${a}^{${n}}=${a}^{${m}+${n < 0 ? `(${n})` : n}}=${a}^{${m + n}}=${v(m + n)}$<br>$${a}^{${m}}\\div${a}^{${n}}=${a}^{${m}-${n < 0 ? `(${n})` : n}}=${a}^{${m - n}}=${v(m - n)}$<br>$(${a}^{${m}})^{${n}}=${a}^{${m * n}}${Math.abs(m * n) <= 12 ? '=' + v(m * n) : ''}$<br>$${a}^{0}=1$<br>$${a}^{-${Math.abs(n) || 1}}=\\frac{1}{${a}^{${Math.abs(n) || 1}}}$<br>$${a ** 2}^{\\frac12}=\\sqrt{${a ** 2}}=${a}$` } draw() };
+
+/* Upper and lower bounds */
+SIMS.bounds = el => { const B = box(el); const V = sliders(B.ctl, [['a', 'a (measured)', 2, 60, 1, 12], ['b', 'b (measured)', 1, 30, 1, 5]], draw); const acc = chips(B.ctl, ['to the nearest 1', 'to the nearest 10', 'to 1 decimal place'], draw);
+  function draw() { const u = [1, 10, .1][acc()], h = u / 2, a = V.a * (acc() === 1 ? 10 : 1), b = V.b * (acc() === 1 ? 10 : 1), r = x => +x.toFixed(4);
+    const [aL, aU, bL, bU] = [a - h, a + h, b - h, b + h];
+    const F = frame(aL - u, aU + u, -1, 1, 520, 120); B.pic.innerHTML = `<svg viewBox="0 0 520 120">${Ln(F.X(aL - u), 60, F.X(aU + u), 60)}<rect x="${F.X(aL)}" y="50" width="${F.X(aU) - F.X(aL)}" height="20" fill="#1d4ed8" fill-opacity=".25"/>${T(F.X(aL) - 14, 92, r(aL))}${T(F.X(aU) - 14, 92, r(aU))}${T(F.X(a) - 6, 40, a, 'font-weight="700"')}<circle cx="${F.X(aL)}" cy="60" r="5" fill="#1d4ed8"/><circle cx="${F.X(aU)}" cy="60" r="5" fill="var(--card)" stroke="#1d4ed8" stroke-width="2"/></svg>`;
+    B.out.innerHTML = `$${r(aL)}\\le a\\lt ${r(aU)}$ and $${r(bL)}\\le b\\lt ${r(bU)}$<br>$a+b$: LB <b>${r(aL + bL)}</b>, UB <b>${r(aU + bU)}</b> · $a-b$: LB = $a_L-b_U$ = <b>${r(aL - bU)}</b>, UB = $a_U-b_L$ = <b>${r(aU - bL)}</b><br>$a\\times b$: LB <b>${r(aL * bL)}</b>, UB <b>${r(aU * bU)}</b> · $a\\div b$: LB = $\\frac{a_L}{b_U}$ = <b>${f3(aL / bU)}</b>, UB = $\\frac{a_U}{b_L}$ = <b>${f3(aU / bL)}</b>` } draw() };
+
+/* Compound interest and growth/decay */
+SIMS.compound = el => { const B = box(el); const V = sliders(B.ctl, [['p', 'start value', 100, 5000, 100, 1000], ['r', 'rate % per year', -30, 30, .5, 5], ['n', 'years n', 1, 25, 1, 10]], draw); const kind = chips(B.ctl, ['compound', 'simple'], draw);
+  function draw() { const { p, r, n } = V, c = kind() === 0, val = k => c ? p * (1 + r / 100) ** k : p * (1 + r * k / 100); const vs = [...Array(n + 1)].map((_, k) => val(k)), top = Math.max(...vs, p) * 1.15;
+    const F = frame(0, n, 0, top); B.pic.innerHTML = F.svg(vs.map((v, k) => `<rect x="${F.X(k) - 6}" y="${F.Y(Math.max(0, v))}" width="12" height="${F.Y(0) - F.Y(Math.max(0, v))}" fill="${c ? '#1d4ed8' : '#047857'}" fill-opacity=".6"/>`).join(''));
+    B.out.innerHTML = (c ? `$V=${p}\\times\\left(1${r < 0 ? '-' : '+'}\\frac{${Math.abs(r)}}{100}\\right)^{${n}}$ — multiplier <b>${f3(1 + r / 100)}</b>` : `Simple interest: $I=\\frac{PRT}{100}=\\frac{${p}\\times${r}\\times${n}}{100}$ = <b>${f2(p * r * n / 100)}</b>`) + `<br>Value after ${n} years = <b>${f2(val(n))}</b> · change = <b>${f2(val(n) - p)}</b> (${f2((val(n) / p - 1) * 100)}%)` } draw() };
+
+/* Constructions */
+SIMS.construct = el => { const B = box(el); let step = 0; const kind = chips(B.ctl, ['Perpendicular bisector', 'Angle bisector'], () => { step = 0; draw() });
+  const r = document.createElement('div'); r.className = 'row'; r.innerHTML = '<button class="btn sm" type="button">Next step</button><button class="btn sm" type="button">Start again</button>'; B.ctl.appendChild(r); const [nx, rs] = r.querySelectorAll('button'); nx.onclick = () => { step = Math.min(step + 1, 3); draw() }; rs.onclick = () => { step = 0; draw() };
+  const arc = (cx, cy, R, a0, a1, c = '#c2410c') => { const p = t => [cx + R * Math.cos(t * Math.PI / 180), cy - R * Math.sin(t * Math.PI / 180)]; const [x0, y0] = p(a0), [x1, y1] = p(a1); return `<path d="M${x0} ${y0} A${R} ${R} 0 0 0 ${x1} ${y1}" fill="none" stroke="${c}" stroke-width="1.8"/>` };
+  function draw() { let s = ''; const txt = [];
+    if (kind() === 0) { const A = [160, 200], Bp = [360, 200], R = 130; s += Ln(...A, ...Bp, 'currentColor', 2.5) + T(A[0] - 18, A[1] + 5, 'A') + T(Bp[0] + 8, Bp[1] + 5, 'B');
+      txt.push('Draw AB. Open the compasses to more than half of AB.');
+      if (step >= 1) { s += arc(...A, R, 30, 70) + arc(...A, R, -70, -30); txt.push('With centre A, draw arcs above and below AB.') }
+      if (step >= 2) { s += arc(...Bp, R, 110, 150) + arc(...Bp, R, -150, -110); txt.push('With the same radius and centre B, draw arcs that cross the first ones.') }
+      if (step >= 3) { const h = Math.sqrt(R * R - 100 * 100); s += Ln(260, 200 - h - 10, 260, 200 + h + 10, '#1d4ed8', 2.5); txt.push('Join the crossing points. Every point on this line is the same distance from A and B.') } }
+    else { const O = [120, 250], a1 = 0, a2 = 50, L = 330, R = 120; const P = t => [O[0] + L * Math.cos(t * Math.PI / 180), O[1] - L * Math.sin(t * Math.PI / 180)];
+      s += Ln(...O, ...P(a1), 'currentColor', 2.5) + Ln(...O, ...P(a2), 'currentColor', 2.5) + T(O[0] - 18, O[1] + 5, 'B') + T(P(a1)[0] - 10, P(a1)[1] + 20, 'C') + T(P(a2)[0], P(a2)[1] - 6, 'A'); txt.push('Angle ABC.');
+      const X1 = [O[0] + R, O[1]], X2 = [O[0] + R * Math.cos(a2 * Math.PI / 180), O[1] - R * Math.sin(a2 * Math.PI / 180)];
+      if (step >= 1) { s += arc(...O, R, -8, 58); txt.push('With centre B, draw an arc crossing both arms.') }
+      if (step >= 2) { s += arc(...X1, 100, 40, 90) + arc(...X2, 100, -20, 30); txt.push('From each crossing point, draw arcs with the same radius so that they meet.') }
+      if (step >= 3) { const m = P(a2 / 2); s += Ln(...O, m[0], m[1], '#1d4ed8', 2.5); txt.push('Join B to the meeting point: this line bisects the angle.') } }
+    B.pic.innerHTML = `<svg viewBox="0 0 520 400">${s}</svg>`; B.out.innerHTML = txt.map((t, i) => `${i}. ${t}`).join('<br>').replace(/^0\. /, '') } draw() };
+
+/* Factorising practice */
+SIMS.factorise = el => { const B = box(el); let q; const r = document.createElement('div'); r.className = 'row';
+  r.innerHTML = `<label>( <input type="number" data-i="0" style="width:60px" value="1">x + <input type="number" data-i="1" style="width:60px">)( <input type="number" data-i="2" style="width:60px" value="1">x + <input type="number" data-i="3" style="width:60px">)</label><button class="btn sm" type="button">Check</button><button class="btn sm" type="button">New quadratic</button>`;
+  B.ctl.appendChild(r); const I = r.querySelectorAll('input'), [ck, nw] = r.querySelectorAll('button'); const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const show = (a, b, c) => `${a === 1 ? '' : a}x^2${b ? sgn(b).replace(/^([+-])1$/, '$1') + 'x' : ''}${c ? sgn(c) : ''}`;
+  function gen() { let p, s; const a1 = rnd(1, 3), a2 = Math.random() < .6 ? 1 : rnd(1, 2); do { p = rnd(-7, 7); s = rnd(-7, 7) } while (!p || !s); q = [a1 * a2, a1 * s + a2 * p, p * s]; I[0].value = 1; I[2].value = 1; I[1].value = I[3].value = ''; B.pic.innerHTML = `<div style="font-size:20px;padding:8px">Factorise $${show(...q)}$</div>`; B.out.innerHTML = 'Fill in the brackets and press Check.' }
+  ck.onclick = () => { const [a, b, c, d] = [...I].map(i => +i.value || 0), e = [a * c, a * d + b * c, b * d]; const ok = e.every((v, i) => v === q[i]);
+    B.out.innerHTML = `Your brackets expand to $${show(...e)}$. ${ok ? '<b>Correct.</b>' : '<b>Not yet.</b> Compare each term with the target: the $x^2$ term, the constant, then the middle term.'}` };
+  nw.onclick = gen; gen() };
+
+/* Families of graphs */
+SIMS.graphshape = el => { const B = box(el); const fam = chips(B.ctl, ['linear', 'quadratic', 'cubic', 'reciprocal', 'exponential'], draw); const V = sliders(B.ctl, [['a', 'a', -3, 3, .5, 1], ['b', 'b', -4, 4, .5, 0], ['c', 'c', -4, 4, .5, 0]], draw);
+  function draw() { const { a, b, c } = V, k = fam(); const fs = [x => a * x + b, x => a * x * x + b * x + c, x => a * x ** 3 + b * x + c, x => a / x + b, x => a * 2 ** x + b], lab = [`y=${lin(a, b)}`, `y=${f3(a)}x^2${b ? sgn(b) + 'x' : ''}${c ? sgn(c) : ''}`, `y=${f3(a)}x^3${b ? sgn(b) + 'x' : ''}${c ? sgn(c) : ''}`, `y=\\frac{${f3(a)}}{x}${b ? sgn(b) : ''}`, `y=${f3(a)}\\times2^x${b ? sgn(b) : ''}`];
+    const F = frame(-6, 6, -8, 8); let extra = ''; if (k === 3) extra = F.curve(() => b, '#94a3b8', 1.5, -6, 6, '6 4') + Ln(F.X(0), F.Y(-8), F.X(0), F.Y(8), '#94a3b8', 1.5, '6 4'); if (k === 4) extra = F.curve(() => b, '#94a3b8', 1.5, -6, 6, '6 4');
+    const f = fs[k]; B.pic.innerHTML = F.svg(extra + (k === 3 ? F.curve(f, '#1d4ed8', 2.5, -6, -.01) + F.curve(f, '#1d4ed8', 2.5, .01, 6) : F.curve(f)));
+    let info = ''; if (k === 1 && a) { const xv = -b / (2 * a); info = `Turning point (${f3(xv)}, ${f3(f(xv))}), a ${a > 0 ? 'minimum (∪ shape)' : 'maximum (∩ shape)'}.` } else if (k === 3) info = `Asymptotes $x=0$ and $y=${f3(b)}$.`; else if (k === 4) info = `Asymptote $y=${f3(b)}$; $y$-intercept ${f3(a + b)}.`; else if (k === 0) info = `Gradient ${f3(a)}.`; else if (k === 2) info = 'A cubic has up to two turning points.';
+    B.out.innerHTML = `$${lab[k]}$<br>${info} $y$-intercept: ${k === 3 ? 'none' : f3(f(0))}.` } draw() };
+
+/* Histogram with unequal widths */
+SIMS.histogram = el => { const B = box(el); const r = document.createElement('div'); r.className = 'row'; r.innerHTML = `<label>Classes <input type="text" size="44" value="0-10:8, 10-15:12, 15-20:15, 20-30:10, 30-50:6"></label>`; B.ctl.appendChild(r); const inp = r.querySelector('input'); inp.oninput = draw;
+  function draw() { const cl = inp.value.split(',').map(s => s.trim().match(/^(-?[\d.]+)\s*-\s*(-?[\d.]+)\s*:\s*([\d.]+)$/)).filter(Boolean).map(m => [+m[1], +m[2], +m[3]]).filter(c => c[1] > c[0]);
+    if (!cl.length) { B.out.textContent = 'Type classes like 0-10:8, 10-15:12'; return } const fd = cl.map(c => c[2] / (c[1] - c[0])); const F = frame(cl[0][0], cl[cl.length - 1][1], 0, Math.max(...fd) * 1.2);
+    B.pic.innerHTML = F.svg(cl.map((c, i) => `<rect x="${F.X(c[0])}" y="${F.Y(fd[i])}" width="${F.X(c[1]) - F.X(c[0])}" height="${F.Y(0) - F.Y(fd[i])}" fill="#1d4ed8" fill-opacity=".35" stroke="#1d4ed8"/>`).join(''));
+    let cum = 0; B.out.innerHTML = `<table><tr><th>Class</th><th>Frequency</th><th>Width</th><th>Freq. density</th><th>Cum. freq.</th></tr>${cl.map((c, i) => `<tr><td>${c[0]}–${c[1]}</td><td>${c[2]}</td><td>${f3(c[1] - c[0])}</td><td>${f3(fd[i])}</td><td>${cum += c[2]}</td></tr>`).join('')}</table>The vertical axis is frequency density, so each bar’s <b>area</b> equals its frequency.` } draw() };
+
+/* Straight-line explorer */
+SIMS.linegraph = el => { const B = box(el); const V = sliders(B.ctl, [['m', 'gradient m', -4, 4, .25, 2], ['c', 'intercept c', -6, 6, .5, -1]], draw);
+  function draw() { const { m, c } = V, F = frame(-8, 8, -8, 8); const pm = m ? -1 / m : null;
+    B.pic.innerHTML = F.svg(F.curve(x => m * x + c) + (pm !== null ? F.curve(x => pm * x + c, '#c2410c', 2, -8, 8, '6 4') : '') + F.dot(0, c) + (m ? F.dot(-c / m, 0, '#047857') : '') + F.dot(1, m + c, '#1d4ed8', 4) + `<path d="M${F.X(0)} ${F.Y(c)} H${F.X(1)} V${F.Y(m + c)}" fill="none" stroke="#047857" stroke-dasharray="3 3"/>`);
+    B.out.innerHTML = `Blue: $y=${lin(m, c)}$ — gradient <b>${f3(m)}</b> (up ${f3(m)} for every 1 across), $y$-intercept <b>${f3(c)}</b>${m ? `, $x$-intercept <b>${f3(-c / m)}</b>` : ''}<br>${pm !== null ? `Orange (dashed) is perpendicular: gradient $-\\frac{1}{m}$ = <b>${f3(pm)}</b>; product of gradients = −1.` : 'A horizontal line: any perpendicular line is vertical.'}` } draw() };
+
+/* Function machine */
+SIMS.machine = el => { const B = box(el); const ops = ['×', '+', '−', '÷', 'square']; const r = document.createElement('div'); r.className = 'row';
+  r.innerHTML = [1, 2].map(k => `<label>Step ${k} <select data-k="${k}">${ops.map((o, i) => `<option value="${i}" ${i === (k === 1 ? 0 : 1) ? 'selected' : ''}>${o}</option>`).join('')}</select></label>`).join(''); B.ctl.appendChild(r); r.querySelectorAll('select').forEach(s => s.onchange = draw);
+  const V = sliders(B.ctl, [['p', 'step 1 number', 1, 9, 1, 3], ['q', 'step 2 number', 1, 9, 1, 5], ['x', 'input x', -5, 10, 1, 4]], draw);
+  const ap = (o, v, e) => [`${v}${e}`, `${e}+${v}`, `${e}-${v}`, `\\frac{${e}}{${v}}`, `(${e})^2`][o].replace(/^1x/, 'x');
+  const wrap = (o, e) => (o === 0 || o === 4) && /[+-]/.test(e) ? `(${e})` : e;
+  const num = (o, v, x) => [v * x, x + v, x - v, x / v, x * x][o]; const inv = [3, 2, 1, 0, -1];
+  function draw() { const [o1, o2] = [...r.querySelectorAll('select')].map(s => +s.value), { p, q, x } = V;
+    let e = ap(o1, p, 'x'); e = ap(o2, q, wrap(o2, e)); let ie = 'x'; let ok = o1 !== 4 && o2 !== 4; if (ok) { ie = ap(inv[o2], q, 'x'); ie = ap(inv[o1], p, wrap(inv[o1], ie)) }
+    const y = num(o2, q, num(o1, p, x));
+    B.pic.innerHTML = `<svg viewBox="0 0 520 90">${[['x = ' + x, 10], [ops[o1] + ' ' + (o1 === 4 ? '' : p), 150], [ops[o2] + ' ' + (o2 === 4 ? '' : q), 290], ['= ' + f3(y), 430]].map(([s, x0], i) => `<rect x="${x0}" y="20" width="${i % 3 ? 110 : 80}" height="46" rx="10" fill="${i % 3 ? '#1d4ed8' : 'none'}" fill-opacity=".15" stroke="currentColor"/>${T(x0 + 14, 49, s, 'font-size="16"')}`).join('')}${Ln(92, 43, 148, 43)}${Ln(262, 43, 288, 43)}${Ln(402, 43, 428, 43)}</svg>`;
+    B.out.innerHTML = `$f(x)=${e}$, so $f(${x})$ = <b>${f3(y)}</b><br>${ok ? `Inverse: reverse the steps and undo each one: $f^{-1}(x)=${ie}$` : 'Squaring cannot be undone uniquely (both ±), so this machine has no inverse over all numbers.'}` } draw() };
+
+/* Inequality regions */
+SIMS.regions = el => { const B = box(el); const V = sliders(B.ctl, [['k', 'y ≥ k', -4, 4, .5, 0], ['h', 'x ≤ h', -2, 7, .5, 4], ['m', 'y ≤ mx + c: m', -3, 3, .25, 1], ['c', 'c', -4, 6, .5, 2]], draw); let pt = null;
+  function draw() { const { k, h, m, c } = V, F = frame(-6, 8, -6, 8), ok = (x, y) => y >= k && x <= h && y <= m * x + c; let s = '';
+    for (let x = -6; x < 8; x += .25) for (let y = -6; y < 8; y += .25) if (!ok(x + .125, y + .125)) s += `<rect x="${F.X(x)}" y="${F.Y(y + .25)}" width="${F.X(.25) - F.X(0) + .5}" height="${F.Y(0) - F.Y(.25) + .5}" fill="#94a3b8" fill-opacity=".35"/>`;
+    s += F.curve(() => k, '#1d4ed8') + Ln(F.X(h), F.Y(-6), F.X(h), F.Y(8), '#c2410c', 2.5) + F.curve(x => m * x + c, '#047857'); if (pt) s += F.dot(pt[0], pt[1], ok(...pt) ? '#047857' : '#b91c1c', 6);
+    B.pic.innerHTML = F.svg(s); B.pic.querySelector('svg').onclick = ev => { pt = world(ev, ev.currentTarget, -6, 8, -6, 8).map(v => Math.round(v * 2) / 2); draw() };
+    B.out.innerHTML = `Unwanted region shaded. Region R: $y\\ge${f3(k)}$, $x\\le${f3(h)}$, $y\\le ${lin(m, c)}$ (solid lines: boundaries included).<br>${pt ? `Point (${pt[0]}, ${pt[1]}) is <b>${ok(...pt) ? 'inside' : 'outside'}</b> R.` : 'Click the graph to test a point.'}` } draw() };
+
+/* Scatter diagram */
+SIMS.scatter = el => { const B = box(el); let P = []; const r = document.createElement('div'); r.className = 'row'; r.innerHTML = '<button class="btn sm" type="button">Positive</button><button class="btn sm" type="button">Negative</button><button class="btn sm" type="button">None</button><button class="btn sm" type="button">Clear</button>'; B.ctl.appendChild(r);
+  const gen = s => { P = [...Array(14)].map(() => { const x = 1 + Math.random() * 8; return [x, Math.max(.3, Math.min(9.7, 5 + s * (x - 5) * .8 + (Math.random() - .5) * (s ? 3 : 9)))] }); draw() };
+  const [bp, bn, b0, bc] = r.querySelectorAll('button'); bp.onclick = () => gen(1); bn.onclick = () => gen(-1); b0.onclick = () => gen(0); bc.onclick = () => { P = []; draw() };
+  function draw() { const F = frame(0, 10, 0, 10); const n = P.length; let s = P.map(p => F.dot(p[0], p[1], '#1d4ed8', 5)).join(''), txt = 'Click to add points.';
+    if (n >= 3) { const mx = P.reduce((a, p) => a + p[0], 0) / n, my = P.reduce((a, p) => a + p[1], 0) / n; let sxy = 0, sxx = 0, syy = 0; P.forEach(([x, y]) => { sxy += (x - mx) * (y - my); sxx += (x - mx) ** 2; syy += (y - my) ** 2 });
+      const b = sxx ? sxy / sxx : 0, rr = sxx && syy ? sxy / Math.sqrt(sxx * syy) : 0; s += F.curve(x => my + b * (x - mx), '#c2410c') + `<circle cx="${F.X(mx)}" cy="${F.Y(my)}" r="7" fill="none" stroke="#c2410c" stroke-width="2"/>`;
+      const word = Math.abs(rr) < .3 ? 'no' : (Math.abs(rr) > .7 ? 'strong ' : 'weak ') + (rr > 0 ? 'positive' : 'negative'); txt = `${n} points · mean point (${f2(mx)}, ${f2(my)}) circled · <b>${word} correlation</b><br>Line of best fit passes through the mean point. Use it only within the range of the data.` }
+    B.pic.innerHTML = F.svg(s); B.pic.querySelector('svg').onclick = ev => { const w = world(ev, ev.currentTarget, 0, 10, 0, 10); if (w[0] > 0 && w[0] < 10 && w[1] > 0 && w[1] < 10) { P.push(w); draw() } }; B.out.innerHTML = txt } gen(1) };
+
+/* Arc and sector (degrees) */
+SIMS.igsector = el => { const B = box(el); const V = sliders(B.ctl, [['r', 'radius r', 1, 10, .5, 6], ['t', 'angle θ°', 5, 355, 5, 120]], draw);
+  function draw() { const { r, t } = V, F = frame(-11, 11, -11, 11, 340, 340), a = t * Math.PI / 180; const big = t > 180 ? 1 : 0, R = F.X(r) - F.X(0);
+    B.pic.innerHTML = `<svg viewBox="0 0 340 340"><circle cx="${F.X(0)}" cy="${F.Y(0)}" r="${R}" fill="none" stroke="#94a3b8"/><path d="M${F.X(0)} ${F.Y(0)} L${F.X(r)} ${F.Y(0)} A${R} ${R} 0 ${big} 0 ${F.X(r * Math.cos(a))} ${F.Y(r * Math.sin(a))} Z" fill="#1d4ed8" fill-opacity=".25" stroke="#1d4ed8" stroke-width="2"/></svg>`;
+    B.out.innerHTML = `Fraction of the circle $\\frac{${t}}{360}$ = <b>${f3(t / 360)}</b><br>Arc length $=\\frac{${t}}{360}\\times2\\pi\\times${r}$ = <b>${f3(t / 360 * 2 * Math.PI * r)}</b> · Sector area $=\\frac{${t}}{360}\\times\\pi\\times${r}^2$ = <b>${f3(t / 360 * Math.PI * r * r)}</b><br>Perimeter of sector = arc + 2r = <b>${f3(t / 360 * 2 * Math.PI * r + 2 * r)}</b>` } draw() };
+
+/* Sequence explorer */
+SIMS.sequence = el => { const B = box(el); const r = document.createElement('div'); r.className = 'row'; r.innerHTML = '<label>nth term <input type="text" size="20" value="n^2+2n"></label>'; B.ctl.appendChild(r); const inp = r.querySelector('input'); inp.oninput = draw;
+  function draw() { const s = inp.value.replace(/\s/g, ''); if (!/^[\dn+\-*/^().]+$/.test(s)) { B.out.textContent = 'Use n, numbers, + − * / ^ and brackets.'; B.pic.innerHTML = ''; return }
+    let f; try { f = new Function('n', 'return ' + s.replace(/(\d)(n|\()/g, '$1*$2').replace(/\)(n|\d|\()/g, ')*$1').replace(/n\(/g, 'n*(').replace(/\^/g, '**')); f(1) } catch (e) { B.out.textContent = 'Check the expression.'; return }
+    const t = [1, 2, 3, 4, 5, 6].map(f); if (t.some(v => !isFinite(v))) { B.out.textContent = 'Check the expression.'; return } const d1 = t.slice(1).map((v, i) => v - t[i]), d2 = d1.slice(1).map((v, i) => v - d1[i]);
+    const lo = Math.min(0, ...t), hi = Math.max(1, ...t), F = frame(0, 7, lo - (hi - lo) * .1, hi + (hi - lo) * .1); B.pic.innerHTML = F.svg(t.map((v, i) => F.dot(i + 1, v, '#1d4ed8')).join(''));
+    const kind = d1.every(v => Math.abs(v - d1[0]) < 1e-9) ? 'linear (constant first difference)' : d2.every(v => Math.abs(v - d2[0]) < 1e-9) ? 'quadratic (constant second difference)' : t[0] && t.slice(1).every((v, i) => Math.abs(v / t[i] - t[1] / t[0]) < 1e-9) ? 'exponential (constant ratio)' : 'another type';
+    B.out.innerHTML = `Terms: <b>${t.map(f3).join(', ')}</b>, …<br>First differences: ${d1.map(f3).join(', ')} · Second differences: ${d2.map(f3).join(', ')}<br>This sequence is <b>${kind}</b>.` } draw() };
+
+/* Simultaneous equations as graphs */
+SIMS.simeq = el => { const B = box(el); const mode = chips(B.ctl, ['two lines', 'line and curve y = x² + k'], draw); const V = sliders(B.ctl, [['m1', 'line 1: m', -3, 3, .5, 1], ['c1', 'line 1: c', -5, 5, .5, 1], ['m2', 'line 2: m', -3, 3, .5, -1], ['c2', 'line 2: c  /  curve: k', -5, 5, .5, 3]], draw);
+  function draw() { const { m1, c1, m2, c2 } = V, F = frame(-6, 6, -6, 8); let sol = [], g2;
+    if (mode() === 0) { g2 = x => m2 * x + c2; if (m1 !== m2) { const x = (c2 - c1) / (m1 - m2); sol = [[x, m1 * x + c1]] } }
+    else { g2 = x => x * x + c2; const D = m1 * m1 - 4 * (c2 - c1); if (D >= 0) sol = [...new Set([(m1 - Math.sqrt(D)) / 2, (m1 + Math.sqrt(D)) / 2])].map(x => [x, m1 * x + c1]) }
+    B.pic.innerHTML = F.svg(F.curve(x => m1 * x + c1) + F.curve(g2, '#c2410c') + sol.map(p => F.dot(...p, '#047857', 6)).join(''));
+    B.out.innerHTML = `$y=${lin(m1, c1)}$ and $y=${mode() ? 'x^2' + (c2 ? sgn(c2) : '') : lin(m2, c2)}$<br>${sol.length ? 'Solution' + (sol.length > 1 ? 's' : '') + ': ' + sol.map(p => `<b>(${f3(p[0])}, ${f3(p[1])})</b>`).join(' and ') : mode() ? '<b>No intersection</b>: the equation has no real solutions.' : (c1 === c2 ? '<b>Same line</b>: infinitely many solutions.' : '<b>Parallel lines</b>: no solution.')}` } draw() };
+
+/* Similar shapes: length, area and volume factors */
+SIMS.similar = el => { const B = box(el); const V = sliders(B.ctl, [['k', 'length scale factor k', .5, 4, .25, 2]], draw);
+  function draw() { const { k } = V, s = 30; const cub = (x, y, a) => { const w = 2 * a * s, h = 1.5 * a * s, d = .8 * a * s, P = (pts, o) => `<polygon points="${pts.map(p => p.join(',')).join(' ')}" fill="#1d4ed8" fill-opacity="${o}" stroke="currentColor" stroke-linejoin="round"/>`;
+      return P([[x, y], [x + w, y], [x + w, y - h], [x, y - h]], .12) + P([[x, y - h], [x + d, y - h - d], [x + w + d, y - h - d], [x + w, y - h]], .25) + P([[x + w, y], [x + w + d, y - d], [x + w + d, y - h - d], [x + w, y - h]], .35) };
+    B.pic.innerHTML = `<svg viewBox="0 0 520 300">${cub(20, 280, 1)}${cub(160, 280, k)}${T(20, 296, 'k = 1')}${T(160, 296, 'k = ' + k)}</svg>`;
+    B.out.innerHTML = `Lengths × <b>${f3(k)}</b> · Areas × $k^2$ = <b>${f3(k * k)}</b> · Volumes × $k^3$ = <b>${f3(k ** 3)}</b><br>Example: a solid with surface area 50 cm² and volume 30 cm³ becomes <b>${f3(50 * k * k)}</b> cm² and <b>${f3(30 * k ** 3)}</b> cm³.` } draw() };
+
+/* Geometric transformations */
+SIMS.igtransform = el => { const B = box(el); const kind = chips(B.ctl, ['reflect in x = p', 'reflect in y = x', 'rotate 90° acw about (p, q)', 'rotate 180° about (p, q)', 'translate (p, q)', 'enlarge k, centre (p, q)'], draw);
+  const V = sliders(B.ctl, [['p', 'p', -4, 4, .5, 0], ['q', 'q', -4, 4, .5, 0], ['k', 'k', -2, 3, .5, 2]], draw); const S = [[1, 1], [3, 1], [1, 2]];
+  function draw() { const { p, q, k } = V, j = kind(); const M = [([x, y]) => [2 * p - x, y], ([x, y]) => [y, x], ([x, y]) => [p - (y - q), q + (x - p)], ([x, y]) => [2 * p - x, 2 * q - y], ([x, y]) => [x + p, y + q], ([x, y]) => [p + k * (x - p), q + k * (y - q)]][j];
+    const I = S.map(M), F = frame(-8, 8, -8, 8), poly = (P, c) => `<polygon points="${P.map(([x, y]) => F.X(x) + ',' + F.Y(y)).join(' ')}" fill="${c}" fill-opacity=".3" stroke="${c}" stroke-width="2"/>`;
+    let g = ''; if (j === 0) g = Ln(F.X(p), F.Y(-8), F.X(p), F.Y(8), '#047857', 2, '6 4'); if (j === 1) g = F.curve(x => x, '#047857', 2, -8, 8, '6 4'); if (j >= 2 && j !== 4) g = F.dot(p, q, '#047857', 5);
+    const desc = [`Reflection in the line $x=${f3(p)}$`, 'Reflection in the line $y=x$', `Rotation, 90° anticlockwise, centre $(${f3(p)},${f3(q)})$`, `Rotation, 180°, centre $(${f3(p)},${f3(q)})$`, `Translation by vector $\\begin{pmatrix}${f3(p)}\\\\${f3(q)}\\end{pmatrix}$`, `Enlargement, scale factor ${f3(k)}, centre $(${f3(p)},${f3(q)})$`][j];
+    B.pic.innerHTML = F.svg(g + poly(S, '#1d4ed8') + poly(I, '#c2410c'));
+    B.out.innerHTML = `${desc}<br>Object (blue): ${S.map(a => `(${a})`).join(', ')} → image (orange): <b>${I.map(a => `(${a.map(f3)})`).join(', ')}</b>` } draw() };
+
+/* Distance–time travel graph */
+SIMS.travel = el => { const B = box(el); const V = sliders(B.ctl, [['s1', 'stage 1 speed (km/h)', 10, 100, 5, 60], ['t1', 'stage 1 time (h)', .5, 3, .5, 1.5], ['t2', 'rest (h)', 0, 2, .25, .5], ['s3', 'return speed (km/h)', 10, 100, 5, 45]], draw);
+  function draw() { const { s1, t1, t2, s3 } = V, d = s1 * t1, t3 = d / s3, T3 = t1 + t2 + t3; const F = frame(0, Math.max(6, T3 + .5), 0, Math.max(100, d * 1.15));
+    B.pic.innerHTML = F.svg(`<polyline points="${[[0, 0], [t1, d], [t1 + t2, d], [T3, 0]].map(([x, y]) => F.X(x) + ',' + F.Y(y)).join(' ')}" fill="none" stroke="#1d4ed8" stroke-width="3"/>`);
+    B.out.innerHTML = `Out: ${d} km in ${t1} h (gradient = speed ${s1} km/h) · rest ${t2} h (horizontal) · back in <b>${f3(t3)} h</b> at ${s3} km/h<br>Total distance <b>${2 * d} km</b>, total time <b>${f3(T3)} h</b>, average speed $=\\frac{\\text{total distance}}{\\text{total time}}$ = <b>${f3(2 * d / T3)} km/h</b>` } draw() };
+
+/* Tree diagram: counters in a bag */
+SIMS.igtree = el => { const B = box(el); const V = sliders(B.ctl, [['r', 'red counters', 1, 10, 1, 5], ['b', 'blue counters', 1, 10, 1, 3]], draw); const rep = chips(B.ctl, ['without replacement', 'with replacement'], draw);
+  function draw() { const { r, b } = V, n = r + b, w = rep() === 0, d2 = w ? n - 1 : n; const pr = [[r, n, w ? r - 1 : r, d2], [r, n, b, d2], [b, n, r, d2], [b, n, w ? b - 1 : b, d2]];
+    const l = (x1, y1, x2, y2) => Ln(x1, y1, x2, y2); const L = (x, y, s) => T(x, y, s.replace(/\\frac\{(\d+)\}\{(\d+)\}/, '$1/$2'));
+    B.pic.innerHTML = `<svg viewBox="0 0 520 260">${l(20, 130, 170, 65)}${l(20, 130, 170, 195)}${L(70, 82, frac(r, n))}${L(70, 190, frac(b, n))}${T(176, 70, 'R')}${T(176, 200, 'B')}${l(195, 65, 340, 30)}${l(195, 65, 340, 100)}${l(195, 195, 340, 160)}${l(195, 195, 340, 230)}${L(250, 38, frac(pr[0][2], d2))}${L(250, 108, frac(pr[1][2], d2))}${L(250, 168, frac(pr[2][2], d2))}${L(250, 240, frac(pr[3][2], d2))}${['RR', 'RB', 'BR', 'BB'].map((s, i) => T(348, [34, 104, 164, 234][i], s)).join('')}</svg>`;
+    const p = pr.map(([a, c, e, f]) => [a * e, c * f]);
+    B.out.innerHTML = `$P(RR)=${frac(...p[0])}$ · $P(BB)=${frac(...p[3])}$ · $P(\\text{different})=${frac(p[1][0] + p[2][0], n * d2)}$ · $P(\\text{at least one red})=${frac(n * d2 - p[3][0], n * d2)}$<br>Multiply along branches, add the outcomes you need. ${w ? 'Without replacement, the second-stage denominators drop by 1.' : ''}` } draw() };
+
+/* Right-angled triangle trigonometry */
+SIMS.trigratio = el => { const B = box(el); const V = sliders(B.ctl, [['t', 'angle θ°', 5, 85, 1, 35], ['h', 'hypotenuse', 2, 20, .5, 12]], draw);
+  function draw() { const { t, h } = V, a = t * Math.PI / 180, o = h * Math.sin(a), j = h * Math.cos(a), sc = Math.min(400 / j, 270 / o) / .9, X0 = 60, Y0 = 300;
+    B.pic.innerHTML = `<svg viewBox="0 0 520 330"><polygon points="${X0},${Y0} ${X0 + j * sc * .9},${Y0} ${X0 + j * sc * .9},${Y0 - o * sc * .9}" fill="#1d4ed8" fill-opacity=".12" stroke="currentColor" stroke-width="2"/><rect x="${X0 + j * sc * .9 - 14}" y="${Y0 - 14}" width="14" height="14" fill="none" stroke="currentColor"/>${T(X0 + 30, Y0 - 8, 'θ')}${T(X0 + j * sc * .45 - 30, Y0 + 20, 'adj ' + f3(j))}${T(X0 + j * sc * .9 + 6, Y0 - o * sc * .45, 'opp ' + f3(o))}${T(X0 + j * sc * .4, Y0 - o * sc * .5 - 10, 'hyp ' + h, 'fill="#c2410c" text-anchor="end"')}</svg>`;
+    B.out.innerHTML = `$\\sin ${t}^\\circ=\\frac{\\text{opp}}{\\text{hyp}}$ = <b>${f3(Math.sin(a))}</b> · $\\cos ${t}^\\circ=\\frac{\\text{adj}}{\\text{hyp}}$ = <b>${f3(Math.cos(a))}</b> · $\\tan ${t}^\\circ=\\frac{\\text{opp}}{\\text{adj}}$ = <b>${f3(Math.tan(a))}</b><br>opp $=${h}\\sin${t}^\\circ$ = ${f3(o)} · adj $=${h}\\cos${t}^\\circ$ = ${f3(j)} · check: $${f3(o)}^2+${f3(j)}^2=${f3(o * o + j * j)}$ (= ${h}² by Pythagoras)` } draw() };
+
+/* Bearings */
+SIMS.bearing = el => { const B = box(el); const V = sliders(B.ctl, [['b', 'bearing°', 0, 359, 1, 70], ['d', 'distance (km)', 1, 10, .5, 8]], draw);
+  function draw() { const { b, d } = V, a = b * Math.PI / 180, cx = 260, cy = 170, s = 14, x = cx + d * s * Math.sin(a), y = cy - d * s * Math.cos(a), back = (b + 180) % 360;
+    const large = b > 180 ? 1 : 0, r = 40, ax = cx + r * Math.sin(a), ay = cy - r * Math.cos(a);
+    B.pic.innerHTML = `<svg viewBox="0 0 520 340"><line x1="${cx}" y1="${cy}" x2="${cx}" y2="20" stroke="currentColor" stroke-width="2"/>${T(cx - 5, 15, 'N')}<path d="M${cx} ${cy - r} A${r} ${r} 0 ${large} 1 ${ax} ${ay}" fill="none" stroke="#c2410c" stroke-width="2"/><line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#1d4ed8" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="5" fill="currentColor"/><circle cx="${x}" cy="${y}" r="5" fill="#1d4ed8"/>${T(cx - 22, cy + 18, 'A')}${T(x + 8, y - 6, 'B')}</svg>`;
+    B.out.innerHTML = `Bearing of B from A: <b>${String(b).padStart(3, '0')}°</b> (clockwise from north) · Bearing of A from B: <b>${String(back).padStart(3, '0')}°</b> (± 180°)<br>B is <b>${f3(Math.abs(d * Math.sin(a)))} km ${Math.sin(a) >= 0 ? 'east' : 'west'}</b> and <b>${f3(Math.abs(d * Math.cos(a)))} km ${Math.cos(a) >= 0 ? 'north' : 'south'}</b> of A.` } draw() };
+
+/* Circle theorems */
+SIMS.circlethm = el => { const B = box(el); const V = sliders(B.ctl, [['a', 'A position°', 180, 260, 1, 210], ['b', 'B position°', 280, 360, 1, 330], ['p', 'P position°', 20, 160, 1, 70], ['q', 'Q position°', 20, 160, 1, 130]], draw);
+  function draw() { const cx = 260, cy = 170, R = 140, pt = d => [cx + R * Math.cos(d * Math.PI / 180), cy - R * Math.sin(d * Math.PI / 180)]; const { a, b, p, q } = V, A = pt(a), Bp = pt(b), P = pt(p), Q = pt(q), Rr = pt((a + b) / 2);
+    const ang = (X, Y, Z) => { const u = [X[0] - Y[0], X[1] - Y[1]], v = [Z[0] - Y[0], Z[1] - Y[1]]; return Math.acos((u[0] * v[0] + u[1] * v[1]) / Math.hypot(...u) / Math.hypot(...v)) * 180 / Math.PI };
+    const c = (X, n, col = 'currentColor') => `<circle cx="${X[0]}" cy="${X[1]}" r="4" fill="${col}"/>` + T(X[0] + (X[0] > cx ? 8 : -18), X[1] + (X[1] > cy ? 16 : -6), n);
+    B.pic.innerHTML = `<svg viewBox="0 0 520 340"><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="currentColor" stroke-width="1.5"/>${Ln(...A, cx, cy, '#c2410c', 2)}${Ln(...Bp, cx, cy, '#c2410c', 2)}${Ln(...A, ...P, '#1d4ed8', 2)}${Ln(...Bp, ...P, '#1d4ed8', 2)}${Ln(...A, ...Q, '#047857', 2)}${Ln(...Bp, ...Q, '#047857', 2)}${Ln(...A, ...Rr, '#7c3aed', 1.5, '5 4')}${Ln(...Bp, ...Rr, '#7c3aed', 1.5, '5 4')}${c([cx, cy], 'O', '#c2410c')}${c(A, 'A')}${c(Bp, 'B')}${c(P, 'P')}${c(Q, 'Q')}${c(Rr, 'R')}</svg>`;
+    const o = 360 - ang(A, [cx, cy], Bp) > 180 ? ang(A, [cx, cy], Bp) : 360 - ang(A, [cx, cy], Bp);
+    B.out.innerHTML = `Angle at centre AOB (orange) = <b>${f2(o)}°</b> · angle APB (blue) = <b>${f2(ang(A, P, Bp))}°</b> · angle AQB (green) = <b>${f2(ang(A, Q, Bp))}°</b><br>Angle at the centre is twice the angle at the circumference; angles in the same segment are equal. APBR is cyclic: APB + ARB = ${f2(ang(A, P, Bp))}° + ${f2(ang(A, Rr, Bp))}° = <b>${f2(ang(A, P, Bp) + ang(A, Rr, Bp))}°</b>.` } draw() };
+
 })();
