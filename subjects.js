@@ -13,10 +13,10 @@ window.SUBJECTS = [
   },
   {
     id: 'psychology', name: 'Psychology', color: '#0f766e', art: 'Psychology',
-    blurb: 'AS Level (approaches, 12 core studies, research methods) and A Level (four specialist options, 20 key studies, planning), with exam-style practice.',
+    blurb: 'IGCSE (six topics, 18 named studies), AS Level (approaches, 12 core studies) and A Level (four specialist options, 20 key studies), with exam-style practice.',
     courses: [
       { id: '9990', name: 'AS Level Psychology 9990', short: 'AS Level · 9990', url: 'psych-as.html#home' },
-      { id: 'psy-ig', name: 'IGCSE Psychology 0266', short: 'IGCSE · 0266', url: '', soon: true },
+      { id: '0266', name: 'IGCSE Psychology 0266', short: 'IGCSE · 0266', url: 'psych-igcse.html#home' },
       { id: '9990a', name: 'A Level Psychology 9990', short: 'A Level · 9990', url: 'psych-a2.html#home' }
     ]
   },

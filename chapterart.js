@@ -114,6 +114,13 @@ const SC = {
   chiral() { return `${L(200, 22, 200, 130, 2, 'rgba(255,255,255,.6)')}${ball(140, 78, 14, COL.C)}${[[110, 56, COL.H], [170, 56, COL.Cl], [124, 108, COL.O], [160, 110, COL.N]].map(([x, y, c]) => stick(140, 78, x, y) + ball(x, y, 10, c)).join('')}${ball(260, 78, 14, COL.C)}${[[290, 56, COL.H], [230, 56, COL.Cl], [276, 108, COL.O], [240, 110, COL.N]].map(([x, y, c]) => stick(260, 78, x, y) + ball(x, y, 10, c)).join('')}${T(200, 146, 'mirror images · chirality', 11)}`; },
 };
 const MAP = [
+  [/^memory: key concepts$/, 'psyDoodle'], [/^levels of processing/, 'psyDoodle'], [/^multistore model/, 'psyData'], [/^motivated forgetting$/, 'psyBrain'], [/^the brain, memory/, 'psyBrain'],
+  [/^sleep: key concepts$/, 'psySleep'], [/^restoration theory/, 'psySleep'], [/^activation-synthesis/, 'psySleep'], [/^psychodynamic theory of dreaming$/, 'psyBrain'],
+  [/^prosocial behaviour and/, 'psySubway'], [/^social identity theory/, 'psySubway'], [/^social learning theory/, 'psyBobo'],
+  [/^visual perception: key/, 'psyEyes'], [/^gibson/, 'psyEyes'], [/^gregory/, 'psyLineup'], [/^visual illusions/, 'psyEyes'],
+  [/^motivation, needs/, 'psyApproaches'], [/^positive reinforcement in education$/, 'psyElephant'], [/^psychodynamic motivation and marketing$/, 'psyToys'], [/^motivation to exercise$/, 'psyApproaches'],
+  [/^language development and/, 'psyHyp'], [/^learning theory of language/, 'psyToys'], [/^piaget/, 'psyToys'],
+  [/^the experimental method$/, 'psyLab'], [/^non-experimental methods$/, 'psyObserve'], [/^sampling, validity/, 'psySample'], [/^the research process/, 'psyData'],
   [/^schizophrenia$/, 'psyBrain'], [/^mood \(affective\)/, 'psyData'], [/^impulse control/, 'psyButtons'], [/^anxiety (disorders )?and fear/, 'psyButtons'], [/^obsessive-compulsive/, 'psySelf'],
   [/^the physical environment$/, 'psySpace'], [/^the psychological environment$/, 'psySubway'], [/^consumer decision/, 'psyLineup'], [/^the product$/, 'psyToys'], [/^advertising$/, 'psyEyes'],
   [/^the patient–practitioner/, 'psySelf'], [/^adherence to medical/, 'psyPlan'], [/^pain$/, 'psyShock'], [/^stress$/, 'psySleep'], [/^health promotion$/, 'psyDebate'],
