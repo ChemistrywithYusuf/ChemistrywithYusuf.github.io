@@ -12,6 +12,7 @@ const COURSES = {
   '0620': { name: 'IGCSE Chemistry 0620', dir: 'data/0620/', n: 22, mcqMin: 45 / 40, markMin: 75 / 80, booklet: false },
   'a2': { name: 'A Level Chemistry 9701 (Paper 4)', dir: 'data/a2/', n: 15, mcqMin: 0, markMin: 120 / 100, booklet: true },
   '9990': { name: 'AS Level Psychology 9990', dir: 'data/psy-', n: 21, mcqMin: 1, markMin: 90 / 60, booklet: true },
+  '9990a': { name: 'A Level Psychology 9990 (Papers 3 and 4)', dir: 'psy2-', n: 21, mcqMin: 1, markMin: 90 / 60, booklet: true },
   '9709': { name: 'AS Level Mathematics 9709', dir: 'm9709-', n: 19, mcqMin: 1, markMin: 75 / 50, booklet: true },
   '9709a': { name: 'A Level Mathematics 9709', dir: 'm9709a-', n: 19, mcqMin: 1, markMin: 75 / 50, booklet: true },
   '0580': { name: 'IGCSE Mathematics 0580', dir: 'm0580-', n: 24, mcqMin: 1, markMin: 120 / 100, booklet: false }

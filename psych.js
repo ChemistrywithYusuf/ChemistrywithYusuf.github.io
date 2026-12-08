@@ -1,8 +1,11 @@
-/* Learn with Yusuf – AS Level Psychology (9990): key studies page, course cards and research methods labs. */
+/* Learn with Yusuf – AS and A Level Psychology (9990): key studies page, course cards and research methods labs. */
 (function () {
 'use strict';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const APPROACH = { bio: ['Biological', '#1c9a6c'], cog: ['Cognitive', '#1d7fd1'], learn: ['Learning', '#d9822b'], soc: ['Social', '#7c5cc4'] };
+const CFG = window.PSY_CFG || { level: 'as', key: 'cy9990' };
+const A2 = CFG.level === 'a2';
+const APPROACH = A2 ? { clin: ['Clinical', '#be185d'], cons: ['Consumer', '#d9822b'], health: ['Health', '#1c9a6c'], org: ['Organisational', '#1d7fd1'] }
+  : { bio: ['Biological', '#1c9a6c'], cog: ['Cognitive', '#1d7fd1'], learn: ['Learning', '#d9822b'], soc: ['Social', '#7c5cc4'] };
 
 const css = `.ks-filter{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}.ks-filter button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-weight:600;cursor:pointer;color:var(--ink)}
 .ks-filter button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
@@ -19,13 +22,12 @@ const css = `.ks-filter{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}.k
 const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
 function cards() {
-  let P = {}; try { P = JSON.parse(localStorage.getItem('cy9990') || '{}') } catch (e) { }
-  const done = Object.values(P.done || {}).filter(Boolean).length;
+  const prog = k => { let P = {}; try { P = JSON.parse(localStorage.getItem(k) || '{}') } catch (e) { } return Object.values(P.done || {}).filter(Boolean).length };
   const n = (window.CYG && CYG.CH || []).length || 21;
-  return `<section class="psy-cards">
-    <a class="course-card" data-course="9990" href="#chapters" style="border-top-color:#0f766e"><span class="code" style="color:#0f766e">9990</span><span><b>AS Level Psychology</b><br><span class="small muted">Papers 1 and 2 · ${done} of ${n} chapters completed</span><div class="bar"><i style="width:${done / n * 100}%"></i></div></span></a>
+  const as = `<a class="course-card" data-course="9990" href="${A2 ? 'psych-as.html#home' : '#chapters'}" style="border-top-color:#0f766e"><span class="code" style="color:#0f766e">9990</span><span><b>AS Level Psychology</b><br><span class="small muted">Papers 1 and 2 · ${prog('cy9990')} of ${A2 ? 21 : n} chapters completed</span></span></a>`;
+  const a2 = `<a class="course-card" data-course="9990a" href="${A2 ? '#chapters' : 'psych-a2.html#home'}" style="border-top-color:#be185d"><span class="code" style="color:#be185d">A2</span><span><b>A Level Psychology</b><br><span class="small muted">Papers 3 and 4 · ${prog('cy9990a')} of ${A2 ? n : 21} chapters completed</span></span></a>`;
+  return `<section class="psy-cards">${A2 ? a2 + as : as + a2}
     <span class="course-card off" aria-disabled="true"><span class="code">0266</span><span><b>IGCSE Psychology</b><br><span class="small muted">Coming soon</span></span></span>
-    <span class="course-card off" aria-disabled="true"><span class="code">A2</span><span><b>A Level Psychology</b><br><span class="small muted">Coming soon</span></span></span>
   </section>`;
 }
 
@@ -37,7 +39,7 @@ async function keystudies(ctx) {
     const list = studies.filter(s => !filt || s.ap === filt);
     app.querySelector('#ks-grid').innerHTML = list.map(s => {
       const [an, col] = APPROACH[s.ap], k = s.ks;
-      return `<article class="ks-card" style="--kc:${col}"><span class="ks-ap">${an} approach</span><h3>${esc(s.title)}</h3>
+      return `<article class="ks-card" style="--kc:${col}"><span class="ks-ap">${an} ${A2 ? 'psychology' : 'approach'}</span><h3>${esc(A2 && s.ks.name ? s.ks.name + ' – ' + s.title : s.title)}</h3>
       <dl><dt>Aim</dt><dd>${k.aim}</dd><dt>Method</dt><dd>${k.method}</dd><dt>Sample</dt><dd>${k.sample}</dd><dt>Key result</dt><dd>${k.result}</dd><dt>Conclusion</dt><dd>${k.conclusion}</dd></dl>
       <details><summary>Procedure</summary><ul>${k.procedure.map(x => `<li>${x}</li>`).join('')}</ul></details>
       <details><summary>Strengths and weaknesses</summary><b>Strengths</b><ul>${k.strengths.map(x => `<li>${x}</li>`).join('')}</ul><b>Weaknesses</b><ul>${k.weaknesses.map(x => `<li>${x}</li>`).join('')}</ul></details>
@@ -46,11 +48,11 @@ async function keystudies(ctx) {
     }).join('') || '<p class="muted">The core study chapters are being added.</p>';
     app.querySelectorAll('.ks-filter button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === filt)));
   };
-  app.innerHTML = `<h1>Key studies at a glance</h1><p class="muted" style="max-width:66ch">All 12 AS core studies on one page. Use it to revise, or to find a similarity or difference between two studies for the Paper 1 essay questions.</p>
+  app.innerHTML = `<h1>Key studies at a glance</h1><p class="muted" style="max-width:66ch">${A2 ? 'All 20 key studies from the four specialist options on one page. Use it to revise the key studies for Paper 4 Section A and to find evidence for Paper 3 essays.' : 'All 12 AS core studies on one page. Use it to revise, or to find a similarity or difference between two studies for the Paper 1 essay questions.'}</p>
   <div class="ks-filter"><button data-f="">All</button>${Object.entries(APPROACH).map(([k, [n]]) => `<button data-f="${k}">${n}</button>`).join('')}</div>
   <div class="ks-grid" id="ks-grid"></div>
   <h2 style="margin-top:32px">Compare methods</h2><div class="ks-cmp"><table><thead><tr><th>Study</th><th>Approach</th><th>Research method</th><th>Sample</th><th>Data</th></tr></thead><tbody>
-  ${studies.map(s => `<tr><td>${esc(s.title)}</td><td>${APPROACH[s.ap][0]}</td><td>${s.ks.method}</td><td>${s.ks.sample}</td><td>${s.ks.data || ''}</td></tr>`).join('')}</tbody></table></div>`;
+  ${studies.map(s => `<tr><td>${esc(A2 && s.ks.name ? s.ks.name + ' – ' + s.title : s.title)}</td><td>${APPROACH[s.ap][0]}</td><td>${s.ks.method}</td><td>${s.ks.sample}</td><td>${s.ks.data || ''}</td></tr>`).join('')}</tbody></table></div>`;
   app.querySelectorAll('.ks-filter button').forEach(b => b.onclick = () => { filt = b.dataset.f; draw() });
   draw();
 }
