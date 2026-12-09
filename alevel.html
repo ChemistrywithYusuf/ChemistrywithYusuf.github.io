@@ -357,6 +357,7 @@ section.signin #si-go:hover{transform:translateY(-1px);box-shadow:0 18px 30px -1
 section.signin #si-go:focus-visible{outline:3px solid color-mix(in srgb,var(--si-acc) 45%,transparent);outline-offset:3px}
 @media (max-width:860px){section.signin{grid-template-columns:minmax(0,1fr)}section.signin>.side{min-height:0;padding:30px 22px 36px}.si-brand{margin-bottom:22px}.si-foot{display:none}.si-art{width:340px;right:-150px;opacity:.22}.si-tile:not(.t0){display:none}.si-tile.t0{top:14px;right:14px}.si-in{padding-right:56px}section.signin>.side ul{display:none}section.signin>.formside{padding:20px 14px 40px}}
 @media (prefers-reduced-motion:reduce){.si-e{display:none}.si-tile{animation:none}}
+.ws{margin:.3em 0 .8em 1.2em}.ws summary{cursor:pointer;font-weight:600;color:var(--accent,#0f766e)}.ws ol{margin:.4em 0 0 1.2em;padding:0}.ws li{margin:.2em 0}
 </style>
 <script src="chapterart.js"></script>
 <script src="subjects.js"></script></head>
@@ -552,7 +553,7 @@ function ppHTML(x){if(!x)return '';const head=`<div class="pph"><b>EXAMINATION P
  if(x.type==='MCQ'){const w=x.wrong||{};return `<div class="pp" id="q-${x.id}" data-id="${x.id}" data-a="${L.indexOf(x.a)}">${head}<div class="ppb"><div>${x.stem}</div>${opts(x)}<div class="row"><button class="btn y showa">Reveal solution</button><span class="small muted att"></span></div></div>
  <div class="ans"><p><b>Answer: ${x.a}</b></p><p>${x.exp}</p>${Object.keys(w).length?`<ul class="small">${Object.entries(w).map(([k,v])=>`<li><b>${k}</b>: ${v}</li>`).join('')}</ul>`:''}${x.mis?`<div class="misb small"><b>EXAMINER'S ADVICE</b>${x.mis}</div>`:''}${vidHTML(x)}</div>${orig}</div>`}
  return `<div class="pp" id="q-${x.id}" data-id="${x.id}">${head}<div class="ppb"><p>${x.stem}</p><ol class="parts">${x.parts.map(p=>`<li><span class="pl">${p.p}</span>${p.q} <span class="muted">[${p.m}]</span><textarea aria-label="Your answer to ${p.p}" placeholder="Write your answer, then reveal the mark scheme"></textarea></li>`).join('')}</ol><button class="btn y showa">Reveal mark scheme</button></div>
- <div class="ans"><p><b>Mark scheme guidance</b> (one mark per point unless stated)</p>${x.parts.map(p=>`<p class="ms"><b>${p.p}</b> [${p.m}]</p><ul class="ms">${p.ms.map(m=>`<li>${m}</li>`).join('')}</ul>`).join('')}${vidHTML(x)}</div>${orig}</div>`}
+ <div class="ans"><p><b>Mark scheme guidance</b> (one mark per point unless stated)</p>${x.parts.map(p=>`<p class="ms"><b>${p.p}</b> [${p.m}]</p><ul class="ms">${p.ms.map(m=>`<li>${m}</li>`).join('')}</ul>${p.ws&&p.ws.length?`<details class="ws"><summary>Worked solution</summary><ol>${p.ws.map(w=>`<li>${w}</li>`).join('')}</ol></details>`:''}`).join('')}${vidHTML(x)}</div>${orig}</div>`}
 let cur=null;
 /* ---------- interactions (delegated) ---------- */
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
